@@ -4,7 +4,7 @@ export type PositionedGlyph = {
   /**
    * Outline in font units and SVG coordinates (Y-down: the baseline is at
    * y = 0 and negative y is above it), already moved to its pen position.
-   * This matches Inkscape's SVG output, so both sources share one coordinate
+   * This matches SVG exported from Figma, so both sources share one coordinate
    * system until `build-glyphs.ts` flips them back to Y-up for three.js.
    */
   d: string;

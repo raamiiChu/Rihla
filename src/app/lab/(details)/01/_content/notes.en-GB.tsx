@@ -104,7 +104,7 @@ const CONCEPTS: Concept[] = [
         <Code>scale(1, -1)</Code>. After the flip, the upper half of the text
         sits at negative y, so the <Code>viewBox</Code> has to start at{" "}
         <Code>-ascent</Code>. Coordinates go through two stages: intermediate
-        data uses SVG coordinates (Y down), matching SVG exported from Inkscape;
+        data uses SVG coordinates (Y down), matching SVG exported from Figma;
         before writing JSON, <Code>build-glyphs.ts</Code> flips everything back
         to Y up for three.js. The <Code>ascent</Code> and <Code>descent</Code>{" "}
         in <Code>ShapedText</Code> are still font coordinates, pointing the

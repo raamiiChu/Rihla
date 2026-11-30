@@ -87,8 +87,8 @@ const CONCEPTS: Concept[] = [
         字型沿用數學慣例，Y 軸朝上；SVG 與螢幕源自掃描線，Y 軸朝下。所以要{" "}
         <Code>scale(1, -1)</Code>。翻轉後字的上半部落在負數區域，
         <Code>viewBox</Code> 的最小 y 要從 <Code>-ascent</Code>{" "}
-        開始。座標分成兩段：中間階段統一用 SVG 座標（Y 軸朝下），跟 Inkscape
-        匯出的 SVG 一致；寫入 JSON 前由 <Code>build-glyphs.ts</Code> 統一翻回 Y
+        開始。座標分成兩段：中間階段統一用 SVG 座標（Y 軸朝下），跟 Figma 匯出的
+        SVG 一致；寫入 JSON 前由 <Code>build-glyphs.ts</Code> 統一翻回 Y
         軸朝上，交給 three.js。<Code>ShapedText</Code> 的 <Code>ascent</Code>、
         <Code>descent</Code> 仍是字型座標，方向跟輪廓相反。
       </>
