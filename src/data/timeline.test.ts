@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getFinalState } from "@/lib/timeline/dwell";
-import { getDwellSequence, STATION_WEIGHTS } from "./timeline";
+import { compileDwellSequence, getFinalState } from "@/lib/timeline/dwell";
+import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
+import {
+  getDwellSequence,
+  STATION_DWELLS,
+  STATION_RANGES,
+  STATION_WEIGHTS,
+} from "./timeline";
 
 const FIRST = STATION_WEIGHTS[0];
 const LAST = STATION_WEIGHTS[STATION_WEIGHTS.length - 1];
@@ -103,5 +109,59 @@ describe("dwell sequences", () => {
         }
       },
     );
+  });
+});
+
+describe("STATION_DWELLS", () => {
+  it("has one compiled dwell per station", () => {
+    expect(STATION_DWELLS).toHaveLength(STATION_WEIGHTS.length);
+  });
+
+  it.each(STATION_WEIGHTS.map(({ id }, i) => ({ id, i })))(
+    "lines $id up with its own sequence",
+    ({ id, i }) => {
+      expect(STATION_DWELLS[i]).toEqual(
+        compileDwellSequence(getDwellSequence(id)),
+      );
+    },
+  );
+});
+
+describe("the line through the whole journey", () => {
+  const SWEEP = Array.from({ length: 2001 }, (_, i) => i / 2000);
+  const transitionAt = (progress: number) =>
+    getLineTransition(
+      progress,
+      STATION_RANGES,
+      STATION_DWELLS,
+      createLineTransition(),
+    );
+
+  it("starts on the globe", () => {
+    const { from, to } = transitionAt(0);
+
+    expect(from).toBe("globe");
+    expect(to).toBe("globe");
+  });
+
+  it("ends on the calligraphy", () => {
+    const { stationIndex, from, to, t } = transitionAt(1);
+
+    expect(stationIndex).toBe(STATION_WEIGHTS.length - 1);
+    expect(from).toBe("shape");
+    expect(to).toBe("shape");
+    expect(t).toBe(1);
+  });
+
+  it("shows the globe only at the two ends", () => {
+    const ends = [0, STATION_WEIGHTS.length - 1];
+
+    for (const progress of SWEEP) {
+      const { stationIndex, from, to } = transitionAt(progress);
+
+      if (from === "globe" || to === "globe") {
+        expect(ends).toContain(stationIndex);
+      }
+    }
   });
 });

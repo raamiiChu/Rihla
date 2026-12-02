@@ -1,4 +1,8 @@
-import type { DwellSequence } from "@/lib/timeline/dwell";
+import {
+  type CompiledDwell,
+  compileDwellSequence,
+  type DwellSequence,
+} from "@/lib/timeline/dwell";
 import {
   buildStationRanges,
   type StationWeights,
@@ -67,3 +71,11 @@ const DWELL_SEQUENCE_EXCEPTIONS: Partial<Record<StationId, DwellSequence>> = {
 export const getDwellSequence = (id: StationId): DwellSequence => {
   return DWELL_SEQUENCE_EXCEPTIONS[id] ?? DEFAULT_DWELL_SEQUENCE;
 };
+
+/**
+ * Each station's dwell sequence, compiled once at load, in timeline order
+ * to line up with `STATION_RANGES`.
+ */
+export const STATION_DWELLS: readonly CompiledDwell[] = STATION_WEIGHTS.map(
+  ({ id }) => compileDwellSequence(getDwellSequence(id)),
+);

@@ -33,3 +33,24 @@ export type DwellSequence = {
 export const getFinalState = (sequence: DwellSequence): LineState => {
   return sequence.steps[sequence.steps.length - 1].to;
 };
+
+/**
+ * A dwell sequence laid out for lookup every frame: step i runs from
+ * `states[i]` to `states[i + 1]` and takes `weights[i]`, so there is always
+ * one more state than weights. Derived from a `DwellSequence` at load, never
+ * written by hand.
+ */
+export type CompiledDwell = {
+  states: readonly LineState[];
+  weights: readonly number[];
+};
+
+/** Lays a sequence out as `CompiledDwell`. Call it once at load. */
+export const compileDwellSequence = (
+  sequence: DwellSequence,
+): CompiledDwell => {
+  return {
+    states: [sequence.from, ...sequence.steps.map((step) => step.to)],
+    weights: sequence.steps.map((step) => step.weight),
+  };
+};
