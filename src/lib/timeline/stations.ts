@@ -163,3 +163,38 @@ export const countDestinationsBetween = (
     return flightEnd > minimum && dwellEnd < maximum && dwellEnd > flightEnd;
   }).length;
 };
+
+/**
+ * How far through this station's dwell `progress` is, 0–1, or null when it
+ * is not in the dwell: mid-flight, outside the station, or a station with no
+ * dwell. Remaps [flightEnd, dwellEnd) onto [0, 1); the dwell that ends at 1
+ * includes its end, so progress 1 gives 1. Progress outside 0–1 is clamped.
+ * Agrees with `getDwellingStationIndex`: non-null exactly when that returns
+ * this station.
+ */
+export const getDwellProgress = (
+  progress: number,
+  range: StationRange,
+): number | null => {
+  const clampedProgress = MathUtils.clamp(progress, 0, 1);
+  const { flightEnd, dwellEnd } = range;
+
+  // No dwell at all: nothing to remap, and dividing would give NaN.
+  if (dwellEnd <= flightEnd) {
+    return null;
+  }
+
+  // Still flying in.
+  if (clampedProgress < flightEnd) {
+    return null;
+  }
+
+  // Past the dwell, which belongs to the next station; the last dwell ends
+  // at 1 and keeps its end.
+  const isLastStationEnd = dwellEnd === 1 && clampedProgress === 1;
+  if (clampedProgress >= dwellEnd && !isLastStationEnd) {
+    return null;
+  }
+
+  return (clampedProgress - flightEnd) / (dwellEnd - flightEnd);
+};

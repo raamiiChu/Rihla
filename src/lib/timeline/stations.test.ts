@@ -4,6 +4,7 @@ import {
   buildStationRanges,
   countDestinationsBetween,
   getDwellingStationIndex,
+  getDwellProgress,
   getSkipDestination,
   getStationIndex,
   type StationRange,
@@ -479,6 +480,128 @@ describe("getDwellingStationIndex", () => {
         expect(
           getDwellingStationIndex(progress, THREE_STATION_RANGES) === null,
         ).toBe(inFlight);
+      }
+    });
+  });
+});
+
+describe("getDwellProgress", () => {
+  // THREE_STATION_RANGES: a dwells [0, 0.2), b flies [0.2, 0.3) and dwells
+  // [0.3, 0.5), c flies [0.5, 0.7) and dwells [0.7, 1].
+  const [a, b, c] = THREE_STATION_RANGES;
+
+  describe("remapping", () => {
+    it.each([
+      { name: "an arrival", progress: 0.3, expected: 0 },
+      { name: "a quarter through", progress: 0.35, expected: 0.25 },
+      { name: "half-way", progress: 0.4, expected: 0.5 },
+      { name: "just before the end", progress: 0.5 - 1e-9, expected: 1 },
+    ])("$name ($progress) is $expected", ({ progress, expected }) => {
+      expect(getDwellProgress(progress, b)).toBeCloseTo(expected, 6);
+    });
+
+    it("starts at 0 for a first station with no flight", () => {
+      expect(getDwellProgress(0, a)).toBe(0);
+      expect(getDwellProgress(0.1, a)).toBeCloseTo(0.5, 10);
+    });
+
+    it("reaches 1 at the end of the last station", () => {
+      expect(getDwellProgress(0.85, c)).toBeCloseTo(0.5, 10);
+      expect(getDwellProgress(1, c)).toBe(1);
+    });
+  });
+
+  describe("outside the dwell", () => {
+    it.each([
+      { name: "the flight in", progress: 0.25 },
+      { name: "just before the arrival", progress: 0.3 - 1e-9 },
+      { name: "the end, which belongs to the next station", progress: 0.5 },
+      { name: "an earlier station", progress: 0.1 },
+      { name: "a later station", progress: 0.8 },
+    ])("is null in $name ($progress)", ({ progress }) => {
+      expect(getDwellProgress(progress, b)).toBeNull();
+    });
+  });
+
+  describe("out of range", () => {
+    it("clamps progress below 0 to the start", () => {
+      expect(getDwellProgress(-0.5, a)).toBe(0);
+    });
+
+    it("clamps progress above 1 to the end", () => {
+      expect(getDwellProgress(1.5, c)).toBe(1);
+    });
+  });
+
+  describe("zero lengths", () => {
+    it("is null throughout a station with no dwell, without NaN", () => {
+      const noDwell: StationRange = {
+        id: "b",
+        flightStart: 0.2,
+        flightEnd: 0.5,
+        dwellEnd: 0.5,
+      };
+      for (const progress of [0.2, 0.4, 0.5]) {
+        expect(getDwellProgress(progress, noDwell)).toBeNull();
+      }
+    });
+
+    it("is null at the end when the last station has no dwell", () => {
+      const lastNoDwell: StationRange = {
+        id: "c",
+        flightStart: 0.5,
+        flightEnd: 1,
+        dwellEnd: 1,
+      };
+      expect(getDwellProgress(1, lastNoDwell)).toBeNull();
+    });
+
+    it("starts at 0 on arrival when there is no flight", () => {
+      const noFlight: StationRange = {
+        id: "b",
+        flightStart: 0.2,
+        flightEnd: 0.2,
+        dwellEnd: 0.5,
+      };
+      expect(getDwellProgress(0.2, noFlight)).toBe(0);
+    });
+  });
+
+  describe("properties", () => {
+    const WITH_ZERO_LENGTHS = buildStationRanges([
+      { id: "a", flight: 0, dwell: 2 },
+      { id: "b", flight: 1, dwell: 0 },
+      { id: "c", flight: 0, dwell: 3 },
+      { id: "d", flight: 2, dwell: 2 },
+    ]);
+
+    it.each([
+      { name: "round ranges", ranges: THREE_STATION_RANGES },
+      { name: "zero-length flights and dwells", ranges: WITH_ZERO_LENGTHS },
+    ])("agrees with getDwellingStationIndex ($name)", ({ ranges }) => {
+      for (const progress of SWEEP) {
+        const dwelling = getDwellingStationIndex(progress, ranges);
+
+        ranges.forEach((range, i) => {
+          const dwellProgress = getDwellProgress(progress, range);
+          expect(dwellProgress !== null).toBe(dwelling === i);
+        });
+      }
+    });
+
+    it("stays within 0–1 and only grows through a dwell", () => {
+      let previous = -1;
+
+      for (const progress of SWEEP) {
+        const dwellProgress = getDwellProgress(progress, c);
+        if (dwellProgress === null) {
+          continue;
+        }
+
+        expect(dwellProgress).toBeGreaterThanOrEqual(0);
+        expect(dwellProgress).toBeLessThanOrEqual(1);
+        expect(dwellProgress).toBeGreaterThanOrEqual(previous);
+        previous = dwellProgress;
       }
     });
   });
