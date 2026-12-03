@@ -1,3 +1,4 @@
+import type { RelativePlacement } from "@/lib/camera/placement";
 import {
   type CompiledDwell,
   compileDwellSequence,
@@ -79,3 +80,16 @@ export const getDwellSequence = (id: StationId): DwellSequence => {
 export const STATION_DWELLS: readonly CompiledDwell[] = STATION_WEIGHTS.map(
   ({ id }) => compileDwellSequence(getDwellSequence(id)),
 );
+
+/**
+ * Where each station's shape sits, relative to the camera holding still at
+ * that station: half the screen tall, lifted a tenth to leave room for the
+ * narration below. Shared by every station for now. The world placements
+ * are worked out from the rail in `placements.ts`, since the rail depends on
+ * this file.
+ */
+export const SHAPE_PLACEMENT: RelativePlacement = {
+  distance: 10,
+  heightFraction: 0.5,
+  offsetFraction: 0.1,
+};

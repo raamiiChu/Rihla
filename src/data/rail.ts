@@ -10,6 +10,12 @@ import { STATION_WEIGHTS, type StationId } from "./timeline";
  */
 const UNITS_PER_DEGREE = 1.5;
 
+/**
+ * The rail camera's vertical field of view, in degrees. Shapes are sized as
+ * a fraction of the view from this, so the camera must use it too.
+ */
+export const CAMERA_FOV = 50;
+
 const fromLonLat = (lon: number, lat: number, height: number) =>
   new Vector3(lon * UNITS_PER_DEGREE, height, -lat * UNITS_PER_DEGREE);
 

@@ -2,7 +2,7 @@ import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type * as THREE from "three";
-import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
+import { CAMERA_FOV, RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STATION_RANGES } from "@/data/timeline";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
@@ -32,7 +32,7 @@ const RailCamera = () => {
     camera.quaternion.copy(cameraState.quaternion);
   });
 
-  return <PerspectiveCamera makeDefault ref={cameraRef} />;
+  return <PerspectiveCamera makeDefault fov={CAMERA_FOV} ref={cameraRef} />;
 };
 
 export default RailCamera;
