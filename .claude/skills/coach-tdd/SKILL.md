@@ -63,14 +63,15 @@ reference.
 
 ## 5. Hint in layers
 
+The direction (what the function has to work out, which edges matter)
+belongs in the explanation given when the task starts, not in a hint.
 When the user is stuck, give one layer per request and wait:
 
-1. **Direction**: what the function has to work out, in words.
-2. **Key concept or API**: the one idea or call that unlocks it.
-3. **Pseudocode**: the shape of the loop or branches, still not TypeScript.
+1. **Key concept or API**: the one idea or call that unlocks it.
+2. **Pseudocode**: the shape of the loop or branches, still not TypeScript.
 
 Point at the specific failing test when that is the quickest hint. Do not
-skip layers because the next one is obvious.
+skip from the first layer to the second unasked.
 
 ## 6. Review
 

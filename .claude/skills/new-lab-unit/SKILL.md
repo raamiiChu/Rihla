@@ -80,7 +80,27 @@ _data/                   constants and imports the unit's demo uses (colours, ke
   `EffectComposer`.
 - Scene background comes from `CANVAS_BG_COLOR` in `src/app/lab/const.ts`.
 
-## 4. Finish the unit
+## 4. When a unit overturns a rule
+
+A unit can show that something written down is wrong (unit 11 found that
+additive blending makes a dense `Line2` add up with itself, and moved to max
+blending). Fix every place that states the old rule, not only the unit:
+
+1. `grep` for the old term across `CLAUDE.md`, `LEARNING.md`, `src/` and
+   `scripts/` (both locales of every unit's notes, and code comments in
+   production modules).
+2. Update `CLAUDE.md` (the rule, its reasons, any open question it settles)
+   and `LEARNING.md` (this unit's principles, exercises and acceptance checks,
+   and later units that assumed the old rule). These two are private: edit,
+   never stage.
+3. Update the unit's title in `const.ts` and `LEARNING.md` if it names the
+   old approach.
+4. In the unit's own notes, keep the discovery: a pitfall (symptom, cause,
+   fix) and, where useful, a comparison table in `tables.tsx`.
+5. Earlier units' notes stay a record of their time; change only sentences
+   that would now mislead.
+
+## 5. Finish the unit
 
 When the user's code passes the unit's acceptance checks in `LEARNING.md`:
 
