@@ -105,6 +105,12 @@ const content: Unit10Content = {
         done: true,
       },
       {
+        id: "union",
+        name: "clipper2-ts",
+        body: "unionContours 以 nonzero 規則把重疊的輪廓聯集成外框：連寫的字母在接縫處互相重疊，只描外框時會在字裡留下多餘的線。洞（例如 ه 的兩個）繞行方向相反，保留下來。每個輪廓從最右邊的點開始。دهلي 從 7 個輪廓變成 5 個。",
+        done: true,
+      },
+      {
         id: "sort",
         name: "bbox centre x",
         body: "依每個輪廓 bbox 中心的 x 由大到小排列，也就是由右往左，不依 glyph 陣列的順序。",

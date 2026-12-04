@@ -1,3 +1,4 @@
+import { FillRule, type PathD, unionD } from "@countertype/clipper2-ts";
 import { svgPathProperties } from "svg-path-properties";
 
 /**
@@ -100,4 +101,56 @@ export const sampleContour = (d: string, spacing: number): SampledContour => {
   }
 
   return { points, centreX: (maxX + minX) / 2 };
+};
+
+/** Decimal places Clipper keeps; ample for font units and small SVG canvases alike. */
+const UNION_PRECISION = 4;
+
+const toPath = (points: Float32Array): PathD => {
+  const path: PathD = [];
+  for (let i = 0; i < points.length; i += 3) {
+    path.push({ x: points[i], y: points[i + 1] });
+  }
+  return path;
+};
+
+/** Closes the path again and starts it at its rightmost point. */
+const toSampledContour = (path: PathD): SampledContour => {
+  const start = path.reduce(
+    (rightmost, point, index) =>
+      point.x > path[rightmost].x ? index : rightmost,
+    0,
+  );
+  const points = new Float32Array((path.length + 1) * 3);
+  let minX = Infinity;
+  let maxX = -Infinity;
+
+  for (let i = 0; i <= path.length; i++) {
+    const { x, y } = path[(start + i) % path.length];
+    points[i * 3] = x;
+    points[i * 3 + 1] = y;
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+  }
+
+  return { points, centreX: (minX + maxX) / 2 };
+};
+
+/**
+ * Merges overlapping contours into the outline of their union, as the filled
+ * glyphs would look. Joined letters overlap at the joins, and traced as
+ * outlines the overlaps show as stray lines inside the word.
+ *
+ * Nonzero, as fonts fill: a hole runs the other way round and stays a hole.
+ *
+ * @returns New contours, each closed and starting at its rightmost point, in
+ * no particular order.
+ */
+export const unionContours = (
+  contours: readonly SampledContour[],
+): SampledContour[] => {
+  const paths = contours.map(({ points }) => toPath(points));
+  return unionD(paths, [], FillRule.NonZero, UNION_PRECISION).map(
+    toSampledContour,
+  );
 };

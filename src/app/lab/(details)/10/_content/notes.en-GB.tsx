@@ -112,6 +112,12 @@ const content: Unit10Content = {
         done: true,
       },
       {
+        id: "union",
+        name: "clipper2-ts",
+        body: "unionContours merges overlapping contours into their outline under the nonzero rule: joined letters overlap at the joins, and traced as outlines they leave stray lines inside the word. Holes, such as the two in ه, run the other way round and are kept. Each contour starts at its rightmost point. دهلي goes from 7 contours to 5.",
+        done: true,
+      },
+      {
         id: "sort",
         name: "bbox centre x",
         body: "Puts the contours in descending order of their bounding box's centre x, which is right to left, not by glyph order.",

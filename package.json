@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@countertype/clipper2-ts": "1.5.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/fontkit": "^2.0.9",
     "@types/node": "^22.20.5",

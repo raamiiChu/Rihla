@@ -63,6 +63,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.7
         version: 2.6.7
+      '@countertype/clipper2-ts':
+        specifier: 1.5.4
+        version: 1.5.4
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
@@ -336,6 +339,11 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@countertype/clipper2-ts@1.5.4':
+    resolution: {integrity: sha512-TgycO+p1VMlGh6mfULCj7pLeLRxOU+RA+RRCjjADTAyHLRaWMWys85lCktOkK/scy6X5t4eeaniehmQdzzkOZg==}
+    engines: {node: '>=14.0.0'}
+    deprecated: Package moved to clipper2-ts (no scope). Please update your dependencies
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
@@ -2980,6 +2988,8 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.7':
     optional: true
+
+  '@countertype/clipper2-ts@1.5.4': {}
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 

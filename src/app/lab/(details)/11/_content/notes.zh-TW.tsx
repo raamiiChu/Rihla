@@ -209,9 +209,9 @@ const content: Unit11Content = {
           與 <Code>end</Code>，跳線就是 <Code>contours[i − 1].end</Code> 到{" "}
           <Code>contours[i].start</Code>。<Code>concatPoints</Code> 的{" "}
           <Code>ends</Code> 與 <Code>slice</Code> 一樣不含終點，最後一點是{" "}
-          <Code>ends[i] − 1</Code>。跳線也佔弧長、會分到點：<Ar>دهلي</Ar> 的 6
-          條跳線約佔全長的 22%，也就是約 460
-          個點。換算成段時往外擴，少一小段筆畫比多出一截跳線不明顯。
+          <Code>ends[i] − 1</Code>。跳線也佔弧長、會分到點：<Ar>دهلي</Ar>{" "}
+          輪廓聯集後剩 4 條跳線，約佔全長的 17%，也就是約 360 個點（聯集前 6
+          條、22%）。換算成段時往外擴，少一小段筆畫比多出一截跳線不明顯。
         </>
       ),
     },

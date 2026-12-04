@@ -224,9 +224,10 @@ const content: Unit11Content = {
           <Code>contours[i].start</Code>. <Code>concatPoints</Code>&apos;s{" "}
           <Code>ends</Code> are exclusive like <Code>slice</Code>, so the last
           vertex is <Code>ends[i] − 1</Code>. Jumps take up length too, and so
-          points: the six in <Ar>دهلي</Ar> are some 22% of the line, about 460
-          points. Turned into segments, each is widened: a sliver less stroke
-          shows less than a stub of jump.
+          points: once its contours are merged, the four in <Ar>دهلي</Ar> are
+          some 17% of the line, about 360 points (six and 22% before). Turned
+          into segments, each is widened: a sliver less stroke shows less than a
+          stub of jump.
         </>
       ),
     },

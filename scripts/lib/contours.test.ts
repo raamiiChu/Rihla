@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { sampleContour, splitContours } from "./contours";
+import {
+  type SampledContour,
+  sampleContour,
+  splitContours,
+  unionContours,
+} from "./contours";
 import { layoutText, loadFont } from "./shape";
 
 const amiri = loadFont("assets/fonts/amiri/Amiri-Regular.ttf");
@@ -205,5 +210,91 @@ describe("sampleContour", () => {
         );
       }
     });
+  });
+});
+
+/**
+ * A closed square from (x, y), corners in order and back to the first.
+ * `reversed` runs it the other way round, as a font writes a hole.
+ */
+const square = (
+  x: number,
+  y: number,
+  size: number,
+  reversed = false,
+): SampledContour => {
+  const corners = [
+    [x, y],
+    [x + size, y],
+    [x + size, y + size],
+    [x, y + size],
+  ];
+  if (reversed) {
+    corners.reverse();
+  }
+  const closed = [...corners, corners[0]];
+  return {
+    points: new Float32Array(closed.flatMap(([cx, cy]) => [cx, cy, 0])),
+    centreX: x + size / 2,
+  };
+};
+
+/** Unsigned area by the shoelace formula; the closing point adds nothing. */
+const areaOf = ({ points }: SampledContour) => {
+  let twice = 0;
+  for (let i = 0; i + 3 < points.length; i += 3) {
+    twice += points[i] * points[i + 4] - points[i + 3] * points[i + 1];
+  }
+  return Math.abs(twice / 2);
+};
+
+const xsOf = ({ points }: SampledContour) =>
+  Array.from(points).filter((_, index) => index % 3 === 0);
+
+describe("unionContours", () => {
+  it("merges two overlapping contours into one outline", () => {
+    const merged = unionContours([square(0, 0, 2), square(1, 1, 2)]);
+    expect(merged).toHaveLength(1);
+    // 4 + 4, less the 1 × 1 they share.
+    expect(areaOf(merged[0])).toBeCloseTo(7);
+  });
+
+  it("keeps contours apart when they do not touch", () => {
+    const merged = unionContours([square(0, 0, 1), square(5, 0, 1)]);
+    expect(merged).toHaveLength(2);
+  });
+
+  it("keeps a hole that runs the other way round", () => {
+    const merged = unionContours([square(0, 0, 4), square(1, 1, 2, true)]);
+    const areas = merged.map(areaOf).sort((a, b) => a - b);
+    expect(areas).toHaveLength(2);
+    expect(areas[0]).toBeCloseTo(4);
+    expect(areas[1]).toBeCloseTo(16);
+  });
+
+  it("fills a contour inside another running the same way, as nonzero does", () => {
+    const merged = unionContours([square(0, 0, 4), square(1, 1, 2)]);
+    expect(merged).toHaveLength(1);
+    expect(areaOf(merged[0])).toBeCloseTo(16);
+  });
+
+  it("closes each contour, back on its first point", () => {
+    const [{ points }] = unionContours([square(0, 0, 2), square(1, 1, 2)]);
+    const last = points.length - 3;
+    expect([points[last], points[last + 1]]).toEqual([points[0], points[1]]);
+  });
+
+  it("starts each contour at its rightmost point", () => {
+    const [merged] = unionContours([square(0, 0, 2), square(1, 1, 2)]);
+    expect(merged.points[0]).toBe(Math.max(...xsOf(merged)));
+  });
+
+  it("works out centreX from the merged outline", () => {
+    const [merged] = unionContours([square(0, 0, 2), square(1, 1, 2)]);
+    expect(merged.centreX).toBeCloseTo(1.5);
+  });
+
+  it("returns no contours for none", () => {
+    expect(unionContours([])).toEqual([]);
   });
 });

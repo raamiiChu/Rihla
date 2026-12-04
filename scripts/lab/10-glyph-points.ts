@@ -10,9 +10,10 @@
  *    harakat (`stripHarakat`, `layoutText`), or read an SVG exported from
  *    Figma with its transforms baked in (`readSvgPaths`).
  * 2. Split each path into contours at every `M` command.
- * 3. Sample each contour along its length with `svg-path-properties`, then
- *    sort them right to left by where they actually sit (the centre of each
- *    contour's bounding box), not by glyph order.
+ * 3. Sample each contour along its length with `svg-path-properties`, merge
+ *    overlapping ones (`unionContours`, so joined letters leave no lines
+ *    inside the word), then sort them right to left by where they actually
+ *    sit (the centre of each contour's bounding box), not by glyph order.
  * 4. Join them into one open line and resample it to each point count.
  * 5. Normalise, flip Y back up (the one flip in the whole pipeline), round
  *    to 4 decimal places, and write one JSON per point count.
@@ -21,7 +22,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { concatPoints } from "@/lib/morph/concat";
 import { normalize } from "@/lib/morph/normalize";
 import { resample } from "@/lib/morph/resample";
-import { sampleContour, splitContours } from "../lib/contours";
+import { sampleContour, splitContours, unionContours } from "../lib/contours";
 import { layoutText, loadFont } from "../lib/shape";
 import { readSvgPaths } from "../lib/svg";
 
@@ -93,10 +94,11 @@ const roundTo = (value: number) => {
 
 /** Runs one source through the shared pipeline and writes its JSON. */
 const writeGlyph = ({ key, text, sampleSpacing, readPaths }: GlyphSource) => {
-  const sampledContours = readPaths(text)
-    .flatMap((d) => splitContours(d))
-    .map((contour) => sampleContour(contour, sampleSpacing))
-    .sort((a, b) => b.centreX - a.centreX);
+  const sampledContours = unionContours(
+    readPaths(text)
+      .flatMap((d) => splitContours(d))
+      .map((contour) => sampleContour(contour, sampleSpacing)),
+  ).sort((a, b) => b.centreX - a.centreX);
 
   const {
     points: joinedPoints,
