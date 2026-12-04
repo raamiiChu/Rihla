@@ -5,9 +5,9 @@ import { useScrollStore } from "@/stores/scroll";
 const StationBackground = () => {
   const stationIndex = useScrollStore((state) => state.stationIndex);
   const stationId = STATION_WEIGHTS[stationIndex].id;
-  const bgColour = STOPS[stationId].palette.background;
+  const bgColor = STOPS[stationId].palette.background;
 
-  return <color attach="background" args={[bgColour]} />;
+  return <color attach="background" args={[bgColor]} />;
 };
 
 export default StationBackground;

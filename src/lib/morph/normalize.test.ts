@@ -11,7 +11,7 @@ const pointAt = (points: Float32Array, i: number) =>
   Array.from(points.subarray(i * 3, i * 3 + 3));
 
 /** The middle of the bounding box, per axis. */
-const bboxCentre = (points: Float32Array) =>
+const bboxCenter = (points: Float32Array) =>
   [0, 1, 2].map((axis) => {
     let min = Number.POSITIVE_INFINITY;
     let max = Number.NEGATIVE_INFINITY;
@@ -63,11 +63,11 @@ const LOPSIDED = new Float32Array([
 describe("normalize", () => {
   it("is set up with a shape the mean would centre wrongly", () => {
     // Guards the fixture: if these matched, the next test would prove nothing.
-    expect(centroid(LOPSIDED)[0]).not.toBeCloseTo(bboxCentre(LOPSIDED)[0], 1);
+    expect(centroid(LOPSIDED)[0]).not.toBeCloseTo(bboxCenter(LOPSIDED)[0], 1);
   });
 
   it("centres the bounding box on the origin", () => {
-    for (const value of bboxCentre(normalize(LOPSIDED))) {
+    for (const value of bboxCenter(normalize(LOPSIDED))) {
       expect(value).toBeCloseTo(0, DIGITS);
     }
   });

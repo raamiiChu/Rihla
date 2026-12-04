@@ -33,15 +33,15 @@ const PlacementGuides = () => {
 
   return STATION_WEIGHTS.map(({ id }) => {
     const { position, quaternion, scale } = STATION_SHAPE_PLACEMENTS[id];
-    const colour = STOPS[id].palette.line;
+    const color = STOPS[id].palette.line;
 
     return (
       <group key={id} position={position} quaternion={quaternion} scale={scale}>
         <lineLoop geometry={geometry}>
-          <lineBasicMaterial color={colour} />
+          <lineBasicMaterial color={color} />
         </lineLoop>
         <lineSegments geometry={diameter}>
-          <lineBasicMaterial color={colour} />
+          <lineBasicMaterial color={color} />
         </lineSegments>
       </group>
     );

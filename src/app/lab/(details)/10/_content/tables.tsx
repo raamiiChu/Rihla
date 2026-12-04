@@ -12,13 +12,13 @@ type ContourRow = {
   order: number;
   glyph: number;
   part: ReactNode;
-  centreX: string;
+  centerX: string;
   points: number;
 };
 
 /**
  * Amiri's دهلي after splitContours and sampleContour at a spacing of 2 font
- * units, sorted right to left by centreX. `glyph` is the index in fontkit's
+ * units, sorted right to left by centerX. `glyph` is the index in fontkit's
  * visual order (0 is the leftmost, ي). The numbers are the same in every
  * locale; only the labels change.
  */
@@ -27,7 +27,7 @@ const CONTOURS: {
   glyph: number;
   letter: string;
   part: ContourPart;
-  centreX: number;
+  centerX: number;
   points: number;
 }[] = [
   {
@@ -35,7 +35,7 @@ const CONTOURS: {
     glyph: 3,
     letter: "د",
     part: "body",
-    centreX: 1346.8,
+    centerX: 1346.8,
     points: 715,
   },
   {
@@ -43,7 +43,7 @@ const CONTOURS: {
     glyph: 2,
     letter: "ه",
     part: "hole",
-    centreX: 931.4,
+    centerX: 931.4,
     points: 200,
   },
   {
@@ -51,7 +51,7 @@ const CONTOURS: {
     glyph: 2,
     letter: "ه",
     part: "outline",
-    centreX: 844.7,
+    centerX: 844.7,
     points: 715,
   },
   {
@@ -59,7 +59,7 @@ const CONTOURS: {
     glyph: 2,
     letter: "ه",
     part: "hole",
-    centreX: 801.1,
+    centerX: 801.1,
     points: 152,
   },
   {
@@ -67,7 +67,7 @@ const CONTOURS: {
     glyph: 1,
     letter: "ل",
     part: "body",
-    centreX: 566.8,
+    centerX: 566.8,
     points: 1030,
   },
   {
@@ -75,7 +75,7 @@ const CONTOURS: {
     glyph: 0,
     letter: "ي",
     part: "body",
-    centreX: 360.4,
+    centerX: 360.4,
     points: 1221,
   },
   {
@@ -83,7 +83,7 @@ const CONTOURS: {
     glyph: 0,
     letter: "ي",
     part: "dots",
-    centreX: 326.5,
+    centerX: 326.5,
     points: 336,
   },
 ];
@@ -93,12 +93,12 @@ const getContourTable = (labels: Labels) => {
     { key: "order", label: labels.columns.order, numeric: true },
     { key: "glyph", label: "glyph", numeric: true },
     { key: "part", label: labels.columns.part },
-    { key: "centreX", label: "centreX", numeric: true },
+    { key: "centerX", label: "centerX", numeric: true },
     { key: "points", label: labels.columns.points, numeric: true },
   ];
 
   const rows: ContourRow[] = CONTOURS.map(
-    ({ id, glyph, letter, part, centreX, points }, order) => ({
+    ({ id, glyph, letter, part, centerX, points }, order) => ({
       id,
       order,
       glyph,
@@ -107,7 +107,7 @@ const getContourTable = (labels: Labels) => {
           <Ar>{letter}</Ar> {labels.parts[part]}
         </>
       ),
-      centreX: centreX.toFixed(1),
+      centerX: centerX.toFixed(1),
       points,
     }),
   );

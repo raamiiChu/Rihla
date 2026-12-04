@@ -293,7 +293,7 @@ const content: Unit11Content = {
       body: "Black segments cannot be seen at all, and nothing covers the background.",
     },
     {
-      id: "colour",
+      id: "color",
       body: "The line is the same gold as with normal blending, and neither the joins nor crossing strokes are brighter.",
     },
     {

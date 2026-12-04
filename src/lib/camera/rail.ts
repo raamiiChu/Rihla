@@ -9,7 +9,7 @@ export const STRIDE = 9; // 3 x Vector3
 export const RAIL_SAMPLES = 1024;
 
 const WORLD_UP = new Vector3(0, 1, 0);
-const LEVELLING_RATE = 0.1;
+const LEVELING_RATE = 0.1;
 
 // |tangent · world up| below this levels at full strength, above the next
 // one not at all.
@@ -40,14 +40,14 @@ const makePerpendicular = (vector: Vector3, unitDirection: Vector3) => {
 export const buildRailLUT = (
   curve: Curve<Vector3>,
   samples = RAIL_SAMPLES,
-  { levellingRate = LEVELLING_RATE } = {},
+  { levelingRate = LEVELING_RATE } = {},
 ): RailLUT => {
   if (samples < 2) {
     throw new Error("samples must be at least 2");
   }
 
   const stepLength = curve.getLength() / (samples - 1);
-  const levellingPerStep = 1 - Math.exp(-levellingRate * stepLength);
+  const levelingPerStep = 1 - Math.exp(-levelingRate * stepLength);
 
   const data = new Float32Array(samples * STRIDE);
   const point = new Vector3();
@@ -89,7 +89,7 @@ export const buildRailLUT = (
         UPRIGHT_FULL_ABOVE,
       );
 
-      const weight = verticalGate * uprightGate * levellingPerStep;
+      const weight = verticalGate * uprightGate * levelingPerStep;
 
       if (weight > 0) {
         up.lerp(target, weight).normalize();

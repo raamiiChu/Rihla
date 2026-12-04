@@ -12,14 +12,14 @@ export type Rail = {
   /** A sparse LUT for the debug points and up lines. */
   debugLut: RailLUT;
   /** The centre of the control points' bounding box, for OrbitControls. */
-  centre: Vector3;
+  center: Vector3;
 };
 
 const createRail = (curve: CatmullRomCurve3): Rail => ({
   curve,
   lut: buildRailLUT(curve),
   debugLut: buildRailLUT(curve, DEBUG_SAMPLES),
-  centre: new Box3().setFromPoints(curve.points).getCenter(new Vector3()),
+  center: new Box3().setFromPoints(curve.points).getCenter(new Vector3()),
 });
 
 // Every rail is built once, up front, so switching between them in the scene

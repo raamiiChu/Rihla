@@ -48,7 +48,7 @@ export type SampledContour = {
    */
   points: Float32Array;
   /** The x of the middle of the points' bounding box, for sorting. */
-  centreX: number;
+  centerX: number;
 };
 
 /**
@@ -100,7 +100,7 @@ export const sampleContour = (d: string, spacing: number): SampledContour => {
     minX = Math.min(minX, x);
   }
 
-  return { points, centreX: (maxX + minX) / 2 };
+  return { points, centerX: (maxX + minX) / 2 };
 };
 
 /** Decimal places Clipper keeps; ample for font units and small SVG canvases alike. */
@@ -133,7 +133,7 @@ const toSampledContour = (path: PathD): SampledContour => {
     maxX = Math.max(maxX, x);
   }
 
-  return { points, centreX: (minX + maxX) / 2 };
+  return { points, centerX: (minX + maxX) / 2 };
 };
 
 /**

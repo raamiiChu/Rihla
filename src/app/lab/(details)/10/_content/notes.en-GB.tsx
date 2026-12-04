@@ -155,7 +155,7 @@ const content: Unit10Content = {
       <>
         Split with <Code>splitContours</Code>, sampled with{" "}
         <Code>sampleContour</Code> at a spacing of 2, then sorted right to left
-        by <Code>centreX</Code>. <Code>glyph</Code> is the index in
+        by <Code>centerX</Code>. <Code>glyph</Code> is the index in
         fontkit&apos;s visual order (0 is the leftmost, <Ar>ي</Ar>). The seven
         contours come to 4,369 points, to be resampled to 1024 or 2048.
       </>
@@ -165,7 +165,7 @@ const content: Unit10Content = {
     parts: { body: "body", outline: "outline", hole: "hole", dots: "dots" },
     observation: {
       title: "Noticed: ه sorts as hole, outline, hole",
-      body: "The right-hand hole's centre lies further right than the outline's, so sorting by centreX alone draws that hole first, jumps to the outline, then back to the left-hand hole: two extra jumps back and forth inside the letter. It is not wrong, as the jumps are part of the design; if it looks untidy once drawn, keep each glyph's contours together, or draw the outline before its holes.",
+      body: "The right-hand hole's centre lies further right than the outline's, so sorting by centerX alone draws that hole first, jumps to the outline, then back to the left-hand hole: two extra jumps back and forth inside the letter. It is not wrong, as the jumps are part of the design; if it looks untidy once drawn, keep each glyph's contours together, or draw the outline before its holes.",
     },
   },
   concepts: [
@@ -403,7 +403,7 @@ const content: Unit10Content = {
       ),
     },
     {
-      title: "centreX was half the arc length",
+      title: "centerX was half the arc length",
       symptom: "The sorted order did not match where the contours sit.",
       cause: (
         <>
@@ -412,7 +412,7 @@ const content: Unit10Content = {
           contour is longer.
         </>
       ),
-      fix: "Track the smallest and largest x while sampling; centreX is halfway between them.",
+      fix: "Track the smallest and largest x while sampling; centerX is halfway between them.",
     },
     {
       title: "The closed line's loop on an open line",

@@ -34,7 +34,7 @@ const RAIL_LABELS: Record<RailName, string> = {
 const Scene = () => {
   const [viewMode, setViewMode] = useState<ViewMode>("orbit");
   const [railName, setRailName] = useState<RailName>(DEFAULT_RAIL);
-  const { curve, debugLut, lut, centre } = RAILS[railName];
+  const { curve, debugLut, lut, center } = RAILS[railName];
 
   return (
     <div
@@ -84,7 +84,7 @@ const Scene = () => {
           <GizmoViewport />
         </GizmoHelper>
 
-        {viewMode === "orbit" && <OrbitControls target={centre} />}
+        {viewMode === "orbit" && <OrbitControls target={center} />}
         <RailCamera active={viewMode === "rail"} lut={lut} />
       </Canvas>
     </div>

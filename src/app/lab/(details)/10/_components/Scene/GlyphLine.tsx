@@ -18,14 +18,14 @@ import { STARS } from "../../_data/shapes";
 const LINE_WIDTH = 2;
 
 /** One RGB per point, all the same colour, laid out like the positions. */
-const fillColour = (pointCount: number, hex: string) => {
+const fillColor = (pointCount: number, hex: string) => {
   // Converts the sRGB hex to the linear values the shader works in.
   const rgb = new Color(hex).toArray();
-  const colours = new Float32Array(pointCount * 3);
+  const colors = new Float32Array(pointCount * 3);
   for (let i = 0; i < pointCount; i++) {
-    colours.set(rgb, i * 3);
+    colors.set(rgb, i * 3);
   }
-  return colours;
+  return colors;
 };
 
 type GlyphLineProps = {
@@ -59,7 +59,7 @@ const GlyphLine = ({
   const line = useMemo(() => {
     const geometry = new LineGeometry();
     geometry.setPositions(glyph);
-    geometry.setColors(fillColour(glyph.length / 3, LINE_COLOR));
+    geometry.setColors(fillColor(glyph.length / 3, LINE_COLOR));
 
     // White, because the vertex colours are multiplied by it.
     const material = new LineMaterial({

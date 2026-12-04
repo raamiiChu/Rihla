@@ -11,7 +11,7 @@ import { getLabUi } from "@/app/lab/_i18n";
 import {
   getGateTable,
   getLayoutTable,
-  getLevellingTable,
+  getLevelingTable,
   getLineTable,
   getRotationTable,
   getSegmentTable,
@@ -27,7 +27,7 @@ const Notes = () => {
   const layoutTable = getLayoutTable(tables);
   const rotationTable = getRotationTable(tables);
   const gateTable = getGateTable(tables);
-  const levellingTable = getLevellingTable(tables);
+  const levelingTable = getLevelingTable(tables);
 
   return (
     <>
@@ -76,16 +76,16 @@ const Notes = () => {
       <ConceptList title={content.math.title} items={content.math.items} />
       <ConceptList items={content.concepts} />
 
-      <NotesSection title={sections.levelling.title}>
-        <p className="mb-4 text-parchment/90">{sections.levelling.intro}</p>
+      <NotesSection title={sections.leveling.title}>
+        <p className="mb-4 text-parchment/90">{sections.leveling.intro}</p>
         <DataTable {...gateTable} />
-        <p className="my-4 text-parchment/90">{sections.levelling.between}</p>
-        <DataTable {...levellingTable} />
+        <p className="my-4 text-parchment/90">{sections.leveling.between}</p>
+        <DataTable {...levelingTable} />
       </NotesSection>
 
       <ConceptList
-        title={content.levelling.title}
-        items={content.levelling.items}
+        title={content.leveling.title}
+        items={content.leveling.items}
       />
 
       <PitfallList items={content.pitfalls} />

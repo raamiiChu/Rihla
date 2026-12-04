@@ -10,7 +10,7 @@ type LineId = "three-line" | "drei-line" | "line2";
 type RotationId = "euler" | "matrix" | "quaternion";
 type LayoutId = "position" | "tangent" | "up";
 type GateId = "distance" | "vertical" | "upright";
-type LevellingId = "none" | "vertical-only" | "both";
+type LevelingId = "none" | "vertical-only" | "both";
 
 /** A paragraph with a stable key, for lists of prose. */
 type Paragraph = Verification;
@@ -33,7 +33,7 @@ type Unit04Content = {
     layout: { title: string; intro: ReactNode };
     sampling: { title: string; paragraphs: Paragraph[] };
     rotation: { title: string; paragraphs: Paragraph[] };
-    levelling: {
+    leveling: {
       title: string;
       intro: ReactNode;
       /** Between the gate table and the results table. */
@@ -111,7 +111,7 @@ type Unit04Content = {
         }
       >;
     };
-    levelling: {
+    leveling: {
       caption: string;
       columns: {
         version: string;
@@ -119,21 +119,14 @@ type Unit04Content = {
         sampleDifference: string;
         top: string;
       };
-      rows: Record<LevellingId, { version: string; top: string }>;
+      rows: Record<LevelingId, { version: string; top: string }>;
     };
   };
   math: { title: string; items: Concept[] };
   concepts: Concept[];
-  levelling: { title: string; items: Concept[] };
+  leveling: { title: string; items: Concept[] };
   pitfalls: Pitfall[];
   verifications: Verification[];
 };
 
-export type {
-  GateId,
-  LayoutId,
-  LevellingId,
-  LineId,
-  RotationId,
-  Unit04Content,
-};
+export type { GateId, LayoutId, LevelingId, LineId, RotationId, Unit04Content };

@@ -98,7 +98,7 @@ const writeGlyph = ({ key, text, sampleSpacing, readPaths }: GlyphSource) => {
     readPaths(text)
       .flatMap((d) => splitContours(d))
       .map((contour) => sampleContour(contour, sampleSpacing)),
-  ).sort((a, b) => b.centreX - a.centreX);
+  ).sort((a, b) => b.centerX - a.centerX);
 
   const {
     points: joinedPoints,

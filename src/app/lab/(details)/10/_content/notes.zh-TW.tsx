@@ -147,7 +147,7 @@ const content: Unit10Content = {
     intro: (
       <>
         <Code>splitContours</Code> 切開、<Code>sampleContour</Code> 以間距 2
-        取點後，依 <Code>centreX</Code> 由右往左排序的結果。
+        取點後，依 <Code>centerX</Code> 由右往左排序的結果。
         <Code>glyph</Code> 是 fontkit 視覺順序的索引（0 是最左邊的 <Ar>ي</Ar>
         ）。7 個輪廓共 4369 點，之後再重新取樣成 1024 或 2048 點。
       </>
@@ -157,7 +157,7 @@ const content: Unit10Content = {
     parts: { body: "字身", outline: "外框", hole: "的洞", dots: "的點" },
     observation: {
       title: "觀察：ه 的輪廓排成「洞 → 外框 → 洞」",
-      body: "右邊那個洞的中心比外框的中心更靠右，所以只依 centreX 排序時，線會先畫右邊的洞，跳到外框，再跳回左邊的洞，在字母內部多出兩條來回的跳線。這不算錯，跳線是設計的一部分；若畫出來顯得雜亂，可以改成同一個 glyph 的輪廓放在一起，或先畫外框再畫洞。",
+      body: "右邊那個洞的中心比外框的中心更靠右，所以只依 centerX 排序時，線會先畫右邊的洞，跳到外框，再跳回左邊的洞，在字母內部多出兩條來回的跳線。這不算錯，跳線是設計的一部分；若畫出來顯得雜亂，可以改成同一個 glyph 的輪廓放在一起，或先畫外框再畫洞。",
     },
   },
   concepts: [
@@ -360,7 +360,7 @@ const content: Unit10Content = {
       ),
     },
     {
-      title: "centreX 用了弧長的一半",
+      title: "centerX 用了弧長的一半",
       symptom: "排序結果和輪廓在畫面上的位置對不起來。",
       cause: (
         <>
@@ -368,7 +368,7 @@ const content: Unit10Content = {
           是沿著輪廓走一半的距離，與它畫在哪裡無關；依它排序，排的其實是「哪個輪廓比較長」。
         </>
       ),
-      fix: "取點時順便記錄 x 的最小與最大值，centreX 是兩者的中點。",
+      fix: "取點時順便記錄 x 的最小與最大值，centerX 是兩者的中點。",
     },
     {
       title: "開放的線沿用封閉線的迴圈",

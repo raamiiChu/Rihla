@@ -51,7 +51,7 @@ const STEPS: Step[] = [
     done: true,
   },
   {
-    id: "levelling",
+    id: "leveling",
     title:
       "Pull up back towards world up on level stretches (levelling), while keeping the camera upside down at the top of the loop",
     done: true,
@@ -68,7 +68,7 @@ const STEPS: Step[] = [
   },
 ];
 
-const LEVELLING: Concept[] = [
+const LEVELING: Concept[] = [
   {
     title: "Why levelling is needed: holonomy",
     body: (
@@ -252,10 +252,10 @@ const LEVELLING: Concept[] = [
         Levelling deliberately turns up further about the tangent, so "up never
         turns more than forward" only holds for pure transport.{" "}
         <Code>buildRailLUT</Code> gained a{" "}
-        <Code>&#123; levellingRate &#125;</Code> option (Introduce Parameter),
-        and that test passes <Code>levellingRate: 0</Code>. Three more tests:
-        the exit tilt is under 2°, 1024 and 256 samples differ by less than 1°,
-        and <Code>up.y</Code> at the top of the loop is below -0.9. The last two
+        <Code>&#123; levelingRate &#125;</Code> option (Introduce Parameter),
+        and that test passes <Code>levelingRate: 0</Code>. Three more tests: the
+        exit tilt is under 2°, 1024 and 256 samples differ by less than 1°, and{" "}
+        <Code>up.y</Code> at the top of the loop is below -0.9. The last two
         already pass without levelling; they are guard tests, and both wrong
         implementations in the table above make them fail.
       </>
@@ -1100,7 +1100,7 @@ const VERIFICATIONS: Verification[] = [
     body: "Switching to orbit returns to the overview, and the wheel only zooms without scrolling the page; switching back to rail picks up the camera's current position and the wheel scrolls smoothly. Toggling back and forth, the overview camera stays at the angle it was last turned to.",
   },
   {
-    id: "levelling",
+    id: "leveling",
     body: "Scrolling through LOOP_CURVE in rail mode: at the top of the loop the grid is at the top of the screen and the gizmo's y axis points down; after the loop the horizon returns to level within a few dozen units, with no visible sudden roll.",
   },
   {
@@ -1261,7 +1261,7 @@ const CONTENT: Unit04Content = {
         },
       ],
     },
-    levelling: {
+    leveling: {
       title: "Levelling: straightening up on level stretches",
       intro: (
         <>
@@ -1435,7 +1435,7 @@ const CONTENT: Unit04Content = {
         },
       },
     },
-    levelling: {
+    leveling: {
       caption: "Three versions compared on LOOP_CURVE",
       columns: {
         version: "Version (rate 0.1)",
@@ -1461,7 +1461,7 @@ const CONTENT: Unit04Content = {
   },
   math: { title: "The maths", items: MATH },
   concepts: CONCEPTS,
-  levelling: { title: "Levelling in detail", items: LEVELLING },
+  leveling: { title: "Levelling in detail", items: LEVELING },
   pitfalls: PITFALLS,
   verifications: VERIFICATIONS,
 };

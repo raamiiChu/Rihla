@@ -19,14 +19,14 @@ const LINE_WIDTH = 2;
 const HIDDEN_RGB = new Color(HIDDEN_COLOR);
 
 /** One RGB per point, all the same colour, laid out like the positions. */
-const fillColour = (pointCount: number, hex: string) => {
+const fillColor = (pointCount: number, hex: string) => {
   // Converts the sRGB hex to the linear values the shader works in.
   const rgb = new Color(hex).toArray();
-  const colours = new Float32Array(pointCount * 3);
+  const colors = new Float32Array(pointCount * 3);
   for (let i = 0; i < pointCount; i++) {
-    colours.set(rgb, i * 3);
+    colors.set(rgb, i * 3);
   }
-  return colours;
+  return colors;
 };
 
 type GlowLineProps = {
@@ -59,7 +59,7 @@ const GlowLine = ({
   const line = useMemo(() => {
     const geometry = new LineGeometry();
     geometry.setPositions(points);
-    geometry.setColors(fillColour(pointCount, LINE_COLOR));
+    geometry.setColors(fillColor(pointCount, LINE_COLOR));
 
     // Max blending keeps the brighter colour: black vanishes, and the joins,
     // where segments overlap, stay gold instead of adding up towards white.

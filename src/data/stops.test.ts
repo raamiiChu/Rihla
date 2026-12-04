@@ -9,7 +9,7 @@ const MAX_BACKGROUND_BRIGHTNESS = 50;
 /** Lines and accents stay clear of black, which max blending hides. */
 const MIN_LINE_BRIGHTNESS = 50;
 
-const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /**
  * Perceived brightness, 0–255, from the common weighting of sRGB channels
@@ -17,7 +17,7 @@ const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
  * luminance, but enough to tell dark from bright.
  */
 const getBrightness = (hex: string) => {
-  if (!HEX_COLOUR.test(hex)) {
+  if (!HEX_COLOR.test(hex)) {
     throw new Error(`Invalid hex colour: ${hex}`);
   }
 
@@ -36,8 +36,8 @@ describe("STOPS", () => {
   });
 
   describe.each(STOP_ENTRIES)("%s", (_, { palette, coordinates }) => {
-    it.each(Object.entries(palette))("writes %s as #rrggbb", (_, colour) => {
-      expect(colour).toMatch(HEX_COLOUR);
+    it.each(Object.entries(palette))("writes %s as #rrggbb", (_, color) => {
+      expect(color).toMatch(HEX_COLOR);
     });
 
     it("has a dark background", () => {

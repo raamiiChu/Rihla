@@ -244,7 +244,7 @@ describe("orientation on a vertical loop", () => {
   const STEPS = 200;
   const ANGLE_SLACK = 1e-3;
   const transportOnlyLUT = buildRailLUT(LOOP_CURVE, RAIL_SAMPLES, {
-    levellingRate: 0,
+    levelingRate: 0,
   });
 
   it("never turns the camera's up more than its forward without levelling", () => {

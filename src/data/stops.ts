@@ -1,7 +1,7 @@
 import type { StationId } from "./timeline";
 
 /** A CSS hex colour, e.g. `#d9a441`. */
-type HexColour = `#${string}`;
+type HexColor = `#${string}`;
 
 /**
  * A station's colours by role. Plain sRGB hex, shared by the DOM and the
@@ -11,9 +11,9 @@ type HexColour = `#${string}`;
  */
 type Palette = {
   /** Always dark, though it may carry a tint. */
-  background: HexColour;
-  line: HexColour;
-  accent: HexColour;
+  background: HexColor;
+  line: HexColor;
+  accent: HexColor;
 };
 
 /**
@@ -87,5 +87,5 @@ const STOPS: Record<StationId, Stop> = {
   },
 };
 
-export type { HexColour, Palette, Stop };
+export type { HexColor, Palette, Stop };
 export { STOPS };

@@ -3,7 +3,7 @@ import type { Column } from "@/app/lab/_components";
 import type {
   GateId,
   LayoutId,
-  LevellingId,
+  LevelingId,
   LineId,
   RotationId,
   Unit04Content,
@@ -39,8 +39,8 @@ const LAYOUT: { id: LayoutId; offset: number; size: number }[] = [
 const GATES: GateId[] = ["distance", "vertical", "upright"];
 
 /** Measured on LOOP_CURVE with a levelling rate of 0.1. */
-const LEVELLING_RESULTS: {
-  id: LevellingId;
+const LEVELING_RESULTS: {
+  id: LevelingId;
   exitTilt: string;
   sampleDifference: string;
 }[] = [
@@ -173,7 +173,7 @@ const getGateTable = ({ gate }: Tables) => {
   return { caption: gate.caption, columns, rows };
 };
 
-type LevellingRow = {
+type LevelingRow = {
   id: string;
   version: string;
   exitTilt: string;
@@ -181,30 +181,30 @@ type LevellingRow = {
   top: string;
 };
 
-const getLevellingTable = ({ levelling }: Tables) => {
-  const columns: Column<LevellingRow>[] = [
-    { key: "version", label: levelling.columns.version },
-    { key: "exitTilt", label: levelling.columns.exitTilt, numeric: true },
+const getLevelingTable = ({ leveling }: Tables) => {
+  const columns: Column<LevelingRow>[] = [
+    { key: "version", label: leveling.columns.version },
+    { key: "exitTilt", label: leveling.columns.exitTilt, numeric: true },
     {
       key: "sampleDifference",
-      label: levelling.columns.sampleDifference,
+      label: leveling.columns.sampleDifference,
       numeric: true,
     },
-    { key: "top", label: levelling.columns.top },
+    { key: "top", label: leveling.columns.top },
   ];
 
-  const rows: LevellingRow[] = LEVELLING_RESULTS.map((row) => ({
+  const rows: LevelingRow[] = LEVELING_RESULTS.map((row) => ({
     ...row,
-    ...levelling.rows[row.id],
+    ...leveling.rows[row.id],
   }));
 
-  return { caption: levelling.caption, columns, rows };
+  return { caption: leveling.caption, columns, rows };
 };
 
 export {
   getGateTable,
   getLayoutTable,
-  getLevellingTable,
+  getLevelingTable,
   getLineTable,
   getRotationTable,
   getSegmentTable,

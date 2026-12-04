@@ -28,7 +28,7 @@ export const normalize = (points: Float32Array): Float32Array => {
     max[axis] = Math.max(max[axis], points[i]);
   }
 
-  const centre = [0, 1, 2].map((axis) => {
+  const center = [0, 1, 2].map((axis) => {
     return (max[axis] + min[axis]) / 2;
   });
 
@@ -36,16 +36,16 @@ export const normalize = (points: Float32Array): Float32Array => {
   for (let i = 0; i < points.length; i += 3) {
     farthestSquared = Math.max(
       farthestSquared,
-      (points[i] - centre[0]) ** 2 +
-        (points[i + 1] - centre[1]) ** 2 +
-        (points[i + 2] - centre[2]) ** 2,
+      (points[i] - center[0]) ** 2 +
+        (points[i + 1] - center[1]) ** 2 +
+        (points[i + 2] - center[2]) ** 2,
     );
   }
 
   const scale = farthestSquared === 0 ? 1 : 1 / Math.sqrt(farthestSquared);
   const normalized = new Float32Array(points.length);
   for (let i = 0; i < points.length; i++) {
-    normalized[i] = (points[i] - centre[i % 3]) * scale;
+    normalized[i] = (points[i] - center[i % 3]) * scale;
   }
   return normalized;
 };

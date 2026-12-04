@@ -166,9 +166,9 @@ describe("sampleContour", () => {
     });
 
     it("finds the middle of the bounding box, not the mean of the points", () => {
-      expect(sampleContour(SQUARE, 2).centreX).toBeCloseTo(9, 4);
+      expect(sampleContour(SQUARE, 2).centerX).toBeCloseTo(9, 4);
       // The mean would be pulled right, towards the long sides at x = 10.
-      expect(sampleContour(TRIANGLE, 2).centreX).toBeCloseTo(5, 4);
+      expect(sampleContour(TRIANGLE, 2).centerX).toBeCloseTo(5, 4);
     });
 
     it("follows curves, not just their end points", () => {
@@ -235,7 +235,7 @@ const square = (
   const closed = [...corners, corners[0]];
   return {
     points: new Float32Array(closed.flatMap(([cx, cy]) => [cx, cy, 0])),
-    centreX: x + size / 2,
+    centerX: x + size / 2,
   };
 };
 
@@ -289,9 +289,9 @@ describe("unionContours", () => {
     expect(merged.points[0]).toBe(Math.max(...xsOf(merged)));
   });
 
-  it("works out centreX from the merged outline", () => {
+  it("works out centerX from the merged outline", () => {
     const [merged] = unionContours([square(0, 0, 2), square(1, 1, 2)]);
-    expect(merged.centreX).toBeCloseTo(1.5);
+    expect(merged.centerX).toBeCloseTo(1.5);
   });
 
   it("returns no contours for none", () => {

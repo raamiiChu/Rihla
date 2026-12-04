@@ -14,7 +14,7 @@ const useUnit04Content = () => CONTENT[useLabLocale()];
 export {
   getGateTable,
   getLayoutTable,
-  getLevellingTable,
+  getLevelingTable,
   getLineTable,
   getRotationTable,
   getSegmentTable,

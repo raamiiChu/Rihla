@@ -46,7 +46,7 @@ const STEPS: Step[] = [
     done: true,
   },
   {
-    id: "levelling",
+    id: "leveling",
     title: "水平路段把 up 逐步拉回世界 up（levelling），迴圈頂點維持頭朝下",
     done: true,
   },
@@ -61,7 +61,7 @@ const STEPS: Step[] = [
   },
 ];
 
-const LEVELLING: Concept[] = [
+const LEVELING: Concept[] = [
   {
     title: "為什麼需要回正：holonomy",
     body: (
@@ -211,8 +211,8 @@ const LEVELLING: Concept[] = [
       <>
         回正刻意讓 up 繞著 tangent 多轉，「up 轉的角度不超過
         forward」只對純傳遞成立。
-        <Code>buildRailLUT</Code> 加上 <Code>&#123; levellingRate &#125;</Code>{" "}
-        選項（Introduce Parameter），該測試傳 <Code>levellingRate: 0</Code>
+        <Code>buildRailLUT</Code> 加上 <Code>&#123; levelingRate &#125;</Code>{" "}
+        選項（Introduce Parameter），該測試傳 <Code>levelingRate: 0</Code>
         。另外三個測試：出口傾斜小於 2°、1024 與 256 個取樣點相差小於
         1°、迴圈頂點 <Code>up.y</Code> 小於
         -0.9。後兩個在不回正時就會通過，是守門的測試：上表兩種錯誤的實作都會讓它們失敗。
@@ -975,7 +975,7 @@ const VERIFICATIONS: Verification[] = [
     body: "切到 orbit 回到俯瞰、滾輪只縮放不捲動頁面；切回 rail 接上鏡頭當前的位置，滾輪平滑捲動。反覆切換時俯瞰鏡頭停在上次轉到的角度。",
   },
   {
-    id: "levelling",
+    id: "leveling",
     body: "rail 模式捲過 LOOP_CURVE：迴圈頂點格線在畫面上方、軸向指示器的 y 軸朝下；出迴圈後地平線在幾十單位內轉回水平，看不出突然的 roll。",
   },
   {
@@ -1117,7 +1117,7 @@ const CONTENT: Unit04Content = {
         },
       ],
     },
-    levelling: {
+    leveling: {
       title: "Levelling：水平路段回正",
       intro: (
         <>
@@ -1287,7 +1287,7 @@ const CONTENT: Unit04Content = {
         },
       },
     },
-    levelling: {
+    leveling: {
       caption: "LOOP_CURVE 上三種版本的比較",
       columns: {
         version: "版本（rate 0.1）",
@@ -1307,7 +1307,7 @@ const CONTENT: Unit04Content = {
   },
   math: { title: "數學重點", items: MATH },
   concepts: CONCEPTS,
-  levelling: { title: "Levelling 重點", items: LEVELLING },
+  leveling: { title: "Levelling 重點", items: LEVELING },
   pitfalls: PITFALLS,
   verifications: VERIFICATIONS,
 };

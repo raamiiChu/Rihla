@@ -270,7 +270,7 @@ const content: Unit11Content = {
       body: "黑色的段完全看不見，背景沒有被遮住的痕跡。",
     },
     {
-      id: "colour",
+      id: "color",
       body: "線的顏色與一般混色時相同（金色），接縫與筆畫交叉處不變亮。",
     },
     {

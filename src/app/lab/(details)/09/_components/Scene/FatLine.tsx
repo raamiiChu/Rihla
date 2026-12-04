@@ -22,13 +22,13 @@ const closeLoop = (points: Float32Array) => {
 };
 
 /** One RGB per point, all the same colour, laid out like the positions. */
-const fillColour = (pointCount: number, hex: string) => {
+const fillColor = (pointCount: number, hex: string) => {
   const rgb = new Color(hex).toArray();
-  const colours = new Float32Array(pointCount * 3);
+  const colors = new Float32Array(pointCount * 3);
   for (let i = 0; i < pointCount; i++) {
-    colours.set(rgb, i * 3);
+    colors.set(rgb, i * 3);
   }
-  return colours;
+  return colors;
 };
 
 /**
@@ -66,7 +66,7 @@ const FatLine = ({ rebuildEveryFrame }: FatLineProps) => {
 
     const geometry = new LineGeometry();
     geometry.setPositions(positions);
-    geometry.setColors(fillColour(POINT_COUNT + 1, LINE_COLOR));
+    geometry.setColors(fillColor(POINT_COUNT + 1, LINE_COLOR));
 
     const material = new LineMaterial({
       linewidth: LINE_WIDTH,

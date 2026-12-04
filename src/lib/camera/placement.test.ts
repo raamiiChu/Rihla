@@ -158,13 +158,13 @@ describe("placeInView", () => {
           .multiplyScalar(scale)
           .add(position);
 
-        const centre = project(camera, position, aspect);
+        const center = project(camera, position, aspect);
         const projectedTop = project(camera, top, aspect);
 
-        expect(centre.x).toBeCloseTo(0, 6);
-        expect(centre.y).toBeCloseTo(2 * 0.1, 6);
+        expect(center.x).toBeCloseTo(0, 6);
+        expect(center.y).toBeCloseTo(2 * 0.1, 6);
         // Half the shape's height above the centre: 0.5 / 2 of the view.
-        expect(projectedTop.y - centre.y).toBeCloseTo(0.5, 6);
+        expect(projectedTop.y - center.y).toBeCloseTo(0.5, 6);
       },
     );
   });

@@ -84,7 +84,7 @@ const GlyphDiagram = ({ title }: { title: string }) => (
       <path d={DIHLI_PATH} className="fill-parchment" />
 
       {DIHLI_GLYPHS.map((glyph, position) => {
-        const centre = (penStops[position] + penStops[position + 1]) / 2;
+        const center = (penStops[position] + penStops[position + 1]) / 2;
 
         return (
           <g
@@ -92,11 +92,11 @@ const GlyphDiagram = ({ title }: { title: string }) => (
             className="fill-muted-foreground"
             textAnchor="middle"
           >
-            <text x={centre} y={-descent + 110} fontSize={96} lang="ar">
+            <text x={center} y={-descent + 110} fontSize={96} lang="ar">
               {glyph.letter}
             </text>
             <text
-              x={centre}
+              x={center}
               y={-descent + 190}
               fontSize={36}
               className="font-mono"
