@@ -1,6 +1,6 @@
 ---
 name: new-lab-unit
-description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting a lab unit ("開始單元 11", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status").
+description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting any lab unit ("開始單元 12", "開始單元 <編號>", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status").
 ---
 
 # Lab units
