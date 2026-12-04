@@ -42,3 +42,9 @@ next-env.d.ts
 
 # lab output testing folder
 scripts/lab/out/
+
+# Claude Code
+.claude/settings.local.json
+
+# throwaway reference implementations for checking tests (coach-tdd)
+.verify-tmp/
