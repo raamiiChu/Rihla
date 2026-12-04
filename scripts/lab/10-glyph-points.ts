@@ -98,9 +98,11 @@ const writeGlyph = ({ key, text, sampleSpacing, readPaths }: GlyphSource) => {
     .map((contour) => sampleContour(contour, sampleSpacing))
     .sort((a, b) => b.centreX - a.centreX);
 
-  const { points: joinedPoints, starts } = concatPoints(
-    sampledContours.map(({ points }) => points),
-  );
+  const {
+    points: joinedPoints,
+    starts,
+    ends,
+  } = concatPoints(sampledContours.map(({ points }) => points));
 
   POINT_COUNTS.forEach((count) => {
     const { points: resampledPoints, sourceT } = resample(joinedPoints, count, {
@@ -109,9 +111,11 @@ const writeGlyph = ({ key, text, sampleSpacing, readPaths }: GlyphSource) => {
     const normalizedPoints = normalize(resampledPoints);
     const jsonPoints = toJsonPoints(normalizedPoints);
 
-    const contourStarts = starts.map((start) => {
-      return sourceT[start];
-    });
+    // `ends` is exclusive, so a contour's last vertex is one before it.
+    const contours = starts.map((start, index) => ({
+      start: sourceT[start],
+      end: sourceT[ends[index] - 1],
+    }));
 
     writeFileSync(
       `${OUT_DIR}/${key}-${count}.json`,
@@ -119,7 +123,7 @@ const writeGlyph = ({ key, text, sampleSpacing, readPaths }: GlyphSource) => {
         {
           text,
           pointCount: count,
-          contourStarts,
+          contours,
           points: jsonPoints,
         },
         (_key, value) => {

@@ -310,15 +310,15 @@ const content: Unit10Content = {
       body: (
         <>
           A jump looks like a join between letters that are not joined, so the
-          word reads better without them. Under additive blending black is
+          word reads better without them. Under unit 11's max blending black is
           invisible, so writing black into those segments&apos; vertex colours
           hides them, still as one line and one draw call. A jump runs from
           where one contour ends, <Code>sourceT[starts[i] − 1]</Code>, to where
-          the next begins, <Code>sourceT[starts[i]]</Code>; the JSON only holds
-          the starts so far, so the ends need writing out too. Morphing into the
-          star, those segments become part of it, so their brightness has to
-          fade from 0 to 1 with the morph. Left for unit 11 (additive blending
-          and vertex colours).
+          the next begins, <Code>sourceT[starts[i]]</Code>; since unit 11 the
+          JSON holds each contour's start and end. Morphing into the star, those
+          segments become part of it, so their brightness has to fade from 0 to
+          1 with the morph. Hiding them is done in unit 11; fading them with the
+          morph is still to come.
         </>
       ),
     },

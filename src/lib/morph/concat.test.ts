@@ -34,6 +34,11 @@ describe("concatPoints", () => {
     expect(concatPoints([A, B, C]).starts).toEqual([0, 2, 5]);
   });
 
+  it("records where each part ends, exclusive like slice", () => {
+    // C is the last vertex, 5, so it ends at 6.
+    expect(concatPoints([A, B, C]).ends).toEqual([2, 5, 6]);
+  });
+
   it("follows the order given, not any order of its own", () => {
     const { points, starts } = concatPoints([C, A]);
     expect(points).toEqual(pointsOf([9, 9, 9], [0, 0, 0], [1, 0, 0]));
@@ -48,15 +53,17 @@ describe("concatPoints", () => {
   });
 
   it("returns an empty line for no parts", () => {
-    const { points, starts } = concatPoints([]);
+    const { points, starts, ends } = concatPoints([]);
     expect(points).toHaveLength(0);
     expect(starts).toEqual([]);
+    expect(ends).toEqual([]);
   });
 
   it("keeps an empty part's place, starting where the next one does", () => {
-    const { points, starts } = concatPoints([A, new Float32Array(), C]);
+    const { points, starts, ends } = concatPoints([A, new Float32Array(), C]);
     expect(points).toEqual(pointsOf([0, 0, 0], [1, 0, 0], [9, 9, 9]));
     expect(starts).toEqual([0, 2, 2]);
+    expect(ends).toEqual([2, 2, 3]);
   });
 
   it("leaves its parts untouched", () => {

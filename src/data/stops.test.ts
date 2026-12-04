@@ -6,7 +6,7 @@ import { STATION_WEIGHTS } from "./timeline";
 
 /** Backgrounds stay dark, though they may carry a tint. */
 const MAX_BACKGROUND_BRIGHTNESS = 50;
-/** Lines and accents stay clear of black, which additive blending hides. */
+/** Lines and accents stay clear of black, which max blending hides. */
 const MIN_LINE_BRIGHTNESS = 50;
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i;

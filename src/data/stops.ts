@@ -6,8 +6,8 @@ type HexColour = `#${string}`;
 /**
  * A station's colours by role. Plain sRGB hex, shared by the DOM and the
  * scene; pushing the line and accent above 1.0 for Bloom happens when they
- * are drawn, not here. Never near-black for `line` or `accent`: with additive
- * blending, black is invisible.
+ * are drawn, not here. Never near-black for `line` or `accent`: with max
+ * blending, anything darker than the background is invisible.
  */
 type Palette = {
   /** Always dark, though it may carry a tint. */

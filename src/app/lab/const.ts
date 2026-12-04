@@ -121,12 +121,12 @@ const UNITS: Unit[] = [
   {
     id: "11",
     title: {
-      "zh-TW": "Additive、頂點顏色與點",
-      "en-GB": "Additive blending, vertex colours and points",
+      "zh-TW": "Max 混色、頂點顏色與點",
+      "en-GB": "Max blending, vertex colours and points",
     },
     phase: 2,
     kind: "page",
-    status: "todo",
+    status: "done",
   },
   {
     id: "12",

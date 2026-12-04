@@ -8,6 +8,8 @@ type ConcatResult = {
    * dim the jumps later.
    */
   starts: number[];
+  /** Where each part ends, exclusive like `slice`: an empty part's end is its start. */
+  ends: number[];
 };
 
 /**
@@ -33,6 +35,7 @@ export const concatPoints = (parts: readonly Float32Array[]): ConcatResult => {
 
   const points = new Float32Array(floatCount);
   const starts: number[] = [];
+  const ends: number[] = [];
 
   // In floats; every part is whole points, so it always divides by 3.
   let offset = 0;
@@ -40,7 +43,8 @@ export const concatPoints = (parts: readonly Float32Array[]): ConcatResult => {
     starts.push(offset / 3);
     points.set(part, offset);
     offset += part.length;
+    ends.push(offset / 3);
   }
 
-  return { points, starts };
+  return { points, starts, ends };
 };
