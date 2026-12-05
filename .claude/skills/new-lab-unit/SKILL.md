@@ -62,6 +62,23 @@ _data/                   constants and imports the unit's demo uses (colours, ke
 - A diagram used inside the notes lives in `_components/`, with its text
   passed in as props.
 
+### Adding a table section to the notes
+
+1. In `tables.tsx`, put the shared data (code names, numbers) in a
+   `Record<Key, …>` and export the key type.
+2. In `types.ts`, add the section to `Unit<id>Content`: `title`, `intro`,
+   `caption`, `columns`, `rows: Record<Key, ReactNode>`, and `terms:
+   Concept[]` if explanations follow the table.
+3. In `tables.tsx`, write `get<Name>Table(labels)` returning `{ columns, rows }`
+   for `DataTable`, and re-export it from `_content/index.ts`.
+4. Fill the section in both locale files, then render it in `Notes.tsx`.
+
+- `Column.label` is a `string`: pass a plain name, not `<Code>`.
+- When two sections render terms as a `dl`, extract a local `TermList` in
+  `Notes.tsx` rather than copying the markup.
+- Numbers worked out by hand get a one-line comment saying where they come
+  from.
+
 ## 3. Rules that are easy to miss
 
 - **Lab copy never goes in `messages/*.json`**: the root layout sends the
@@ -80,7 +97,28 @@ _data/                   constants and imports the unit's demo uses (colours, ke
   `EffectComposer`.
 - Scene background comes from `CANVAS_BG_COLOR` in `src/app/lab/const.ts`.
 
-## 4. When a unit overturns a rule
+## 4. Observation steps
+
+Some steps need no code: they ask the user to look at the demo and explain
+it (where a threshold is crossed, what a toggle changes). Coach them as
+predict-then-verify:
+
+1. Give the principle, the inputs as a table (e.g. each colour's linear
+   values) and the formula, with the answer cells left as `?`. Do not work
+   the result out for them.
+2. Ask for a prediction the demo can confirm: ranges of a slider and what
+   happens in each, or every combination of the toggles.
+3. Say exactly how to check it in the browser (which value to hold, which
+   slider to move, what to zoom in on), and add one "think only" comparison
+   if it helps (another blending mode, another setting).
+4. Compare their answer with the numbers. Explain any surprise in what they
+   saw (e.g. a colour that clamps to white on output) from the same
+   principle, and trace it to the library source when the reason is there.
+5. Record it in the notes as a table section (see section 2), with the
+   formula in the intro and the conclusions as terms, then mark the step
+   done.
+
+## 5. When a unit overturns a rule
 
 A unit can show that something written down is wrong (unit 11 found that
 additive blending makes a dense `Line2` add up with itself, and moved to max
@@ -100,7 +138,7 @@ blending). Fix every place that states the old rule, not only the unit:
 5. Earlier units' notes stay a record of their time; change only sentences
    that would now mislead.
 
-## 5. Finish the unit
+## 6. Finish the unit
 
 When the user's code passes the unit's acceptance checks in `LEARNING.md`:
 
