@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher, SmoothScroll } from "@/components";
-import { JumpMask, SceneLoader, StationStops } from "./_components";
+import { JumpMask, SceneLoader, SkipButton, StationStops } from "./_components";
 import { JumpMaskProvider } from "./_contexts/JumpMaskProvider";
 
 /**
@@ -14,7 +14,7 @@ export default async function Home() {
 
   return (
     <>
-      <header className="fixed inset-e-4 top-4 z-20">
+      <header className="fixed inset-e-6 top-6 z-20">
         <LocaleSwitcher />
       </header>
 
@@ -24,6 +24,7 @@ export default async function Home() {
         <JumpMaskProvider>
           <SceneLoader />
           <StationStops />
+          <SkipButton />
           <JumpMask />
         </JumpMaskProvider>
       </main>
