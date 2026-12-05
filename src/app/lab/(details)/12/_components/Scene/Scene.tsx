@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import type { RefObject } from "react";
 import { CANVAS_BG_COLOR } from "@/app/lab/const";
 import { GLYPH_COLOR, STAR_COLOR } from "../../_data/colors";
+import type { ToneMappingChoice } from "../../_data/controls";
 import { GLYPH_JUMPS, GLYPH_POINTS, STAR_POINTS } from "../../_data/shapes";
 import Effects from "./Effects";
 import GlowLine from "./GlowLine";
@@ -13,6 +14,7 @@ type SceneProps = {
   radiusRef: RefObject<number>;
   bloomEnabled: boolean;
   toneMapped: boolean;
+  toneMapping: ToneMappingChoice;
 };
 
 const Scene = ({
@@ -22,6 +24,7 @@ const Scene = ({
   radiusRef,
   bloomEnabled,
   toneMapped,
+  toneMapping,
 }: SceneProps) => {
   return (
     <Canvas orthographic camera={{ position: [0, 0, 10], zoom: 250 }}>
@@ -46,6 +49,7 @@ const Scene = ({
           thresholdRef={thresholdRef}
           intensityRef={intensityRef}
           radiusRef={radiusRef}
+          toneMapping={toneMapping}
         />
       )}
     </Canvas>

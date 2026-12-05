@@ -16,6 +16,7 @@ const content: Unit12Content = {
   demoLabels: {
     bloom: "Bloom",
     toneMapped: "toneMapped",
+    toneMapping: "Tone mapping",
     brightness: "Brightness",
     threshold: "Threshold",
     intensity: "Intensity",
@@ -114,7 +115,7 @@ const content: Unit12Content = {
       linear: "Multiplies by the exposure, then clamps",
       reinhard: "x / (1 + x): gentle, a little grey overall",
       aces: "Strong contrast; very bright colours fade and go white, like an overexposed photo. R3F's default",
-      agx: "Newer; keeps the hue of the brights better than ACES",
+      agx: "Newer; keeps the hue of the brights better than ACES. It reshapes the whole curve with lower contrast, and strong light fades naturally to white, like film. Common in realistic scenes (Blender's default)",
       neutral:
         "Khronos PBR Neutral; changes the hue as little as it can: lit by white light, a colour should show as close to itself as possible. Often used for 3D product views in online shops, it leaves most colours as they are and squeezes only the very bright",
     },
@@ -293,9 +294,13 @@ const content: Unit12Content = {
           With the composer there is no tone mapping, so the line&apos;s core
           still clamps at 1 on the way to the screen and pales, like the
           brightest middle of a neon tube. To keep the gold, add a{" "}
-          <Code>&lt;ToneMapping&gt;</Code> at the end of the chain, applying AgX
-          or Neutral to the whole picture after Bloom. To be decided once the
-          visuals are done.
+          <Code>&lt;ToneMapping&gt;</Code> at the end of the chain, applied to
+          the whole picture after Bloom. Tried with the dropdown above: Neutral
+          keeps the gold, and the crossings go back to pinkish violet, as it
+          scales R, G and B by the same factor; AgX reshapes the darks and
+          mid-tones too, and the lines look fainter overall. The glow&apos;s
+          outer ring is mapped as well. Neutral is the likely choice, to be
+          confirmed once each station&apos;s tinted background is on screen.
         </>
       ),
     },

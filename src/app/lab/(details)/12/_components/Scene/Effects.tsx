@@ -1,18 +1,35 @@
 import { useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import {
+  Bloom,
+  EffectComposer,
+  ToneMapping,
+} from "@react-three/postprocessing";
 import { type ComponentRef, type RefObject, useRef } from "react";
 import { HalfFloatType } from "three";
-import { INTENSITY, RADIUS, THRESHOLD } from "../../_data/controls";
+import {
+  INTENSITY,
+  RADIUS,
+  THRESHOLD,
+  TONE_MAPPING_MODES,
+  type ToneMappingChoice,
+} from "../../_data/controls";
 
 type EffectsProps = {
   thresholdRef: RefObject<number>;
   intensityRef: RefObject<number>;
   radiusRef: RefObject<number>;
+  toneMapping: ToneMappingChoice;
 };
 
-/** The postprocessing chain: Bloom, driven by the sliders. */
-const Effects = ({ thresholdRef, intensityRef, radiusRef }: EffectsProps) => {
+/** The postprocessing chain: Bloom, driven by the sliders, then tone mapping. */
+const Effects = ({
+  thresholdRef,
+  intensityRef,
+  radiusRef,
+  toneMapping,
+}: EffectsProps) => {
   const bloomRef = useRef<ComponentRef<typeof Bloom>>(null);
+  const mode = TONE_MAPPING_MODES[toneMapping];
 
   useFrame(() => {
     const bloom = bloomRef.current;
@@ -33,6 +50,8 @@ const Effects = ({ thresholdRef, intensityRef, radiusRef }: EffectsProps) => {
         radius={RADIUS.initial}
         mipmapBlur
       />
+      {/* After Bloom, so Bloom still sees values above 1. */}
+      {mode !== null && <ToneMapping mode={mode} />}
     </EffectComposer>
   );
 };

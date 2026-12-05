@@ -14,6 +14,7 @@ const content: Unit12Content = {
   demoLabels: {
     bloom: "Bloom",
     toneMapped: "toneMapped",
+    toneMapping: "Tone mapping",
     brightness: "亮度倍數",
     threshold: "門檻",
     intensity: "強度",
@@ -105,7 +106,7 @@ const content: Unit12Content = {
       linear: "乘上曝光值後截斷",
       reinhard: "x / (1 + x)，平緩，整體偏灰",
       aces: "對比強，很亮的顏色會變淡、偏白，像照片過曝。R3F 的預設值",
-      agx: "較新，亮部的色相保持得比 ACES 好",
+      agx: "較新，亮部的色相保持得比 ACES 好。整條曲線都會調整、對比較低，強光自然褪成白色，像底片。常用於寫實場景（Blender 的預設）",
       neutral:
         "Khronos PBR Neutral，盡量不改變色相：被白光照亮時，顯示出來的顏色要盡量等於原色。常用於電商的 3D 商品展示設計，大部分顏色原樣保留，只壓縮很亮的部分",
     },
@@ -271,8 +272,11 @@ const content: Unit12Content = {
         <>
           有 composer 時沒有 tone mapping，線的核心輸出到螢幕時仍會截在
           1、偏白（像霓虹燈管最亮的中心）。若想保留金色，在效果鏈最後加{" "}
-          <Code>&lt;ToneMapping&gt;</Code>，對 Bloom 之後的整張畫面套用 AgX 或
-          Neutral。視覺完成後再決定。
+          <Code>&lt;ToneMapping&gt;</Code>，對 Bloom
+          之後的整張畫面套用。上方的下拉選單實測：Neutral
+          保留金色，交疊處也回到粉紫，因為 R、G、B 乘上同一個比例；AgX
+          連暗部與中間調都會調整，線整體變淡。光暈外圈同樣被映射。傾向
+          Neutral，各站的帶色背景上了畫面後再確認。
         </>
       ),
     },

@@ -2,6 +2,13 @@
 
 import { type RefObject, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
   BRIGHTNESS,
@@ -9,12 +16,15 @@ import {
   RADIUS,
   type Range,
   THRESHOLD,
+  TONE_MAPPING_LABELS,
+  type ToneMappingChoice,
 } from "../_data/controls";
 import SceneLoader from "./SceneLoader";
 
 type DemoLabels = {
   bloom: string;
   toneMapped: string;
+  toneMapping: string;
   brightness: string;
   threshold: string;
   intensity: string;
@@ -91,6 +101,7 @@ const Demo = ({ labels }: DemoProps) => {
   const radiusRef = useRef(RADIUS.initial);
   const [bloomEnabled, setBloomEnabled] = useState(true);
   const [toneMapped, setToneMapped] = useState(true);
+  const [toneMapping, setToneMapping] = useState<ToneMappingChoice>("none");
 
   return (
     <div className="relative h-full">
@@ -105,6 +116,30 @@ const Demo = ({ labels }: DemoProps) => {
           pressed={toneMapped}
           onToggle={() => setToneMapped((previous) => !previous)}
         />
+        {/* The effect sits in the composer, so it needs Bloom on. */}
+        <Select
+          items={TONE_MAPPING_LABELS}
+          value={toneMapping}
+          disabled={!bloomEnabled}
+          onValueChange={(value) => {
+            if (value) {
+              setToneMapping(value);
+            }
+          }}
+        >
+          <SelectTrigger aria-label={labels.toneMapping}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(TONE_MAPPING_LABELS) as ToneMappingChoice[]).map(
+              (choice) => (
+                <SelectItem key={choice} value={choice}>
+                  {TONE_MAPPING_LABELS[choice]}
+                </SelectItem>
+              ),
+            )}
+          </SelectContent>
+        </Select>
       </div>
 
       <SceneLoader
@@ -114,6 +149,7 @@ const Demo = ({ labels }: DemoProps) => {
         radiusRef={radiusRef}
         bloomEnabled={bloomEnabled}
         toneMapped={toneMapped}
+        toneMapping={toneMapping}
       />
 
       <div className="absolute inset-x-8 bottom-8 z-10 space-y-3">
