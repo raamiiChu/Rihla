@@ -1,8 +1,8 @@
-import dihli1024 from "@/data/glyphs/dihli-1024.json";
-import dihli2048 from "@/data/glyphs/dihli-2048.json";
-import rihlaTest1024 from "@/data/glyphs/rihla-test-1024.json";
-import rihlaTest2048 from "@/data/glyphs/rihla-test-2048.json";
 import type { PointCount } from "./counts";
+import dihli1024 from "./json/dihli-1024.json";
+import dihli2048 from "./json/dihli-2048.json";
+import rihlaTest1024 from "./json/rihla-test-1024.json";
+import rihlaTest2048 from "./json/rihla-test-2048.json";
 
 /** The words `pnpm lab:10` writes: one shaped by fontkit, one from an SVG. */
 export const GLYPH_KEYS = ["dihli", "rihla-test"] as const;

@@ -144,7 +144,7 @@ const content: Unit10Content = {
       {
         id: "write",
         name: "JSON",
-        body: "Writes to src/data/glyphs/, committed; the front end reads it as it is, with no flip.",
+        body: "Writes to the unit's _data/json/, committed; the front end reads it as it is, with no flip. The production build, scripts/build-glyphs.ts, writes to src/data/glyphs/.",
         done: true,
       },
     ],

@@ -17,6 +17,7 @@
       "!dist",
       "!build",
       "!src/data/glyphs",
+      "!src/app/lab/(details)/10/_data/json",
       "!assets/calligraphy",
       "!.claude"
     ]

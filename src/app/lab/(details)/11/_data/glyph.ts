@@ -1,4 +1,4 @@
-import dihli from "@/data/glyphs/dihli-2048.json";
+import dihli from "@/data/glyphs/dihli.json";
 
 /** A stretch of the line, as fractions of its arc length. */
 type Range = { start: number; end: number };
@@ -11,8 +11,8 @@ const toJumps = (contours: Range[]): Range[] =>
   }));
 
 /**
- * دهلي from unit 10 at `POINT_COUNT`, Y-up and normalised, used as it comes.
- * One open line: N points, N − 1 segments.
+ * دهلي as the production build writes it, at `POINT_COUNT`, Y-up and
+ * normalised, used as it comes. One open line: N points, N − 1 segments.
  */
 export const GLYPH = {
   text: dihli.text,

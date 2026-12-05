@@ -1,9 +1,10 @@
 /**
  * Unit 10: turn shaped Arabic into one line of points for the morph.
- * Run with `pnpm lab:10`. Once it passes, it moves to `scripts/build-glyphs.ts`.
+ * Run with `pnpm lab:10`. The production version is `scripts/build-glyphs.ts`;
+ * this one stays to write both point counts for the unit's comparison.
  *
- * Unlike unit 01, the output is committed: the /lab/10 demo, and later the
- * site, read the JSON and never run fontkit.
+ * Unlike unit 01, the output is committed: the /lab/10 demo reads the JSON
+ * and never runs fontkit. It lives with the unit, apart from the site's data.
  *
  * Steps, shared by every source after the first:
  * 1. Get SVG paths, Y down: shape the text with Amiri after stripping the
@@ -26,8 +27,8 @@ import { sampleContour, splitContours, unionContours } from "../lib/contours";
 import { layoutText, loadFont } from "../lib/shape";
 import { readSvgPaths } from "../lib/svg";
 
-/** The site reads these; they are committed, not ignored like `scripts/lab/out`. */
-const OUT_DIR = "src/data/glyphs";
+/** The demo reads these; they are committed, not ignored like `scripts/lab/out`. */
+const OUT_DIR = "src/app/lab/(details)/10/_data/json";
 
 const FONT_PATH = "assets/fonts/amiri/Amiri-Regular.ttf";
 

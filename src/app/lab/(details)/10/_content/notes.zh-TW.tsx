@@ -137,7 +137,7 @@ const content: Unit10Content = {
       {
         id: "write",
         name: "JSON",
-        body: "寫進 src/data/glyphs/，commit 進 repo；前端直接讀取，不再翻轉。",
+        body: "寫進單元的 _data/json/，commit 進 repo；前端直接讀取，不再翻轉。正式版的建置腳本 scripts/build-glyphs.ts 寫進 src/data/glyphs/。",
         done: true,
       },
     ],
