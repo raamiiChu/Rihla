@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "lab:01": "tsx scripts/lab/01-shape-arabic.ts",
     "lab:10": "tsx scripts/lab/10-glyph-points.ts",
-    "build:data": "tsx scripts/lab/10-glyph-points.ts"
+    "build:data": "tsx scripts/build-glyphs.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
