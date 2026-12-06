@@ -9,11 +9,34 @@ type NotesHeaderProps = PropsWithChildren<{
   unitId: string;
 }>;
 
+/** Back link to the lab index, with the locale switcher beside it. */
+const NotesNav = () => {
+  const ui = getLabUi();
+
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <nav aria-label={ui.backLabel}>
+        <Link
+          href="/lab"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-gold"
+        >
+          {/* Decorative: the link text already says where it goes.
+              Mirrored in RTL so it still points backwards. */}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+            ←
+          </span>
+          {ui.backLink}
+        </Link>
+      </nav>
+      <LocaleSwitcher />
+    </div>
+  );
+};
+
 /** Back link, unit number and title. `children` is the introduction. */
 const NotesHeader = ({ unitId, children }: NotesHeaderProps) => {
   const unit = UNITS.find(({ id }) => id === unitId);
   const locale = useLabLocale();
-  const ui = getLabUi();
 
   if (!unit) {
     throw new Error(`Unknown lab unit: ${unitId}`);
@@ -21,22 +44,7 @@ const NotesHeader = ({ unitId, children }: NotesHeaderProps) => {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <nav aria-label={ui.backLabel}>
-          <Link
-            href="/lab"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-gold"
-          >
-            {/* Decorative: the link text already says where it goes.
-                Mirrored in RTL so it still points backwards. */}
-            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
-              ←
-            </span>
-            {ui.backLink}
-          </Link>
-        </nav>
-        <LocaleSwitcher />
-      </div>
+      <NotesNav />
 
       <header className="mt-8">
         <p className="text-sm text-muted-foreground">Unit {unit.id}</p>
@@ -143,6 +151,7 @@ export type { Concept, Pitfall, Verification };
 export {
   ConceptList,
   NotesHeader,
+  NotesNav,
   NotesSection,
   PitfallList,
   VerificationList,

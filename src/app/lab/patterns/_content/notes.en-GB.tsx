@@ -1,0 +1,431 @@
+import { Code } from "@/app/lab/_components";
+import type { PatternsContent } from "./types";
+
+const content: PatternsContent = {
+  title: "Design patterns",
+  intro:
+    "The design patterns this project actually uses. Each starts in plain words, then covers how it works here and what goes wrong without it, and ends with the files to look at. New ones are added as they turn up.",
+  contentsLabel: "Contents",
+  labels: {
+    eli5: "In plain words",
+    details: "In detail",
+    inProject: "In this project",
+    labUnits: "Lab units",
+    related: "Related: ",
+  },
+  patterns: [
+    {
+      id: "pipeline",
+      name: "Pipeline",
+      eli5: "Like a production line: each station does one job and passes the work on. To swap a station, you don't have to take the whole line apart.",
+      details: (
+        <>
+          <p>
+            The morph runs as <Code>sampleCurve</Code> → <Code>resample</Code> →{" "}
+            <Code>normalize</Code> → <Code>align</Code>. Every step takes points
+            and returns points, and each one is tested on its own.
+          </p>
+          <p>
+            <Code>sampleCurve</Code> and <Code>resample</Code> show the split.{" "}
+            <Code>sampleCurve</Code> only turns a function into points that are
+            dense enough: evenly spaced in t, but not in arc length (a spiral
+            comes out crowded at the centre). Evening out the spacing is left to{" "}
+            <Code>resample</Code>, which does not care where the points came
+            from and measures only the polyline's actual length.
+          </p>
+          <p>
+            The order matters too. <Code>normalize</Code> changes only
+            coordinates and <Code>align</Code> only order, but{" "}
+            <Code>align</Code> compares distances: with two shapes of different
+            size and position, the offset swamps everything else. So centring
+            and scaling come before aligning the start.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/morph/",
+          body: "resample, normalize, align and concatPoints, each in its own file with its own tests.",
+        },
+        {
+          where: "scripts/lib/glyph.ts",
+          body: (
+            <>
+              <Code>buildGlyph</Code>: split contours → sample along each path →
+              union → sort right to left → join → resample → centre and scale →
+              flip Y and round.
+            </>
+          ),
+        },
+      ],
+      related: ["canonical-format", "functional-core"],
+    },
+    {
+      id: "canonical-format",
+      name: "Canonical data model",
+      eli5: "Like fitting every plug with the same travel adaptor: however many kinds of plug there are, you only need one kind of socket.",
+      details: (
+        <>
+          <p>
+            Maths curves, star polygons and calligraphy outlines start out
+            nothing alike, but all of them become the same format before the
+            morph: a <Code>Float32Array</Code> of{" "}
+            <Code>[x0, y0, z0, x1, y1, z1, ...]</Code>. Nothing downstream (
+            <Code>resample</Code>, <Code>align</Code>, the line component) needs
+            to know where the points came from.
+          </p>
+          <p>
+            A new kind of source needs only a converter to points; nothing else
+            changes. It is a <Code>Float32Array</Code> rather than{" "}
+            <Code>{"{ x, y, z }[]"}</Code> because it goes straight into a GPU
+            buffer and creates no swarm of small objects.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/shapes/curves.ts",
+          body: (
+            <>
+              <Code>sampleCurve</Code> turns any <Code>ParametricCurve</Code>{" "}
+              into this format.
+            </>
+          ),
+        },
+        {
+          where: "src/lib/shapes/star.ts",
+          body: (
+            <>
+              <Code>starPolygon</Code> returns vertices directly, with no need
+              for <Code>sampleCurve</Code>.
+            </>
+          ),
+        },
+        {
+          where: "src/data/glyphs/*.json",
+          body: (
+            <>
+              JSON holds plain arrays only, so the points are read back with{" "}
+              <Code>new Float32Array(json.points)</Code>.
+            </>
+          ),
+        },
+      ],
+      related: ["pipeline", "factory-closure"],
+    },
+    {
+      id: "factory-closure",
+      name: "Factory function and closure",
+      eli5: "Like having a mould made to order: its specification is checked when it is made, and after that every bit of material you put in comes out the same shape.",
+      details: (
+        <>
+          <p>
+            <Code>{"archimedeanSpiral({ turns, innerRadius })"}</Code> does not
+            return points; it returns a function <Code>{"(t) => Vec3"}</Code>.
+            That function remembers the options it was made with, which is what
+            a closure is.
+          </p>
+          <p>
+            The options are checked once, when the curve is made, so a bad one
+            throws a <Code>RangeError</Code> straight away rather than at
+            sampling time. Every curve has the same type,{" "}
+            <Code>ParametricCurve</Code>, so <Code>sampleCurve</Code> takes any
+            of them without knowing whether it is a spiral or a wave.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/shapes/curves.ts",
+          body: (
+            <>
+              <Code>archimedeanSpiral</Code>, <Code>sineWaves</Code> and{" "}
+              <Code>cubicBezierPath</Code> all return a{" "}
+              <Code>ParametricCurve</Code>.
+            </>
+          ),
+        },
+      ],
+      related: ["canonical-format", "illegal-states"],
+    },
+    {
+      id: "functional-core",
+      name: "Functional core, imperative shell",
+      eli5: "Like a chef and the front of house: the chef only turns ingredients into dishes, and the same ingredients always make the same dish. Fetching ingredients and serving are someone else's job. To taste a dish, you don't need to open the restaurant.",
+      details: (
+        <>
+          <p>
+            The logic is written as pure functions (the core): the same input
+            always gives the same output, with no files, DOM or scene graph
+            involved. The parts that touch the outside world (the shell) stay as
+            thin as possible, only bringing data in and sending results out.
+          </p>
+          <p>
+            Tests then just prepare an input and check the output, with no
+            temporary files or mock three objects. The shell holds almost no
+            logic, so it hardly needs testing.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "scripts/lib/glyph.ts",
+          body: (
+            <>
+              Core: <Code>buildGlyph</Code> takes SVG paths and returns{" "}
+              <Code>GlyphData</Code>; its tests never touch the disk.
+            </>
+          ),
+        },
+        {
+          where: "scripts/build-glyphs.ts",
+          body: "Shell: reads the font, lays out the text, writes the JSON.",
+        },
+        {
+          where: "src/lib/camera/rail.ts",
+          body: (
+            <>
+              Core: <Code>getCameraState</Code> only works out the camera's
+              state; applying it to the real camera is the component's job in{" "}
+              <Code>useFrame</Code>.
+            </>
+          ),
+        },
+      ],
+      related: ["pipeline", "out-parameter"],
+    },
+    {
+      id: "single-source",
+      name: "Single source of truth",
+      eli5: "Like a family sharing one calendar: if everyone reads the same one, nobody gets the date wrong.",
+      details: (
+        <>
+          <p>
+            Each station's progress range is written only in{" "}
+            <Code>timeline.ts</Code>, and only as relative weights,{" "}
+            <Code>{"{ id, flight, dwell }"}</Code>; a pure function works out
+            the boundaries. The camera, <Code>stationIndex</Code>, SKIP and the
+            text layer all read the result, and no module keeps its own copy of
+            the numbers.
+          </p>
+          <p>
+            With two copies, changing one quietly puts the other out, so the
+            button lands somewhere other than where the text appears. Station
+            data is always looked up by id, never by index, so adding a station
+            does not shift everything after it.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/data/timeline.ts",
+          body: (
+            <>
+              <Code>STATION_WEIGHTS</Code> is the only place the order of
+              stations is written.
+            </>
+          ),
+        },
+        {
+          where: "src/lib/timeline/stations.ts",
+          body: (
+            <>
+              <Code>buildStationRanges</Code> turns the weights into boundaries.
+            </>
+          ),
+        },
+        {
+          where: "src/stores/scroll.ts",
+          body: (
+            <>
+              <Code>stationIndex</Code> comes from <Code>getStationIndex</Code>{" "}
+              over the same ranges.
+            </>
+          ),
+        },
+      ],
+      related: ["derived-selector", "illegal-states"],
+    },
+    {
+      id: "illegal-states",
+      name: "Make illegal states unrepresentable",
+      eli5: "Like a socket shaped so the wrong plug won't go in: you don't have to switch on to find out it was the wrong one.",
+      details: (
+        <>
+          <p>
+            A mistake the types can stop is not left for a runtime check. "The
+            list must not be empty" becomes a non-empty tuple,{" "}
+            <Code>{"readonly [T, ...T[]]"}</Code>: an empty array fails{" "}
+            <Code>tsc</Code>, and the function needs no check of its own. Such
+            guarantees are tested with <Code>@ts-expect-error</Code>, and only
+            count once <Code>tsc</Code> passes, as Vitest does not type check.
+          </p>
+          <p>
+            The other side is making a state say what it means. The store's
+            initial <Code>progress</Code> is 0, but "at the start" and "not
+            known yet" are different situations, so <Code>isSynced</Code> tells
+            them apart instead of guessing from 0.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/timeline/dwell.ts",
+          body: (
+            <>
+              <Code>DwellSequence</Code>&apos;s <Code>steps</Code> is a
+              non-empty tuple, and each step carries its own weight, so states
+              and weights cannot fall out of step.
+            </>
+          ),
+        },
+        {
+          where: "src/lib/shapes/curves.ts, star.ts",
+          body: (
+            <>
+              The list parameters of <Code>sineWaves</Code>,{" "}
+              <Code>cubicBezierPath</Code> and <Code>layeredStar</Code> are all
+              non-empty tuples.
+            </>
+          ),
+        },
+        {
+          where: "src/stores/scroll.ts",
+          body: (
+            <>
+              <Code>isSynced</Code> stays <Code>false</Code> until Lenis first
+              writes a position.
+            </>
+          ),
+        },
+      ],
+      related: ["factory-closure", "single-source"],
+    },
+    {
+      id: "out-parameter",
+      name: "Out parameter (reusing objects)",
+      eli5: "Like carrying your own cup: every drink goes in the same one, instead of a new paper cup each time and a bin full of them by the end.",
+      details: (
+        <>
+          <p>
+            A function called every frame creates no new objects: it writes into
+            an <Code>out</Code> the caller provides, and its scratch vectors
+            live at module level and are reused. At 60 frames a second, a few
+            objects a frame is hundreds a second, and when garbage collection
+            kicks in, the picture stutters.
+          </p>
+          <p>
+            <Code>out</Code> is required, with no default: a default parameter
+            is evaluated on every call, which would still create an object each
+            frame. Functions that run once at load time (such as{" "}
+            <Code>sampleCurve</Code>) return new objects as usual, since
+            readability matters more there.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/camera/rail.ts",
+          body: (
+            <>
+              <Code>getCameraState(progress, lut, out)</Code>, and module-level
+              scratch vectors such as <Code>_position0</Code>.
+            </>
+          ),
+        },
+        {
+          where: "src/app/lab/(details)/09/_components/Scene/FatLine.tsx",
+          body: (
+            <>
+              Lab unit 09's thick line, by the same rule: it writes into the
+              existing <Code>instanceStart</Code> buffer every frame, rather
+              than calling <Code>setPositions()</Code>, which rebuilds it.
+            </>
+          ),
+        },
+      ],
+      related: ["lookup-table", "functional-core"],
+    },
+    {
+      id: "lookup-table",
+      name: "Lookup table (precomputing)",
+      eli5: "Like learning your times tables before the exam: in the exam you just recall them, instead of working each one out.",
+      details: (
+        <>
+          <p>
+            At start-up, the camera rail is sampled densely, and the position,
+            tangent and up vector are stored in one <Code>Float32Array</Code>.
+            Each frame finds two neighbouring entries and interpolates between
+            them, without calling <Code>getPointAt</Code>.
+          </p>
+          <p>
+            The expensive, step-by-step work (parallel transport and levelling)
+            is all done while building the table, and{" "}
+            <Code>getCameraState</Code> knows nothing about it. The cost is
+            memory, and precision depends on the number of samples, which is why
+            levelling's rate goes by arc length: the result does not change with
+            the sample count.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/lib/camera/rail.ts",
+          body: (
+            <>
+              Building and reading the table: <Code>getCameraState</Code> reads
+              a <Code>RailLUT</Code>.
+            </>
+          ),
+        },
+        {
+          where: "src/data/rail.ts",
+          body: "The rail's control points and the built table.",
+        },
+      ],
+      related: ["out-parameter", "functional-core"],
+    },
+    {
+      id: "derived-selector",
+      name: "Deriving data in a selector",
+      eli5: "Like signing up for arrival alerts rather than your GPS position every second: the position keeps changing, but you are only woken when you arrive.",
+      details: (
+        <>
+          <p>
+            <Code>progress</Code> changes every frame, so a component subscribed
+            to it would re-render every frame. Instead, the selector turns it
+            into a value that rarely changes; zustand compares the selector's
+            result with <Code>Object.is</Code> and re-renders only when it
+            differs.
+          </p>
+          <p>
+            The selector is also where "not known yet" is handled: before the
+            first sync it returns <Code>null</Code>, the same path as "no next
+            station", and <Code>AnimatePresence</Code> takes it from there. Code
+            that really needs <Code>progress</Code> every frame (
+            <Code>useFrame</Code>) reads it with <Code>getState()</Code> and
+            does not subscribe at all.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/app/_components/SkipButton.tsx",
+          body: "The selector returns the next station's progress, which changes only when a station is passed.",
+        },
+        {
+          where: "src/stores/scroll.ts",
+          body: (
+            <>
+              <Code>stationIndex</Code> is a low-frequency field kept in the
+              store; DOM components subscribe to it through a selector.
+            </>
+          ),
+        },
+      ],
+      related: ["single-source", "illegal-states"],
+    },
+  ],
+};
+
+export default content;

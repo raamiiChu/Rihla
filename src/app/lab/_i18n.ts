@@ -47,6 +47,8 @@ type LabUi = {
     phase: (phase: number, name: string) => string;
     status: Record<UnitStatus, string>;
     script: string;
+    patterns: string;
+    reference: string;
   };
 };
 
@@ -70,6 +72,8 @@ const LAB_UI: Localised<LabUi> = {
       phase: (phase, name) => `第 ${phase} 階段：${name}`,
       status: { done: "完成", "in-progress": "進行中", todo: "未開始" },
       script: "腳本",
+      patterns: "設計模式",
+      reference: "參考",
     },
   },
   "en-GB": {
@@ -96,6 +100,8 @@ const LAB_UI: Localised<LabUi> = {
         todo: "Not started",
       },
       script: "Script",
+      patterns: "Design patterns",
+      reference: "Reference",
     },
   },
 };

@@ -145,6 +145,14 @@ When the user's code passes the unit's acceptance checks in `LEARNING.md`:
 - Fill in the notes' `steps`, `pitfalls` and `verifications` from what
   actually happened, in both locales.
 - Set the unit's `status` to `"done"` in `const.ts`.
+- If the unit (or the production work around it) used a design pattern not
+  yet on `/lab/patterns`, add an entry there in both locales
+  (`src/app/lab/patterns/_content/`), and add the unit's files to an existing
+  entry's `inProject` where they are a clearer example. List the unit under
+  each pattern it practised in `_content/units.ts` (shared by both locales;
+  leave a pattern empty rather than force a link). Only patterns the
+  code actually uses; each entry opens with a plain-words analogy (`eli5`),
+  then `details`, then the files.
 - Check `pnpm tsc --noEmit`, `pnpm lint` and the page in both locales
   (switch the `locale` cookie).
 - Code that is ready for production moves out of `/lab` into its proper

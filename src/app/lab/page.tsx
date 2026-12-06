@@ -87,6 +87,25 @@ const LabPage = () => {
       </header>
 
       <div className="space-y-10">
+        <section>
+          <h2 className="mb-3 text-xs tracking-widest text-muted-foreground">
+            {ui.index.reference}
+          </h2>
+          <Link
+            href="/lab/patterns"
+            className="flex items-center gap-4 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-parchment transition-colors hover:border-gold/60 hover:bg-gold/10"
+          >
+            <span className="min-w-0 flex-1">{ui.index.patterns}</span>
+            {/* Decorative: the row is already a link. Mirrored in RTL. */}
+            <span
+              aria-hidden="true"
+              className="inline-block text-gold/80 rtl:-scale-x-100"
+            >
+              →
+            </span>
+          </Link>
+        </section>
+
         {phases.map((phase) => (
           <section key={phase}>
             <h2 className="mb-3 text-xs tracking-widest text-muted-foreground">
