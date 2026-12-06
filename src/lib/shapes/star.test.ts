@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { starPolygon } from "./star";
+import { layeredStar, type StarLayer, starPolygon } from "./star";
 
 /** One step round the circle, in radians. */
 const stepAngle = (n: number) => (2 * Math.PI) / n;
@@ -102,5 +102,90 @@ describe("starPolygon", () => {
 
   it.each(unsupportedSpecs)("rejects {$n/$k}: $name", ({ n, k }) => {
     expect(() => starPolygon(n, k)).toThrow(RangeError);
+  });
+});
+
+describe("layeredStar", () => {
+  const OCTAGRAM: StarLayer = { n: 8, k: 3, radius: 1, rotation: 0 };
+  const PENTAGRAM: StarLayer = { n: 5, k: 2, radius: 0.5, rotation: 0 };
+
+  it("returns one run of points per layer, in order", () => {
+    const parts = layeredStar([OCTAGRAM, PENTAGRAM]);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).toHaveLength((8 + 1) * 3);
+    expect(parts[1]).toHaveLength((5 + 1) * 3);
+  });
+
+  it("repeats each layer's first vertex at the end", () => {
+    for (const part of layeredStar([OCTAGRAM, PENTAGRAM])) {
+      const last = part.length - 3;
+      expect(Array.from(part.subarray(last))).toEqual(
+        Array.from(part.subarray(0, 3)),
+      );
+    }
+  });
+
+  it("matches starPolygon when radius is 1 and rotation is 0", () => {
+    const [part] = layeredStar([OCTAGRAM]);
+    expect(Array.from(part.subarray(0, 8 * 3))).toEqual(
+      Array.from(starPolygon(8, 3)),
+    );
+  });
+
+  it("scales by radius", () => {
+    const [part] = layeredStar([{ n: 4, k: 1, radius: 2, rotation: 0 }]);
+    // {4/1} is a square: top, left, bottom, right.
+    const expected = [0, 2, 0, -2, 0, 0, 0, -2, 0, 2, 0, 0, 0, 2, 0];
+    expected.forEach((value, i) => {
+      expect(part[i]).toBeCloseTo(value, 5);
+    });
+  });
+
+  it("turns anticlockwise by rotation, in radians", () => {
+    // A quarter turn moves the top vertex to the left.
+    const [part] = layeredStar([
+      { n: 5, k: 2, radius: 2, rotation: Math.PI / 2 },
+    ]);
+    expect(part[0]).toBeCloseTo(-2, 5);
+    expect(part[1]).toBeCloseTo(0, 5);
+  });
+
+  it("keeps every layer on the z = 0 plane", () => {
+    for (const part of layeredStar([
+      OCTAGRAM,
+      { n: 5, k: 2, radius: 0.75, rotation: 1 },
+    ])) {
+      for (let i = 2; i < part.length; i += 3) {
+        expect(part[i]).toBe(0);
+      }
+    }
+  });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws RangeError when a radius is %s",
+    (radius) => {
+      expect(() => layeredStar([OCTAGRAM, { ...PENTAGRAM, radius }])).toThrow(
+        RangeError,
+      );
+    },
+  );
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws RangeError when a rotation is %s",
+    (rotation) => {
+      expect(() => layeredStar([{ ...OCTAGRAM, rotation }])).toThrow(
+        RangeError,
+      );
+    },
+  );
+
+  it("passes on starPolygon's RangeError for a bad n or k", () => {
+    expect(() => layeredStar([{ ...OCTAGRAM, k: 2 }])).toThrow(RangeError);
+  });
+
+  it("needs at least one layer", () => {
+    // @ts-expect-error An empty list is not a non-empty tuple.
+    const call = () => layeredStar([]);
+    expect(call).toBeTypeOf("function");
   });
 });
