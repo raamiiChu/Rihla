@@ -1,6 +1,6 @@
 ---
 name: new-lab-unit
-description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting any lab unit ("開始單元 12", "開始單元 <編號>", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status").
+description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting any lab unit ("開始單元 12", "開始單元 <編號>", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status"). Also for lab reference pages that are not units, such as /lab/patterns and /lab/shapes ("參考頁", "在 lab 多開個頁面", "寫進筆記").
 ---
 
 # Lab units
@@ -157,3 +157,30 @@ When the user's code passes the unit's acceptance checks in `LEARNING.md`:
   (switch the `locale` cookie).
 - Code that is ready for production moves out of `/lab` into its proper
   module; the lab page stays as a record.
+
+## 7. Reference pages
+
+Some lab pages are not syllabus units but collect knowledge across them
+(`/lab/patterns`, `/lab/shapes`). Before adding one, check the content does
+not belong on an existing page: patterns are how code is organised;
+algorithms and maths go elsewhere. Copy the newest reference page's
+structure:
+
+1. Put it at `src/app/lab/<name>/`, outside `(details)`: one column, no demo
+   pane, no entry in `UNITS` and no unit number.
+2. `page.tsx` opens with `<NotesNav />` (back link and locale switcher), then
+   the title, intro and a contents list linking to each entry's anchor.
+3. Content lives in `_content/` as for units: `types.ts`, both locale files
+   and a `use<Name>Content()` hook. Ids, anchors and data shared by both
+   locales (such as `patterns/_content/units.ts`) go in their own file, not in
+   each locale.
+4. Each entry opens with a plain-words analogy (`eli5`) in the gold box, then
+   the detail. Only cover what the project actually uses.
+5. Interactive previews are client components that take plain strings as
+   props (functions cannot cross from a Server Component); they call the
+   production modules in `src/lib/` rather than a copy of the maths. Use the
+   shared `Slider` from `@/components/ui/slider`.
+6. Add a row to the "Reference" list on the lab index (`src/app/lab/page.tsx`)
+   and its label to `index` in `src/app/lab/_i18n.ts`.
+7. Historical or cultural claims in the copy follow the fact-checking rules
+   in `CLAUDE.md`: leave out what has not been checked rather than guess.
