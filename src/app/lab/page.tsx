@@ -102,7 +102,7 @@ const LabPage = () => {
               <li key={href}>
                 <Link
                   href={href}
-                  className="flex items-center gap-4 rounded-lg border border-gold/30 px-4 py-3 text-parchment transition-colors hover:border-gold/60 hover:bg-gold/10"
+                  className="flex items-center gap-4 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-parchment transition-colors hover:border-gold/60 hover:bg-gold/10"
                 >
                   <span className="min-w-0 flex-1">{label}</span>
                   <MoveRight className="rtl:-scale-x-100" />
