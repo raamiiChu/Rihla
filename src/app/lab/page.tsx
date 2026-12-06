@@ -1,3 +1,4 @@
+import { MoveRight } from "lucide-react";
 import Link from "next/link";
 import { LocaleSwitcher } from "@/components";
 import { getLabUi, useLabLocale } from "./_i18n";
@@ -61,6 +62,11 @@ const LabPage = () => {
   const locale = useLabLocale();
   const ui = getLabUi();
 
+  const references = [
+    { href: "/lab/patterns", label: ui.index.patterns },
+    { href: "/lab/shapes", label: ui.index.shapes },
+  ];
+
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
       <header className="mb-12">
@@ -92,23 +98,14 @@ const LabPage = () => {
             {ui.index.reference}
           </h2>
           <ul className="space-y-2">
-            {[
-              { href: "/lab/patterns", label: ui.index.patterns },
-              { href: "/lab/shapes", label: ui.index.shapes },
-            ].map(({ href, label }) => (
+            {references.map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
-                  className="flex items-center gap-4 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-parchment transition-colors hover:border-gold/60 hover:bg-gold/10"
+                  className="flex items-center gap-4 rounded-lg border border-gold/30 px-4 py-3 text-parchment transition-colors hover:border-gold/60 hover:bg-gold/10"
                 >
                   <span className="min-w-0 flex-1">{label}</span>
-                  {/* Decorative: the row is already a link. Mirrored in RTL. */}
-                  <span
-                    aria-hidden="true"
-                    className="inline-block text-gold/80 rtl:-scale-x-100"
-                  >
-                    →
-                  </span>
+                  <MoveRight className="rtl:-scale-x-100" />
                 </Link>
               </li>
             ))}
