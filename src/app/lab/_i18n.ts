@@ -48,6 +48,7 @@ type LabUi = {
     status: Record<UnitStatus, string>;
     script: string;
     patterns: string;
+    shapes: string;
     reference: string;
   };
 };
@@ -73,6 +74,7 @@ const LAB_UI: Localised<LabUi> = {
       status: { done: "完成", "in-progress": "進行中", todo: "未開始" },
       script: "腳本",
       patterns: "設計模式",
+      shapes: "形狀素材",
       reference: "參考",
     },
   },
@@ -101,6 +103,7 @@ const LAB_UI: Localised<LabUi> = {
       },
       script: "Script",
       patterns: "Design patterns",
+      shapes: "Shapes",
       reference: "Reference",
     },
   },
