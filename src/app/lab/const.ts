@@ -146,7 +146,7 @@ const UNITS: Unit[] = [
     },
     phase: 2,
     kind: "page",
-    status: "todo",
+    status: "done",
   },
   {
     id: "14",
