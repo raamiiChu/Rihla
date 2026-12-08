@@ -270,6 +270,18 @@ const content: PatternsContent = {
           ),
         },
         {
+          where: "src/lib/line/mix.ts",
+          body: (
+            <>
+              <Code>LineMix</Code> 的 <Code>source</Code> 型別是{" "}
+              <Code>LitState | null</Code>，寫不進 <Code>"cloud"</Code>。type
+              predicate <Code>isLit</Code>（回傳型別為{" "}
+              <Code>state is LitState</Code>）讓 TypeScript
+              知道判斷通過代表什麼，不需要 <Code>as</Code>。
+            </>
+          ),
+        },
+        {
           where: "src/stores/scroll.ts",
           body: (
             <>
@@ -296,6 +308,24 @@ const content: PatternsContent = {
             是必填參數，不提供預設值：預設參數每次呼叫都會重新求值，等於每幀仍然建立一個物件。只在載入時執行一次的函式（例如{" "}
             <Code>sampleCurve</Code>）則照常回傳新物件，可讀性比較重要。
           </p>
+          <p>
+            嚴格來說這違反了純函式的定義：純函式不修改外部的任何東西，而寫進{" "}
+            <Code>out</Code>{" "}
+            就是修改呼叫端的物件。本專案說的「純函式」比較寬鬆：結果只取決於參數，不依賴
+            React 與 scene graph，唯一的副作用是寫進明確傳入、文件寫明的{" "}
+            <Code>out</Code>。測試一樣簡單：建一個 <Code>out</Code>
+            、呼叫、檢查內容。在內部建立新陣列再填值的函式（例如{" "}
+            <Code>placePoints</Code>）仍是嚴格的純函式，因為外部看不到這些修改。
+          </p>
+          <p>
+            注意
+            aliasing（兩個名字指向同一塊資料）：不要把同一個陣列同時當成「讀的來源」和「寫的{" "}
+            <Code>out</Code>
+            」。這就像一邊看著一張紙抄寫，一邊把結果寫在同一張紙上：還沒讀到的字，已經被新寫的蓋掉了。例如{" "}
+            <Code>writeSegments(points, closed, points)</Code>{" "}
+            寫第一段時就覆蓋了後面還要讀的點。回傳新陣列的函式不會遇到這個問題，因為它一定寫在一張新的紙上。所以每個
+            buffer 只負責一件事：要嘛是來源，要嘛是 <Code>out</Code>。
+          </p>
         </>
       ),
       inProject: [
@@ -304,7 +334,18 @@ const content: PatternsContent = {
           body: (
             <>
               <Code>getCameraState(progress, lut, out)</Code>，以及模組層級的{" "}
-              <Code>_position0</Code> 等暫存向量。
+              <Code>_next</Code> 等暫存向量。
+            </>
+          ),
+        },
+        {
+          where: "src/lib/line/",
+          body: (
+            <>
+              三種 <Code>out</Code>：<Code>samplePathAhead</Code> 寫進{" "}
+              <Code>Float32Array</Code>，<Code>getLineMix</Code>{" "}
+              寫進一個小物件，<Code>writeSegments</Code> 直接寫進{" "}
+              <Code>Line2</Code> 既有的線段 buffer。
             </>
           ),
         },
@@ -347,8 +388,9 @@ const content: PatternsContent = {
           where: "src/lib/camera/rail.ts",
           body: (
             <>
-              建表與查表：<Code>getCameraState</Code> 讀取 <Code>RailLUT</Code>
-              。
+              建表與查表：<Code>readRailAt</Code> 讀取 <Code>RailLUT</Code>{" "}
+              在任意 <Code>u</Code> 的某個欄位，<Code>getCameraState</Code> 與{" "}
+              <Code>samplePathAhead</Code> 都透過它查表。
             </>
           ),
         },

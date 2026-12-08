@@ -290,6 +290,18 @@ const content: PatternsContent = {
           ),
         },
         {
+          where: "src/lib/line/mix.ts",
+          body: (
+            <>
+              <Code>LineMix</Code>&apos;s <Code>source</Code> is{" "}
+              <Code>LitState | null</Code>, so it cannot be set to{" "}
+              <Code>"cloud"</Code>. The type predicate <Code>isLit</Code>{" "}
+              (returning <Code>state is LitState</Code>) tells TypeScript what a
+              passed check means, so no <Code>as</Code> is needed.
+            </>
+          ),
+        },
+        {
           where: "src/stores/scroll.ts",
           body: (
             <>
@@ -321,6 +333,28 @@ const content: PatternsContent = {
             <Code>sampleCurve</Code>) return new objects as usual, since
             readability matters more there.
           </p>
+          <p>
+            Strictly, this breaks purity: a pure function changes nothing
+            outside itself, and writing into <Code>out</Code> changes the
+            caller&apos;s object. The project&apos;s &quot;pure&quot; is looser:
+            the result depends only on the arguments, nothing touches React or
+            the scene graph, and the one side effect is the documented{" "}
+            <Code>out</Code>. Tests stay as easy: make an <Code>out</Code>,
+            call, look inside. A function that builds a new array and fills it
+            (such as <Code>placePoints</Code>) is still strictly pure, since
+            nobody outside can see the change.
+          </p>
+          <p>
+            Watch out for aliasing (two names for the same data): never pass the
+            same array as both the thing to read and the <Code>out</Code> to
+            write. It is like copying from a sheet of paper onto that same
+            sheet: the words you have not read yet get written over.{" "}
+            <Code>writeSegments(points, closed, points)</Code> overwrites points
+            it still needs while writing the very first segment. A function that
+            returns a new array never runs into this, as it always writes on a
+            fresh sheet. So give each buffer one job: either it is read from, or
+            it is the <Code>out</Code>.
+          </p>
         </>
       ),
       inProject: [
@@ -329,7 +363,18 @@ const content: PatternsContent = {
           body: (
             <>
               <Code>getCameraState(progress, lut, out)</Code>, and module-level
-              scratch vectors such as <Code>_position0</Code>.
+              scratch vectors such as <Code>_next</Code>.
+            </>
+          ),
+        },
+        {
+          where: "src/lib/line/",
+          body: (
+            <>
+              Three kinds of <Code>out</Code>: <Code>samplePathAhead</Code>{" "}
+              fills a <Code>Float32Array</Code>, <Code>getLineMix</Code> a small
+              object, and <Code>writeSegments</Code> writes straight into{" "}
+              <Code>Line2</Code>&apos;s existing segment buffer.
             </>
           ),
         },
@@ -373,8 +418,10 @@ const content: PatternsContent = {
           where: "src/lib/camera/rail.ts",
           body: (
             <>
-              Building and reading the table: <Code>getCameraState</Code> reads
-              a <Code>RailLUT</Code>.
+              Building and reading the table: <Code>readRailAt</Code> reads one
+              field of a <Code>RailLUT</Code> at any <Code>u</Code>, and both{" "}
+              <Code>getCameraState</Code> and <Code>samplePathAhead</Code> go
+              through it.
             </>
           ),
         },
