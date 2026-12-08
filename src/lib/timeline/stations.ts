@@ -198,3 +198,35 @@ export const getDwellProgress = (
 
   return (clampedProgress - flightEnd) / (dwellEnd - flightEnd);
 };
+
+/**
+ * How far through the flight into this station `progress` is, 0–1, or null
+ * when it is not in the flight: dwelling, outside the station, or a station
+ * with no flight. Remaps [flightStart, flightEnd) onto [0, 1); a last station
+ * with no dwell has its flight end at 1, and keeps that end, so progress 1
+ * gives 1. Progress outside 0–1 is clamped. The mirror of `getDwellProgress`:
+ * within a station's range, exactly one of the two is non-null.
+ */
+export const getFlightProgress = (
+  progress: number,
+  range: StationRange,
+): number | null => {
+  const clampedProgress = MathUtils.clamp(progress, 0, 1);
+  const { flightStart, flightEnd } = range;
+
+  // No flight at all: nothing to remap, and dividing would give NaN.
+  if (flightEnd <= flightStart) {
+    return null;
+  }
+
+  if (clampedProgress < flightStart) {
+    return null;
+  }
+
+  const isLastStationEnd = flightEnd === 1 && clampedProgress === 1;
+  if (clampedProgress >= flightEnd && !isLastStationEnd) {
+    return null;
+  }
+
+  return (clampedProgress - flightStart) / (flightEnd - flightStart);
+};

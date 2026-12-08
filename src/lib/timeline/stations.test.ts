@@ -5,6 +5,7 @@ import {
   countDestinationsBetween,
   getDwellingStationIndex,
   getDwellProgress,
+  getFlightProgress,
   getSkipDestination,
   getStationIndex,
   type StationRange,
@@ -602,6 +603,128 @@ describe("getDwellProgress", () => {
         expect(dwellProgress).toBeLessThanOrEqual(1);
         expect(dwellProgress).toBeGreaterThanOrEqual(previous);
         previous = dwellProgress;
+      }
+    });
+  });
+});
+
+describe("getFlightProgress", () => {
+  // THREE_STATION_RANGES: a dwells [0, 0.2), b flies [0.2, 0.3) and dwells
+  // [0.3, 0.5), c flies [0.5, 0.7) and dwells [0.7, 1].
+  const [a, b, c] = THREE_STATION_RANGES;
+
+  describe("remapping", () => {
+    it.each([
+      { name: "a departure", progress: 0.2, expected: 0 },
+      { name: "a quarter through", progress: 0.225, expected: 0.25 },
+      { name: "half-way", progress: 0.25, expected: 0.5 },
+      { name: "just before the arrival", progress: 0.3 - 1e-9, expected: 1 },
+    ])("$name ($progress) is $expected", ({ progress, expected }) => {
+      expect(getFlightProgress(progress, b)).toBeCloseTo(expected, 6);
+    });
+
+    it("remaps the last station's flight", () => {
+      expect(getFlightProgress(0.6, c)).toBeCloseTo(0.5, 10);
+    });
+  });
+
+  describe("outside the flight", () => {
+    it.each([
+      { name: "the arrival, which begins the dwell", progress: 0.3 },
+      { name: "the dwell", progress: 0.4 },
+      { name: "an earlier station", progress: 0.1 },
+      { name: "a later station", progress: 0.6 },
+    ])("is null in $name ($progress)", ({ progress }) => {
+      expect(getFlightProgress(progress, b)).toBeNull();
+    });
+  });
+
+  describe("out of range", () => {
+    it("clamps progress above 1 to the end, which is the last dwell", () => {
+      expect(getFlightProgress(1.5, c)).toBeNull();
+    });
+
+    it("clamps progress below 0 to the start", () => {
+      const flyingIn: StationRange = {
+        id: "a",
+        flightStart: 0,
+        flightEnd: 0.2,
+        dwellEnd: 0.5,
+      };
+      expect(getFlightProgress(-0.5, flyingIn)).toBe(0);
+    });
+  });
+
+  describe("zero lengths", () => {
+    it("is null throughout a first station with no flight, without NaN", () => {
+      for (const progress of [0, 0.1, 0.2]) {
+        expect(getFlightProgress(progress, a)).toBeNull();
+      }
+    });
+
+    it("is null at the arrival of a station with no flight", () => {
+      const noFlight: StationRange = {
+        id: "b",
+        flightStart: 0.2,
+        flightEnd: 0.2,
+        dwellEnd: 0.5,
+      };
+      expect(getFlightProgress(0.2, noFlight)).toBeNull();
+    });
+
+    it("reaches 1 at the end when the last station has no dwell", () => {
+      const lastNoDwell: StationRange = {
+        id: "c",
+        flightStart: 0.5,
+        flightEnd: 1,
+        dwellEnd: 1,
+      };
+      expect(getFlightProgress(0.75, lastNoDwell)).toBeCloseTo(0.5, 10);
+      expect(getFlightProgress(1, lastNoDwell)).toBe(1);
+    });
+  });
+
+  describe("properties", () => {
+    const WITH_ZERO_LENGTHS = buildStationRanges([
+      { id: "a", flight: 0, dwell: 2 },
+      { id: "b", flight: 1, dwell: 0 },
+      { id: "c", flight: 0, dwell: 3 },
+      { id: "d", flight: 2, dwell: 2 },
+    ]);
+    const LAST_NO_DWELL = buildStationRanges([
+      { id: "a", flight: 0, dwell: 2 },
+      { id: "b", flight: 2, dwell: 0 },
+    ]);
+
+    it.each([
+      { name: "round ranges", ranges: THREE_STATION_RANGES },
+      { name: "zero-length flights and dwells", ranges: WITH_ZERO_LENGTHS },
+      { name: "a last station with no dwell", ranges: LAST_NO_DWELL },
+    ])(
+      "within the current station, exactly one of flight and dwell progress is set ($name)",
+      ({ ranges }) => {
+        for (const progress of SWEEP) {
+          const range = ranges[getStationIndex(progress, ranges)];
+          const flight = getFlightProgress(progress, range);
+          const dwell = getDwellProgress(progress, range);
+          expect((flight === null) !== (dwell === null)).toBe(true);
+        }
+      },
+    );
+
+    it("stays within 0–1 and only grows through a flight", () => {
+      let previous = -1;
+
+      for (const progress of SWEEP) {
+        const flightProgress = getFlightProgress(progress, c);
+        if (flightProgress === null) {
+          continue;
+        }
+
+        expect(flightProgress).toBeGreaterThanOrEqual(0);
+        expect(flightProgress).toBeLessThanOrEqual(1);
+        expect(flightProgress).toBeGreaterThanOrEqual(previous);
+        previous = flightProgress;
       }
     });
   });

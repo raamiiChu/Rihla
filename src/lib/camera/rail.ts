@@ -113,13 +113,8 @@ export const createCameraState = (): CameraState => {
   };
 };
 
-const _position0 = new Vector3();
-const _position1 = new Vector3();
-const _tangent0 = new Vector3();
-const _tangent1 = new Vector3();
+const _next = new Vector3();
 const _lerpedTangent = new Vector3();
-const _up0 = new Vector3();
-const _up1 = new Vector3();
 const _lerpedUp = new Vector3();
 const _target = new Vector3();
 const _matrix4 = new Matrix4();
@@ -134,31 +129,38 @@ const readVec3 = (
   return vec;
 };
 
-export const getCameraState = (
-  progress: number,
+/**
+ * One field of the LUT at `u`, interpolated between the two samples around
+ * it; `u` is clamped to 0–1. Directions (tangent, up) come out a little
+ * shorter than 1 between samples: normalise them if that matters. Writes into
+ * `out` and returns it.
+ */
+export const readRailAt = (
   lut: RailLUT,
-  out: CameraState,
-): CameraState => {
-  const clampedProgress = MathUtils.clamp(progress, 0, 1);
-  const x = clampedProgress * (lut.samples - 1);
+  u: number,
+  field: keyof typeof OFFSET,
+  out: Vector3,
+): Vector3 => {
+  const x = MathUtils.clamp(u, 0, 1) * (lut.samples - 1);
 
   const index = Math.floor(x);
   const fraction = x - index;
   const nextIndex = Math.min(index + 1, lut.samples - 1);
 
-  readVec3(lut, index, "position", _position0);
-  readVec3(lut, nextIndex, "position", _position1);
+  readVec3(lut, index, field, out);
+  readVec3(lut, nextIndex, field, _next);
 
-  readVec3(lut, index, "tangent", _tangent0);
-  readVec3(lut, nextIndex, "tangent", _tangent1);
+  return out.lerp(_next, fraction);
+};
 
-  readVec3(lut, index, "up", _up0);
-  readVec3(lut, nextIndex, "up", _up1);
-
-  out.position.lerpVectors(_position0, _position1, fraction);
-
-  _lerpedTangent.lerpVectors(_tangent0, _tangent1, fraction).normalize();
-  _lerpedUp.lerpVectors(_up0, _up1, fraction).normalize();
+export const getCameraState = (
+  progress: number,
+  lut: RailLUT,
+  out: CameraState,
+): CameraState => {
+  readRailAt(lut, progress, "position", out.position);
+  readRailAt(lut, progress, "tangent", _lerpedTangent).normalize();
+  readRailAt(lut, progress, "up", _lerpedUp).normalize();
 
   _target.addVectors(out.position, _lerpedTangent);
 
