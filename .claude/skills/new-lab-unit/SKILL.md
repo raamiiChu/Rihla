@@ -142,6 +142,10 @@ blending). Fix every place that states the old rule, not only the unit:
 
 When the user's code passes the unit's acceptance checks in `LEARNING.md`:
 
+- Undo any temporary change an observation step asked for (a reverse test
+  that breaks the code on purpose, a value hard-coded to compare). Read the
+  files again rather than trusting memory; the notes describe the restored
+  code, not the experiment.
 - Fill in the notes' `steps`, `pitfalls` and `verifications` from what
   actually happened, in both locales.
 - Set the unit's `status` to `"done"` in `const.ts`.
