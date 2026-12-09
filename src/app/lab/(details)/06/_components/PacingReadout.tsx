@@ -9,7 +9,7 @@ import {
 } from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
 import { STATION_RAIL_POSITIONS } from "../_utils/rail";
-import { DEMO_STATION_RANGES } from "../_utils/timeline";
+import { DEMO_STATION_ARRIVALS, DEMO_STATION_RANGES } from "../_utils/timeline";
 
 const ROWS = ["station", "phase", "progress", "rail", "skip"] as const;
 type Row = (typeof ROWS)[number];
@@ -35,7 +35,11 @@ const PacingReadout = ({ labels }: { labels: PacingLabels }) => {
       const range = DEMO_STATION_RANGES[index];
       const inFlight =
         getDwellingStationIndex(progress, DEMO_STATION_RANGES) === null;
-      const destination = getSkipDestination(progress, DEMO_STATION_RANGES);
+      const destination = getSkipDestination(
+        progress,
+        DEMO_STATION_RANGES,
+        DEMO_STATION_ARRIVALS,
+      );
       const rail = getRailProgress(
         progress,
         DEMO_STATION_RANGES,

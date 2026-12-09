@@ -54,3 +54,30 @@ export const compileDwellSequence = (
     weights: sequence.steps.map((step) => step.weight),
   };
 };
+
+/**
+ * Where a dwell settles, as a fraction of the dwell (0–1): the start of its
+ * first hold, the step that stays on the state it has reached. Navigation
+ * lands here, so a jump shows the station's shape (or globe) whole rather
+ * than the path still leading in. A dwell with no hold, or with every weight
+ * 0, settles at its start.
+ */
+export const getSettleFraction = (dwell: CompiledDwell): number => {
+  const { states, weights } = dwell;
+
+  const holdIndex = weights.findIndex((_, i) => states[i] === states[i + 1]);
+  if (holdIndex === -1) {
+    return 0;
+  }
+
+  const totalWeight = weights.reduce((acc, weight) => acc + weight, 0);
+  if (totalWeight === 0) {
+    return 0;
+  }
+
+  const weightBefore = weights
+    .slice(0, holdIndex)
+    .reduce((acc, weight) => acc + weight, 0);
+
+  return weightBefore / totalWeight;
+};

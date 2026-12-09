@@ -113,8 +113,8 @@ type ScrollToProgressOptions = Pick<
   "immediate" | "duration" | "onComplete"
 >;
 
-// Pixel snapping can land a jump just short of `flightEnd`; leaning 1 px into
-// the dwell outweighs any snapping.
+// Pixel snapping can land a jump just short of its target (a landing, or
+// `flightEnd`); leaning 1 px forward, into the dwell, outweighs any snapping.
 const DWELL_SIDE_BIAS_PX = 1;
 
 export const scrollToProgress = (

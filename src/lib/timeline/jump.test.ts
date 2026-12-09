@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATION_RANGES } from "@/data/timeline";
+import { STATION_LANDINGS, STATION_RANGES } from "@/data/timeline";
 import { getJumpMode, type JumpMode } from "./jump";
 import { getDwellingStationIndex, type StationRange } from "./stations";
 
@@ -12,6 +12,14 @@ const RANGES: StationRange[] = [
   { id: "e", flightStart: 0.875, flightEnd: 0.9375, dwellEnd: 1 },
 ];
 
+// Landing on each arrival, as navigation did before landings moved into the
+// dwell; the cases below that only differ there use LANDINGS.
+const ARRIVALS = RANGES.map(({ flightEnd }) => flightEnd);
+
+// A quarter into each dwell: a 0.03125, b 0.28125, c 0.53125, d 0.78125,
+// e 0.953125.
+const LANDINGS = [0.03125, 0.28125, 0.53125, 0.78125, 0.953125];
+
 const MOTION = { prefersReducedMotion: false };
 const REDUCED = { prefersReducedMotion: true };
 
@@ -22,7 +30,7 @@ const expectModes = (
   expected: readonly JumpMode[],
 ) => {
   const actual = RANGES.map((_, target) =>
-    getJumpMode(progress, target, RANGES, options),
+    getJumpMode(progress, target, RANGES, ARRIVALS, options),
   );
   expect(actual).toEqual(expected);
 };
@@ -58,14 +66,14 @@ describe("getJumpMode", () => {
     it("is already in the flight at its very start", () => {
       // Only the neighbours: at exactly b's dwellEnd, whether going back to a
       // crosses b's whole dwell is a boundary either answer can defend.
-      expect(getJumpMode(0.375, 1, RANGES, MOTION)).toBe("fly");
-      expect(getJumpMode(0.375, 2, RANGES, MOTION)).toBe("fly");
-      expect(getJumpMode(0.375, 3, RANGES, MOTION)).toBe("masked");
+      expect(getJumpMode(0.375, 1, RANGES, ARRIVALS, MOTION)).toBe("fly");
+      expect(getJumpMode(0.375, 2, RANGES, ARRIVALS, MOTION)).toBe("fly");
+      expect(getJumpMode(0.375, 3, RANGES, ARRIVALS, MOTION)).toBe("masked");
     });
 
     it("masks a jump past the station being flown to", () => {
       // Flying to c, d is 1.5 away: c's whole dwell lies on the way.
-      expect(getJumpMode(0.4375, 3, RANGES, MOTION)).toBe("masked");
+      expect(getJumpMode(0.4375, 3, RANGES, ARRIVALS, MOTION)).toBe("masked");
     });
 
     it("works in the last flight", () => {
@@ -101,6 +109,34 @@ describe("getJumpMode", () => {
     });
   });
 
+  describe("with landings inside the dwells", () => {
+    it("flies on to its own station's landing before reaching it", () => {
+      expect(getJumpMode(0.5, 2, RANGES, LANDINGS, MOTION)).toBe("fly");
+    });
+
+    it("stays put from its own station's landing on", () => {
+      expect(getJumpMode(0.53125, 2, RANGES, LANDINGS, MOTION)).toBe("none");
+      expect(getJumpMode(0.5625, 2, RANGES, LANDINGS, MOTION)).toBe("none");
+    });
+
+    it("masks its own station's landing with reduced motion", () => {
+      expect(getJumpMode(0.5, 2, RANGES, LANDINGS, REDUCED)).toBe("masked");
+    });
+
+    it("still flies one station and masks two", () => {
+      const modes = RANGES.map((_, target) =>
+        getJumpMode(0.5625, target, RANGES, LANDINGS, MOTION),
+      );
+      expect(modes).toEqual(["masked", "fly", "none", "fly", "masked"]);
+    });
+
+    it("throws a RangeError when landings and ranges differ in length", () => {
+      expect(() =>
+        getJumpMode(0.5, 2, RANGES, LANDINGS.slice(1), MOTION),
+      ).toThrow(RangeError);
+    });
+  });
+
   describe("clamping", () => {
     it("treats progress below 0 as 0", () => {
       expectModes(-0.5, MOTION, ["none", "fly", "masked", "masked", "masked"]);
@@ -115,14 +151,14 @@ describe("getJumpMode", () => {
     it.each([-1, 5, 1.5, Number.NaN])(
       "throws a RangeError for target %s",
       (target) => {
-        expect(() => getJumpMode(0.5, target, RANGES, MOTION)).toThrow(
-          RangeError,
-        );
+        expect(() =>
+          getJumpMode(0.5, target, RANGES, ARRIVALS, MOTION),
+        ).toThrow(RangeError);
       },
     );
 
     it("names the offending target", () => {
-      expect(() => getJumpMode(0.5, 7, RANGES, MOTION)).toThrow(/7/);
+      expect(() => getJumpMode(0.5, 7, RANGES, ARRIVALS, MOTION)).toThrow(/7/);
     });
   });
 
@@ -130,15 +166,21 @@ describe("getJumpMode", () => {
     const progresses = Array.from({ length: 257 }, (_, i) => i / 256);
     const targets = STATION_RANGES.map((_, i) => i);
 
-    it("stays put exactly when already dwelling at the target", () => {
+    it("stays put exactly when dwelling at the target, past its landing", () => {
       for (const progress of progresses) {
         const dwelling = getDwellingStationIndex(progress, STATION_RANGES);
         for (const target of targets) {
-          const mode = getJumpMode(progress, target, STATION_RANGES, MOTION);
+          const mode = getJumpMode(
+            progress,
+            target,
+            STATION_RANGES,
+            STATION_LANDINGS,
+            MOTION,
+          );
           expect(
             mode === "none",
             `progress ${progress}, target ${target}`,
-          ).toBe(dwelling === target);
+          ).toBe(dwelling === target && progress >= STATION_LANDINGS[target]);
         }
       }
     });
@@ -147,7 +189,13 @@ describe("getJumpMode", () => {
       for (const progress of progresses) {
         for (const target of targets) {
           expect(
-            getJumpMode(progress, target, STATION_RANGES, REDUCED),
+            getJumpMode(
+              progress,
+              target,
+              STATION_RANGES,
+              STATION_LANDINGS,
+              REDUCED,
+            ),
           ).not.toBe("fly");
         }
       }

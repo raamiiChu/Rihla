@@ -4,7 +4,11 @@ import { Dot } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { STATION_RANGES, STATION_WEIGHTS } from "@/data/timeline";
+import {
+  STATION_LANDINGS,
+  STATION_RANGES,
+  STATION_WEIGHTS,
+} from "@/data/timeline";
 import { scrollToProgress } from "@/lib/scroll/driver";
 import { getJumpMode } from "@/lib/timeline/jump";
 import { useScrollStore } from "@/stores/scroll";
@@ -12,8 +16,8 @@ import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
 
 /**
  * A column of dots at the inline start, one per station, the current one lit.
- * Clicking a dot jumps to that station's arrival, flying or behind the mask
- * as `getJumpMode` decides. Hidden before the scroll position is known.
+ * Clicking a dot jumps to that station's landing, where its shape shows
+ * whole, flying or behind the mask as `getJumpMode` decides. Hidden before the scroll position is known.
  */
 const StationNav = () => {
   const t = useTranslations("home");
@@ -26,10 +30,16 @@ const StationNav = () => {
   const handleClick = (index: number) => {
     const { progress } = useScrollStore.getState();
 
-    const jumpMode = getJumpMode(progress, index, STATION_RANGES, {
-      prefersReducedMotion: prefersReducedMotion ?? false,
-    });
-    const destination = STATION_RANGES[index].flightEnd;
+    const jumpMode = getJumpMode(
+      progress,
+      index,
+      STATION_RANGES,
+      STATION_LANDINGS,
+      {
+        prefersReducedMotion: prefersReducedMotion ?? false,
+      },
+    );
+    const destination = STATION_LANDINGS[index];
 
     switch (jumpMode) {
       case "fly":

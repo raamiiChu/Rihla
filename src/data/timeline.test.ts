@@ -4,6 +4,7 @@ import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
 import {
   getDwellSequence,
   STATION_DWELLS,
+  STATION_LANDINGS,
   STATION_RANGES,
   STATION_WEIGHTS,
 } from "./timeline";
@@ -123,6 +124,37 @@ describe("STATION_DWELLS", () => {
       expect(STATION_DWELLS[i]).toEqual(
         compileDwellSequence(getDwellSequence(id)),
       );
+    },
+  );
+});
+
+describe("STATION_LANDINGS", () => {
+  it("has one landing per station", () => {
+    expect(STATION_LANDINGS).toHaveLength(STATION_WEIGHTS.length);
+  });
+
+  it.each(STATION_RANGES.map((range, i) => ({ ...range, i })))(
+    "lands within $id's dwell",
+    ({ flightEnd, dwellEnd, i }) => {
+      expect(STATION_LANDINGS[i]).toBeGreaterThanOrEqual(flightEnd);
+      expect(STATION_LANDINGS[i]).toBeLessThanOrEqual(dwellEnd);
+    },
+  );
+
+  it.each(STATION_WEIGHTS.map(({ id }, i) => ({ id, i })))(
+    "shows $id's line held whole, not the path, on landing",
+    ({ i }) => {
+      const { stationIndex, from, to, t } = getLineTransition(
+        STATION_LANDINGS[i],
+        STATION_RANGES,
+        STATION_DWELLS,
+        createLineTransition(),
+      );
+
+      expect(stationIndex).toBe(i);
+      expect(to).not.toBe("path");
+      // On the hold's start, or a rounding error short of it.
+      expect(from === to || t > 0.999999).toBe(true);
     },
   );
 });

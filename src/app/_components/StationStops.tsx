@@ -11,13 +11,13 @@ import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
 const containerVariants: Variants = {
   visible: {
     transition: {
-      delayChildren: stagger(0.2),
+      delayChildren: stagger(0.1),
     },
   },
   exit: ({ isJumping }: { isJumping: boolean }) => ({
     opacity: 0,
     transition: {
-      duration: isJumping ? 0 : 1,
+      duration: isJumping ? 0 : 0.3,
     },
   }),
 };
@@ -28,7 +28,7 @@ const childVariants: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.4,
+      duration: 0.3,
       ease: "easeInOut",
     },
   },

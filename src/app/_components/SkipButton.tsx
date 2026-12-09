@@ -4,15 +4,17 @@ import { MoveRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { STATION_RANGES } from "@/data/timeline";
+import { STATION_LANDINGS, STATION_RANGES } from "@/data/timeline";
 import { scrollToProgress } from "@/lib/scroll/driver";
 import { getSkipDestination } from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
 import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
 
 /**
- * Skips to the next station's arrival. A smooth scroll passes through one
- * flight only, so the camera still flies there; with reduced motion it jumps
+ * Skips to the next landing (`STATION_LANDINGS`), where a station's shape
+ * shows whole: this station's while it is still forming, otherwise the next
+ * one's. A smooth scroll passes through one flight only, so the camera still
+ * flies there; with reduced motion it jumps
  * behind the mask instead. Hidden once no station is left, and before the
  * scroll position is known.
  */
@@ -24,7 +26,9 @@ const SkipButton = () => {
   // Derived in the selector, so this re-renders only when the destination
   // changes, not on every frame's progress.
   const destination = useScrollStore((state) =>
-    state.isSynced ? getSkipDestination(state.progress, STATION_RANGES) : null,
+    state.isSynced
+      ? getSkipDestination(state.progress, STATION_RANGES, STATION_LANDINGS)
+      : null,
   );
 
   const skip = () => {

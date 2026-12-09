@@ -12,3 +12,8 @@ export const DEMO_STATION_WEIGHTS = [
 export type DemoStationId = (typeof DEMO_STATION_WEIGHTS)[number]["id"];
 
 export const DEMO_STATION_RANGES = buildStationRanges(DEMO_STATION_WEIGHTS);
+
+/** This unit lands SKIP on each station's arrival. */
+export const DEMO_STATION_ARRIVALS = DEMO_STATION_RANGES.map(
+  ({ flightEnd }) => flightEnd,
+);

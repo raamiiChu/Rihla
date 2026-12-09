@@ -6,6 +6,7 @@ import {
   getDwellingStationIndex,
   getDwellProgress,
   getFlightProgress,
+  getLandingProgress,
   getSkipDestination,
   getStationIndex,
   type StationRange,
@@ -24,6 +25,12 @@ const THREE_STATION_RANGES: StationRange[] = [
   { id: "b", flightStart: 0.2, flightEnd: 0.3, dwellEnd: 0.5 },
   { id: "c", flightStart: 0.5, flightEnd: 0.7, dwellEnd: 1 },
 ];
+
+/** Every station's arrival, to land where navigation used to: on `flightEnd`. */
+const arrivalsOf = (ranges: readonly StationRange[]) =>
+  ranges.map(({ flightEnd }) => flightEnd);
+
+const THREE_ARRIVALS = arrivalsOf(THREE_STATION_RANGES);
 
 // Boundaries are divisions, so compare with a tolerance rather than exactly.
 const expectRangesCloseTo = (
@@ -271,7 +278,9 @@ describe("getSkipDestination", () => {
         expected: 0.7,
       },
     ])("$name ($progress → $expected)", ({ progress, expected }) => {
-      expect(getSkipDestination(progress, THREE_STATION_RANGES)).toBe(expected);
+      expect(
+        getSkipDestination(progress, THREE_STATION_RANGES, THREE_ARRIVALS),
+      ).toBe(expected);
     });
   });
 
@@ -282,13 +291,17 @@ describe("getSkipDestination", () => {
       { name: "the end", progress: 1 },
       { name: "past the end", progress: 1.5 },
     ])("returns null at $name", ({ progress }) => {
-      expect(getSkipDestination(progress, THREE_STATION_RANGES)).toBeNull();
+      expect(
+        getSkipDestination(progress, THREE_STATION_RANGES, THREE_ARRIVALS),
+      ).toBeNull();
     });
   });
 
   describe("edge cases", () => {
     it("treats progress below 0 as the start", () => {
-      expect(getSkipDestination(-0.5, THREE_STATION_RANGES)).toBe(0.3);
+      expect(
+        getSkipDestination(-0.5, THREE_STATION_RANGES, THREE_ARRIVALS),
+      ).toBe(0.3);
     });
 
     it("arrives at a first station that starts mid-flight", () => {
@@ -296,7 +309,7 @@ describe("getSkipDestination", () => {
         { id: "a", flightStart: 0, flightEnd: 0.2, dwellEnd: 0.5 },
         { id: "b", flightStart: 0.5, flightEnd: 0.7, dwellEnd: 1 },
       ];
-      expect(getSkipDestination(0.1, ranges)).toBe(0.2);
+      expect(getSkipDestination(0.1, ranges, arrivalsOf(ranges))).toBe(0.2);
     });
 
     it("passes over a station with no dwell", () => {
@@ -306,14 +319,18 @@ describe("getSkipDestination", () => {
         { id: "b", flightStart: 0.25, flightEnd: 0.5, dwellEnd: 0.5 },
         { id: "c", flightStart: 0.5, flightEnd: 0.75, dwellEnd: 1 },
       ];
-      expect(getSkipDestination(0.1, ranges)).toBe(0.75);
+      expect(getSkipDestination(0.1, ranges, arrivalsOf(ranges))).toBe(0.75);
     });
   });
 
   describe("properties", () => {
     it("always lands at the start of a dwell, ahead of the current progress", () => {
       for (const progress of SWEEP) {
-        const destination = getSkipDestination(progress, THREE_STATION_RANGES);
+        const destination = getSkipDestination(
+          progress,
+          THREE_STATION_RANGES,
+          THREE_ARRIVALS,
+        );
         if (destination === null) {
           continue;
         }
@@ -328,11 +345,84 @@ describe("getSkipDestination", () => {
       ranges.forEach((range, i) => {
         const dwellMiddle = (range.flightEnd + range.dwellEnd) / 2;
         const next = ranges[i + 1];
-        expect(getSkipDestination(dwellMiddle, ranges)).toBe(
-          next ? next.flightEnd : null,
-        );
+        expect(
+          getSkipDestination(dwellMiddle, ranges, arrivalsOf(ranges)),
+        ).toBe(next ? next.flightEnd : null);
       });
     });
+  });
+});
+
+describe("getSkipDestination with landings inside the dwells", () => {
+  // Landing a quarter into each dwell: a 0.05, b 0.35, c 0.775.
+  const LANDINGS = [0.05, 0.35, 0.775];
+
+  it.each([
+    {
+      name: "the start lands on the first station",
+      progress: 0,
+      expected: 0.05,
+    },
+    { name: "past a's landing goes to b", progress: 0.1, expected: 0.35 },
+    {
+      name: "mid-flight lands on the station flown to",
+      progress: 0.25,
+      expected: 0.35,
+    },
+    {
+      name: "b's arrival, before its landing, settles b",
+      progress: 0.3,
+      expected: 0.35,
+    },
+    { name: "b's landing goes on to c", progress: 0.35, expected: 0.775 },
+    { name: "c's arrival settles c", progress: 0.7, expected: 0.775 },
+  ])("$name ($progress → $expected)", ({ progress, expected }) => {
+    expect(getSkipDestination(progress, THREE_STATION_RANGES, LANDINGS)).toBe(
+      expected,
+    );
+  });
+
+  it("returns null past the last landing", () => {
+    expect(getSkipDestination(0.8, THREE_STATION_RANGES, LANDINGS)).toBeNull();
+  });
+
+  it.each([[[0, 0.3]], [[0, 0.3, 0.7, 1]]])(
+    "throws a RangeError for %s landings",
+    (landings) => {
+      expect(() =>
+        getSkipDestination(0.5, THREE_STATION_RANGES, landings),
+      ).toThrow(RangeError);
+    },
+  );
+});
+
+describe("getLandingProgress", () => {
+  const RANGE: StationRange = {
+    id: "b",
+    flightStart: 0.25,
+    flightEnd: 0.5,
+    dwellEnd: 0.75,
+  };
+
+  it.each([
+    { fraction: 0, expected: 0.5 },
+    { fraction: 0.25, expected: 0.5625 },
+    { fraction: 1, expected: 0.75 },
+  ])(
+    "lands $fraction of the dwell in at $expected",
+    ({ fraction, expected }) => {
+      expect(getLandingProgress(RANGE, fraction)).toBe(expected);
+    },
+  );
+
+  it("lands on the arrival when there is no dwell", () => {
+    const range: StationRange = {
+      id: "b",
+      flightStart: 0.25,
+      flightEnd: 0.5,
+      dwellEnd: 0.5,
+    };
+    expect(getLandingProgress(range, 0.5)).toBe(0.5);
   });
 });
 

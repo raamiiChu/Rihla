@@ -3,6 +3,7 @@ import {
   compileDwellSequence,
   type DwellSequence,
   getFinalState,
+  getSettleFraction,
 } from "./dwell";
 
 describe("DwellSequence", () => {
@@ -117,5 +118,93 @@ describe("compileDwellSequence", () => {
     expect(compileDwellSequence(SEQUENCE).states.at(-1)).toBe(
       getFinalState(SEQUENCE),
     );
+  });
+});
+
+describe("getSettleFraction", () => {
+  const settle = (sequence: DwellSequence) =>
+    getSettleFraction(compileDwellSequence(sequence));
+
+  it("settles at the start of the first hold", () => {
+    // Weights 1 + 1 before the hold, out of 8.
+    expect(
+      settle({
+        from: "path",
+        steps: [
+          { to: "cloud", weight: 1 },
+          { to: "shape", weight: 1 },
+          { to: "shape", weight: 4 },
+          { to: "cloud", weight: 1 },
+          { to: "path", weight: 1 },
+        ],
+      }),
+    ).toBe(0.25);
+  });
+
+  it("settles at 0 when the dwell opens on a hold", () => {
+    expect(
+      settle({
+        from: "globe",
+        steps: [
+          { to: "globe", weight: 3 },
+          { to: "cloud", weight: 1 },
+        ],
+      }),
+    ).toBe(0);
+  });
+
+  it("takes the first of several holds", () => {
+    // Weights 1 + 1 before the first hold, out of 16.
+    expect(
+      settle({
+        from: "path",
+        steps: [
+          { to: "cloud", weight: 1 },
+          { to: "globe", weight: 1 },
+          { to: "globe", weight: 2 },
+          { to: "cloud", weight: 4 },
+          { to: "shape", weight: 4 },
+          { to: "shape", weight: 4 },
+        ],
+      }),
+    ).toBe(0.125);
+  });
+
+  it("settles at 0 when nothing holds", () => {
+    expect(
+      settle({
+        from: "path",
+        steps: [
+          { to: "cloud", weight: 1 },
+          { to: "path", weight: 1 },
+        ],
+      }),
+    ).toBe(0);
+  });
+
+  it("settles at 0 when every weight is 0", () => {
+    expect(
+      settle({
+        from: "path",
+        steps: [
+          { to: "shape", weight: 0 },
+          { to: "shape", weight: 0 },
+        ],
+      }),
+    ).toBe(0);
+  });
+
+  it("passes over zero-weight steps before the hold", () => {
+    // Weights 0 + 2 before the hold, out of 8.
+    expect(
+      settle({
+        from: "path",
+        steps: [
+          { to: "cloud", weight: 0 },
+          { to: "shape", weight: 2 },
+          { to: "shape", weight: 6 },
+        ],
+      }),
+    ).toBe(0.25);
   });
 });

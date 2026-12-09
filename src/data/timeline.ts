@@ -3,9 +3,11 @@ import {
   type CompiledDwell,
   compileDwellSequence,
   type DwellSequence,
+  getSettleFraction,
 } from "@/lib/timeline/dwell";
 import {
   buildStationRanges,
+  getLandingProgress,
   type StationWeights,
 } from "@/lib/timeline/stations";
 
@@ -79,6 +81,15 @@ export const getDwellSequence = (id: StationId): DwellSequence => {
  */
 export const STATION_DWELLS: readonly CompiledDwell[] = STATION_WEIGHTS.map(
   ({ id }) => compileDwellSequence(getDwellSequence(id)),
+);
+
+/**
+ * Where SKIP and the navigation land at each station: the start of its
+ * dwell's first hold, so the shape (or globe) shows whole. In timeline order,
+ * to line up with `STATION_RANGES`. The narration still starts at the arrival.
+ */
+export const STATION_LANDINGS: readonly number[] = STATION_RANGES.map(
+  (range, i) => getLandingProgress(range, getSettleFraction(STATION_DWELLS[i])),
 );
 
 /**

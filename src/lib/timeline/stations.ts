@@ -120,24 +120,48 @@ export const getDwellingStationIndex = (
 };
 
 /**
- * Where SKIP lands: the arrival (`flightEnd`) of the first station still
- * ahead that has a dwell to show. Mid-flight, that is the station being flown
- * to; mid-dwell, the next one. A station with no dwell is passed over, since
- * its arrival already belongs to the next station. Returns null when no
- * station is left. Progress outside 0–1 is clamped.
+ * Where navigation lands at a station: `fraction` of the way through its
+ * dwell, as `getSettleFraction` gives it, in progress. 0 is the arrival
+ * (`flightEnd`). A station with no dwell lands on its arrival.
+ */
+export const getLandingProgress = (
+  range: StationRange,
+  fraction: number,
+): number => {
+  const { flightEnd, dwellEnd } = range;
+
+  return flightEnd + fraction * (dwellEnd - flightEnd);
+};
+
+/**
+ * Where SKIP lands: the landing of the first station still ahead that has a
+ * dwell to show. `landings` lines up with `ranges`, one progress per station,
+ * each within its dwell; pass every `flightEnd` to land on arrivals. Mid-flight,
+ * or in a dwell before its landing, that is the current station; past the
+ * landing, the next one. A station with no dwell is passed over, since its
+ * arrival already belongs to the next station. Returns null when no station is
+ * left. Progress outside 0–1 is clamped. Throws a RangeError when `landings`
+ * and `ranges` differ in length.
  */
 export const getSkipDestination = (
   progress: number,
   ranges: readonly StationRange[],
+  landings: readonly number[],
 ): number | null => {
+  if (landings.length !== ranges.length) {
+    throw new RangeError(
+      `landings must have one entry per station (${ranges.length}), got ${landings.length}`,
+    );
+  }
+
   const clampedProgress = MathUtils.clamp(progress, 0, 1);
 
-  const destination = ranges.find(
-    ({ flightEnd, dwellEnd }) =>
-      flightEnd > clampedProgress && dwellEnd > flightEnd,
+  const index = ranges.findIndex(
+    ({ flightEnd, dwellEnd }, i) =>
+      landings[i] > clampedProgress && dwellEnd > flightEnd,
   );
 
-  return destination?.flightEnd ?? null;
+  return index === -1 ? null : landings[index];
 };
 
 /**
