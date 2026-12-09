@@ -1,6 +1,6 @@
 ---
 name: new-lab-unit
-description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting any lab unit ("開始單元 12", "開始單元 <編號>", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status"). Also for lab reference pages that are not units, such as /lab/patterns and /lab/shapes ("參考頁", "在 lab 多開個頁面", "寫進筆記").
+description: Sets up or extends a practice unit under /lab - the page, the bilingual notes split from their layout, the 3D scene loader, and the unit list entry - and marks it done when it passes. Use when starting any lab unit ("開始單元 12", "開始單元 <編號>", "建立單元"), adding notes or a demo to one, or finishing one ("單元完成", "更新 status"). Also for lab reference pages that are not units, such as /lab/patterns and /lab/shapes ("參考頁", "在 lab 多開個頁面", "寫進筆記"), and for checking whether /lab/patterns should list new production files after a commit ("需要更新 lab 內容嗎", "要更新 lab/pattern 嗎").
 ---
 
 # Lab units
@@ -188,3 +188,23 @@ structure:
    and its label to `index` in `src/app/lab/_i18n.ts`.
 7. Historical or cultural claims in the copy follow the fact-checking rules
    in `CLAUDE.md`: leave out what has not been checked rather than guess.
+
+### Keeping `/lab/patterns` current after production work
+
+Production work outside any unit (new modules in `src/lib/`, `src/data/`,
+components in `src/app/_components/`) can be a clearer example of a pattern
+than what the page lists. Check after such a change is committed, or when
+asked ("需要更新 lab 內容嗎", "要更新 lab/pattern 嗎"):
+
+1. Read the entries' `inProject` lists in `patterns/_content/notes.en-GB.tsx`
+   and compare them with the new files. A file earns a row when it shows a
+   side the entry lacks (the caller's side of an out parameter, a shell next
+   to a core), not merely because it uses the pattern again.
+2. Propose a short table first: entry, file, the point its row makes. Edit
+   only once the user agrees. Prefer rows in existing entries; a new entry
+   needs a pattern the page does not cover yet.
+3. Write both locales together, then run `pnpm biome check --write` on
+   `_content/` and `pnpm tsc --noEmit`. Watch for JSX dropping a space
+   where text and `<Code>` meet across a line break; add `{" "}`.
+4. A unit status, the unit's notes and `units.ts` do not change: this is
+   not unit work.
