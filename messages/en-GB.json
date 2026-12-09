@@ -9,6 +9,7 @@
     "scrollHint": "Scroll to begin",
     "loading": "Loading…",
     "skip": "Next station",
+    "stationNav": "Stations",
     "stops": {
       "tangier": {
         "name": "Tangier",

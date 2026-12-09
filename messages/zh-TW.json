@@ -9,6 +9,7 @@
     "scrollHint": "向下捲動",
     "loading": "載入中…",
     "skip": "下一站",
+    "stationNav": "站點",
     "stops": {
       "tangier": {
         "name": "丹吉爾",
