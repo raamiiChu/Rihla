@@ -3,10 +3,10 @@
 import { Canvas } from "@react-three/fiber";
 import { ScrollDriverHandoff } from "@/components";
 
-import PlacementGuides from "./PlacementGuides";
+import Effects from "./Effects";
 import RailCamera from "./RailCamera";
-import RailLine from "./RailLine";
 import StationBackground from "./StationBackground";
+import VisibleLine from "./VisibleLine";
 
 const Scene = () => {
   return (
@@ -14,10 +14,10 @@ const Scene = () => {
       <ScrollDriverHandoff />
       <StationBackground />
 
-      <RailLine />
-      {/* TEMPORARY: for tuning SHAPE_PLACEMENT. */}
-      <PlacementGuides />
+      <VisibleLine />
       <RailCamera />
+
+      <Effects />
     </Canvas>
   );
 };
