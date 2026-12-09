@@ -179,6 +179,18 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/app/_components/Scene/VisibleLine.tsx",
+          body: (
+            <>
+              shell：每幀依序呼叫純函式（<Code>getLineTransition</Code> →{" "}
+              <Code>getLineMix</Code> → <Code>samplePathAhead</Code> →{" "}
+              <Code>writeSegments</Code>），自己只讀 store、設定{" "}
+              <Code>instanceCount</Code> 與 <Code>needsUpdate</Code>
+              ，以及縮放材質的顏色。
+            </>
+          ),
+        },
       ],
       related: ["pipeline", "out-parameter"],
     },
@@ -350,6 +362,16 @@ const content: PatternsContent = {
           ),
         },
         {
+          where: "src/app/_components/Scene/VisibleLine.tsx",
+          body: (
+            <>
+              呼叫端的做法：<Code>_transition</Code>、<Code>_mix</Code>、
+              <Code>_pathPoints</Code>、<Code>_color</Code>{" "}
+              都在模組層級建立一次，每幀傳進去。
+            </>
+          ),
+        },
+        {
           where: "src/app/lab/(details)/09/_components/Scene/FatLine.tsx",
           body: (
             <>
@@ -397,6 +419,17 @@ const content: PatternsContent = {
         {
           where: "src/data/rail.ts",
           body: "軌道的控制點與建好的查找表。",
+        },
+        {
+          where: "src/data/line.ts",
+          body: (
+            <>
+              不建表的預先計算：<Code>STATION_WORLD_SHAPES</Code>{" "}
+              在載入時就把每個形狀擺好（<Code>placePoints</Code>
+              ）並算出跳線的調暗倍率（<Code>getSegmentDimming</Code>
+              ），每幀只需要複製結果。
+            </>
+          ),
         },
       ],
       related: ["out-parameter", "functional-core"],

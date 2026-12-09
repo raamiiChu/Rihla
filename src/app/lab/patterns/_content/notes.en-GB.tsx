@@ -191,6 +191,18 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/app/_components/Scene/VisibleLine.tsx",
+          body: (
+            <>
+              Shell: each frame chains pure functions (
+              <Code>getLineTransition</Code> → <Code>getLineMix</Code> →{" "}
+              <Code>samplePathAhead</Code> → <Code>writeSegments</Code>). It
+              only reads the store, sets <Code>instanceCount</Code> and{" "}
+              <Code>needsUpdate</Code>, and scales the material&apos;s colour.
+            </>
+          ),
+        },
       ],
       related: ["pipeline", "out-parameter"],
     },
@@ -379,6 +391,17 @@ const content: PatternsContent = {
           ),
         },
         {
+          where: "src/app/_components/Scene/VisibleLine.tsx",
+          body: (
+            <>
+              The caller&apos;s side: <Code>_transition</Code>,{" "}
+              <Code>_mix</Code>, <Code>_pathPoints</Code> and{" "}
+              <Code>_color</Code> are made once at module level and passed in
+              every frame.
+            </>
+          ),
+        },
+        {
           where: "src/app/lab/(details)/09/_components/Scene/FatLine.tsx",
           body: (
             <>
@@ -428,6 +451,17 @@ const content: PatternsContent = {
         {
           where: "src/data/rail.ts",
           body: "The rail's control points and the built table.",
+        },
+        {
+          where: "src/data/line.ts",
+          body: (
+            <>
+              Precomputing without a table: <Code>STATION_WORLD_SHAPES</Code>{" "}
+              places each shape (<Code>placePoints</Code>) and works out its
+              jump dimming (<Code>getSegmentDimming</Code>) once at load, so a
+              frame only copies the result.
+            </>
+          ),
         },
       ],
       related: ["out-parameter", "functional-core"],
