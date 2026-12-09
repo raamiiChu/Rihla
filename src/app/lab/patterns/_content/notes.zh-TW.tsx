@@ -217,7 +217,9 @@ const content: PatternsContent = {
           where: "src/data/timeline.ts",
           body: (
             <>
-              <Code>STATION_WEIGHTS</Code> 是站點順序唯一寫下的地方。
+              <Code>STATION_WEIGHTS</Code> 是站點順序唯一寫下的地方。SKIP
+              與導覽的落點 <Code>STATION_LANDINGS</Code>{" "}
+              由各站的停留序列算出一次，不另寫數字，序列調整時落點跟著移動，兩個按鈕也落在同一處。
             </>
           ),
         },
@@ -458,7 +460,17 @@ const content: PatternsContent = {
       inProject: [
         {
           where: "src/app/_components/SkipButton.tsx",
-          body: "selector 回傳下一站的 progress，只在跨站時改變。",
+          body: "selector 回傳下一個落點的 progress，只在經過落點時改變。",
+        },
+        {
+          where: "src/app/_components/StationNav.tsx",
+          body: (
+            <>
+              以 selector 訂閱 <Code>stationIndex</Code> 點亮目前的站，
+              <Code>progress</Code> 則只在點擊時以 <Code>getState()</Code>{" "}
+              讀一次：事件回呼只需要當下的值，不需要每幀重新渲染。
+            </>
+          ),
         },
         {
           where: "src/stores/scroll.ts",

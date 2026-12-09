@@ -234,7 +234,10 @@ const content: PatternsContent = {
           body: (
             <>
               <Code>STATION_WEIGHTS</Code> is the only place the order of
-              stations is written.
+              stations is written. <Code>STATION_LANDINGS</Code>, where SKIP and
+              the navigation land, is worked out once from each dwell sequence
+              rather than written as numbers, so it moves with the sequence and
+              both buttons land in the same place.
             </>
           ),
         },
@@ -492,7 +495,18 @@ const content: PatternsContent = {
       inProject: [
         {
           where: "src/app/_components/SkipButton.tsx",
-          body: "The selector returns the next station's progress, which changes only when a station is passed.",
+          body: "The selector returns the next landing's progress, which changes only when a landing is passed.",
+        },
+        {
+          where: "src/app/_components/StationNav.tsx",
+          body: (
+            <>
+              Subscribes to <Code>stationIndex</Code> to light the current dot,
+              but reads <Code>progress</Code> with <Code>getState()</Code> only
+              when a dot is clicked: an event callback needs the value once, not
+              a re-render every frame.
+            </>
+          ),
         },
         {
           where: "src/stores/scroll.ts",
