@@ -368,10 +368,14 @@ const content: ShapesContent = {
             to each other.
           </p>
           <p>
-            Order and direction decide how long the jumps are: Quanzhou draws
-            the hull from bow to stern, then the sails from the stern forward;
-            Timbuktu draws the sun, then the dunes from far to near, each
-            running the other way from the last.
+            Order and direction decide how long the jumps are. Where the line
+            starts is the lead-in's to choose: it moves the part holding the
+            lowest point to the front and starts it at its lower end, or at its
+            lowest point if it is a loop; the other parts keep their order. So
+            Quanzhou lists the sails from the bow back and the hull last: the
+            hull goes first, from the stern to the bow, next to the first sail.
+            Timbuktu lists the dunes from far to near, each running the other
+            way from the last; the nearest moves to the front.
           </p>
           <p>
             The bamboo battens are one zigzag, and their ends must sit exactly

@@ -31,6 +31,13 @@ export const LINE_BRIGHTNESS = 3;
 /** How bright a jump between parts is, against 1 for the strokes. */
 export const JUMP_DIMMING = 0;
 
+/**
+ * How bright a station's lead-in is, against 1 for its shape: low enough to
+ * keep it under Bloom's threshold, so it shows the plain line colour without
+ * the shape's glow and whitened core. A first guess, to tune by eye.
+ */
+export const LEAD_IN_BRIGHTNESS = 0.35;
+
 export type WidthMode = "pixel" | "world";
 
 /** `linewidth` in CSS pixels for `pixel`, in world units for `world`. */
@@ -44,7 +51,10 @@ export type WorldShape = {
   /** In world coordinates, already placed in front of the dwelling camera. */
   points: Float32Array;
   closed: boolean;
-  /** One factor per segment, as `writeSegments` writes them. */
+  /**
+   * One factor per segment, as `writeSegments` writes them: jumps dimmed,
+   * the lead-in dimmed and faded out before it meets the shape.
+   */
   dimming: Float32Array;
 };
 
@@ -56,16 +66,17 @@ export const STATION_WORLD_SHAPES = Object.fromEntries(
       return [id, null];
     }
 
-    const pointCount = shape.points.length / 3;
     const worldShape: WorldShape = {
       points: placePoints(shape.points, STATION_SHAPE_PLACEMENTS[id]),
       closed: shape.closed,
-      dimming: getSegmentDimming(
-        shape.jumps,
-        pointCount,
-        shape.closed,
-        JUMP_DIMMING,
-      ),
+      // Placing scales evenly, so arc fractions are the same before and after.
+      dimming: getSegmentDimming(shape.points, {
+        closed: shape.closed,
+        jumps: shape.jumps,
+        jumpDimming: JUMP_DIMMING,
+        fadeOut: shape.leadInFade,
+        dimmed: { range: shape.leadIn, factor: LEAD_IN_BRIGHTNESS },
+      }),
     };
 
     return [id, worldShape];

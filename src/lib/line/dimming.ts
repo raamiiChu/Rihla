@@ -1,53 +1,99 @@
 import type { ArcRange } from "@/lib/morph/prepare";
+import { getAccumulatedLengths } from "@/lib/morph/resample";
+
+export type SegmentDimmingOptions = {
+  /** Whether the line has the closing segment from the last point to the first. */
+  closed: boolean;
+  /** In order, as `PreparedShape.jumps`. */
+  jumps: readonly ArcRange[];
+  /** The factor for a jump, 0–1. */
+  jumpDimming: number;
+  /**
+   * Faded out along its length: 1 at its start, 0 at its end, eased with
+   * smoothstep. For a station's lead-in, its end where it meets the shape.
+   */
+  fadeOut?: ArcRange;
+  /**
+   * A stretch drawn at `factor` (0–1) of full brightness. For a station's
+   * lead-in, so it stays under Bloom's threshold while the shape glows.
+   */
+  dimmed?: { range: ArcRange; factor: number };
+};
+
+/** Whether `fraction` lies within `range`, ends included. */
+const isWithin = (fraction: number, { start, end }: ArcRange) =>
+  fraction >= start && fraction <= end;
+
+const smoothstep = (x: number) => {
+  const clamped = Math.min(Math.max(x, 0), 1);
+  return clamped * clamped * (3 - 2 * clamped);
+};
 
 /**
- * Each segment's brightness factor for a shape: `dimmed` for the segments
- * that make up its jumps (between a star's layers, between a word's
- * contours), 1 for the rest. Called once at load per shape.
+ * Each segment's brightness factor for a shape: `jumpDimming` for the
+ * segments that make up its jumps (between a star's layers, between a word's
+ * contours), `dimmed.factor` along `dimmed.range`, a ramp down along
+ * `fadeOut`, 1 for the rest; where they overlap they multiply. Called once at load per
+ * shape.
  *
- * Assumes evenly spaced points, as `resample` leaves them: point i sits at
- * arc fraction i / (n − 1) open, i / n closed. A segment counts as part of a
- * jump when its midpoint falls inside one, ends included; a segment that
- * straddles a jump's edge goes with whichever side holds more of it.
+ * Goes by each segment's midpoint as an arc fraction of the whole line,
+ * measured from `points`: a lead-in and its shape are spaced differently, so
+ * an index does not say how far along the line a segment is. A segment counts
+ * as part of a jump when its midpoint falls inside one, ends included.
  *
- * @param jumps In order, as `PreparedShape.jumps`.
- * @param pointCount n, at least 2.
- * @param closed Whether the line has the closing segment from the last
- * point to the first.
- * @param dimmed The factor for a jump, 0–1.
+ * @param points `[x0, y0, z0, ...]`, at least 2 points and some length.
  * @returns One factor per segment: n − 1 open, n closed, in the order
  * `writeSegments` writes them.
- * @throws {RangeError} When `pointCount` is not an integer of at least 2, or
- * `dimmed` is outside 0–1.
+ * @throws {RangeError} When `points` has fewer than 2 points or no length, or
+ * `jumpDimming` or `dimmed.factor` is outside 0–1.
  */
 export const getSegmentDimming = (
-  jumps: readonly ArcRange[],
-  pointCount: number,
-  closed: boolean,
-  dimmed: number,
+  points: Float32Array,
+  { closed, jumps, jumpDimming, fadeOut, dimmed }: SegmentDimmingOptions,
 ): Float32Array => {
+  const pointCount = points.length / 3;
   if (!Number.isInteger(pointCount) || pointCount < 2) {
     throw new RangeError(
-      `getSegmentDimming: pointCount must be an integer of at least 2, got ${pointCount}`,
+      `getSegmentDimming: points must hold at least 2 whole points, got ${points.length} floats`,
     );
   }
 
-  if (!(dimmed >= 0 && dimmed <= 1)) {
+  if (!(jumpDimming >= 0 && jumpDimming <= 1)) {
     throw new RangeError(
-      `getSegmentDimming: dimmed must be between 0 and 1, got ${dimmed}`,
+      `getSegmentDimming: jumpDimming must be between 0 and 1, got ${jumpDimming}`,
     );
   }
 
-  const segmentCount = closed ? pointCount : pointCount - 1;
+  if (dimmed && !(dimmed.factor >= 0 && dimmed.factor <= 1)) {
+    throw new RangeError(
+      `getSegmentDimming: dimmed.factor must be between 0 and 1, got ${dimmed.factor}`,
+    );
+  }
+
+  const lengths = getAccumulatedLengths(points, { closed });
+  const segmentCount = lengths.length - 1;
+  const totalLength = lengths[segmentCount];
+  if (totalLength === 0) {
+    throw new RangeError("getSegmentDimming: points must have some length");
+  }
+
   const factors = new Float32Array(segmentCount);
 
   for (let i = 0; i < segmentCount; i++) {
-    const midpoint = (i + 0.5) / segmentCount;
-    const inJump = jumps.some(
-      ({ start, end }) => midpoint >= start && midpoint <= end,
-    );
+    const midpoint = (lengths[i] + lengths[i + 1]) / 2 / totalLength;
+    const inJump = jumps.some((jump) => isWithin(midpoint, jump));
 
-    factors[i] = inJump ? dimmed : 1;
+    let factor = inJump ? jumpDimming : 1;
+    if (dimmed && isWithin(midpoint, dimmed.range)) {
+      factor *= dimmed.factor;
+    }
+    // An empty fade would divide 0 by 0.
+    if (fadeOut && fadeOut.end > fadeOut.start && isWithin(midpoint, fadeOut)) {
+      factor *=
+        1 -
+        smoothstep((midpoint - fadeOut.start) / (fadeOut.end - fadeOut.start));
+    }
+    factors[i] = factor;
   }
 
   return factors;

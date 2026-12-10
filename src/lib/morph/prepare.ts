@@ -14,7 +14,7 @@ export type ArcRange = { start: number; end: number };
  * - `curve`: a maths curve, sampled densely, then resampled.
  * - `parts`: runs of points joined into one open line (a layered star).
  * - `glyph`: calligraphy the build script has already resampled and
- *   normalised, used as it comes.
+ *   normalised, used as it comes when the point count matches.
  */
 export type ShapeSource =
   | { kind: "curve"; curve: ParametricCurve; closed: boolean }
@@ -60,10 +60,11 @@ export const toJumps = (ranges: readonly ArcRange[]): ArcRange[] => {
  * - `parts`: `concatPoints`, `resample` as an open line, `normalize`. One jump
  *   between each pair of neighbouring parts, from `sourceT` at the last
  *   vertex of one to `sourceT` at the first vertex of the next.
- * - `glyph`: its points as they are, open, with jumps from its contours.
+ * - `glyph`: its points as they are, open, with jumps from its contours;
+ *   resampled and normalised first when built for another point count (a
+ *   station's shape shares `POINT_COUNT` with its lead-in).
  *
- * @throws {RangeError} When `parts` is empty or holds an empty part, or a
- * glyph was built for a different point count (rerun `pnpm build:data`).
+ * @throws {RangeError} When `parts` is empty or holds an empty part.
  */
 export const prepareShape = (
   source: ShapeSource,
@@ -121,18 +122,21 @@ export const prepareShape = (
     }
     case "glyph": {
       const { contours, points, pointCount: glyphPointCount } = source.glyph;
+      const jumps = toJumps(contours);
 
-      if (glyphPointCount !== pointCount) {
-        throw new RangeError(
-          `prepareShape: glyph has ${glyphPointCount} points, expected ${pointCount}; maybe you should rerun pnpm build:data`,
-        );
+      if (glyphPointCount === pointCount) {
+        return { points: new Float32Array(points), closed: false, jumps };
       }
 
-      return {
-        points: new Float32Array(points),
-        closed: false,
-        jumps: toJumps(contours),
-      };
+      // The glyph's points are evenly spaced, so its contours' arc fractions
+      // still hold after resampling.
+      const { points: resampledPoints } = resample(
+        new Float32Array(points),
+        pointCount,
+        { closed: false },
+      );
+
+      return { points: normalize(resampledPoints), closed: false, jumps };
     }
   }
 };

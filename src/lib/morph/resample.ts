@@ -24,6 +24,30 @@ const getDistance = (src: Float32Array, vertexA: number, vertexB: number) =>
   );
 
 /**
+ * How far along a polyline each segment starts, plus the total length at the
+ * end: one entry per segment, plus one. A closed line's last segment runs
+ * from the last vertex back to the first.
+ *
+ * @param src `[x0, y0, z0, x1, y1, z1, ...]`.
+ */
+export const getAccumulatedLengths = (
+  src: Float32Array,
+  { closed }: ResampleOptions,
+): Float64Array => {
+  const vertexCount = src.length / 3;
+  const segmentCount = closed ? vertexCount : vertexCount - 1;
+  const lengths = new Float64Array(segmentCount + 1);
+
+  for (let i = 0; i < segmentCount; i += 1) {
+    // `% vertexCount` sends the closing segment's end back to vertex 0.
+    const distance = getDistance(src, i, (i + 1) % vertexCount);
+    lengths[i + 1] = lengths[i] + distance;
+  }
+
+  return lengths;
+};
+
+/**
  * Resamples a polyline into `count` points spread evenly along its length.
  *
  * - Open: spacing is `L / (count - 1)`; the first and last samples match the
@@ -50,18 +74,9 @@ export const resample = (
     throw new RangeError("resample: src must have at least 2 vertices");
   }
 
-  // A closed curve adds the segment from the last vertex back to the first.
   const segmentCount = closed ? vertexCount : vertexCount - 1;
-
   const points = new Float32Array(count * 3);
-  // How far along the line each segment starts, plus the total at the end.
-  const accumulatedDistances = new Float64Array(segmentCount + 1);
-
-  for (let i = 0; i < segmentCount; i += 1) {
-    // `% vertexCount` sends the closing segment's end back to vertex 0.
-    const distance = getDistance(src, i, (i + 1) % vertexCount);
-    accumulatedDistances[i + 1] = accumulatedDistances[i] + distance;
-  }
+  const accumulatedDistances = getAccumulatedLengths(src, { closed });
 
   const totalLength = accumulatedDistances[segmentCount];
 

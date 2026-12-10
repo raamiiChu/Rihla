@@ -1,11 +1,11 @@
 import { POINT_COUNT } from "@/lib/morph/constants";
 import type { GlyphData } from "@/lib/morph/glyph";
 import {
-  CURVE_OVERSAMPLING,
-  type PreparedShape,
-  prepareShape,
-  type ShapeSource,
-} from "@/lib/morph/prepare";
+  type LeadInOptions,
+  type LedInShape,
+  prepareShapeWithLeadIn,
+} from "@/lib/morph/leadIn";
+import { CURVE_OVERSAMPLING, type ShapeSource } from "@/lib/morph/prepare";
 import {
   archimedeanSpiral,
   circle,
@@ -109,6 +109,9 @@ const sail = (x: number, width: number, height: number): Float32Array[] => {
  * Each station's morph target, by id. The parameters start from the previews
  * on /lab/shapes; tune them there and copy the call back here.
  *
+ * The lead-in picks where each line starts (see `prepareShapeWithLeadIn`):
+ * the order here only matters among the parts it does not move.
+ *
  * `null` means the station has no shape on purpose: Tangier is the globe, and
  * Fez waits for the *Rihla* calligraphy.
  */
@@ -116,15 +119,23 @@ export const STATION_SHAPE_SOURCES: Record<StationId, ShapeSource | null> = {
   tangier: null,
   mecca: {
     kind: "curve",
-    curve: archimedeanSpiral({ turns: 3, innerRadius: 0.2 }),
+    // Three and a half turns end the outer ring at the bottom, the lowest
+    // point, so the lead-in joins it there and the line winds inwards.
+    curve: archimedeanSpiral({ turns: 3.5, innerRadius: 0.12 }),
     closed: false,
   },
   samarkand: {
     kind: "parts",
-    parts: layeredStar([
-      { n: 8, k: 3, radius: 1, rotation: 0 },
-      { n: 8, k: 3, radius: 0.55, rotation: 0.39 },
-    ]),
+    // Three {8/3} layers round a small circle, the middle one turned π/8,
+    // half a point's step, so its points sit between the others'.
+    parts: [
+      ...layeredStar([
+        { n: 8, k: 3, radius: 1, rotation: 0 },
+        { n: 8, k: 3, radius: 0.64, rotation: Math.PI / 8 },
+        { n: 8, k: 3, radius: 0.38, rotation: 0 },
+      ]),
+      part(circle({ radius: 0.16 })),
+    ],
   },
   delhi: {
     kind: "glyph",
@@ -153,58 +164,72 @@ export const STATION_SHAPE_SOURCES: Record<StationId, ShapeSource | null> = {
   },
   quanzhou: {
     kind: "parts",
-    // The hull from bow to stern, then three sails from the stern forward,
-    // the mainsail tallest.
+    // Three sails from the bow back, the mainsail tallest, then the hull.
+    // The hull holds the lowest point, so the lead-in moves it first and runs
+    // it from the stern (its lower end) to the bow, next to the first sail.
     parts: [
+      ...sail(0.5, 0.46, 0.95),
+      ...sail(-0.25, 0.62, 1.4),
+      ...sail(-0.86, 0.48, 1.05),
       part(
         cubicBezierPath([
-          quadraticBezier([1.15, -0.42, 0], [0, -1.05, 0], [-1.1, -0.5, 0]),
+          quadraticBezier([-1.1, -0.5, 0], [0, -1.05, 0], [1.15, -0.42, 0]),
         ]),
       ),
-      ...sail(-0.86, 0.48, 1.05),
-      ...sail(-0.25, 0.62, 1.4),
-      ...sail(0.5, 0.46, 0.95),
     ],
   },
   timbuktu: {
     kind: "parts",
-    // The setting sun, then three dunes from far to near, each running back
-    // the way the last one came.
+    // Three dunes from far to near, each running back the way the last one
+    // came, then the setting sun. The lead-in moves the nearest first.
     parts: [
-      part(circle({ radius: 0.17 }), { offset: [0.62, 0.62, 0] }),
       part(
         functionGraph(
-          1.2,
           -1.2,
+          1.2,
           (x) =>
             0.05 + 0.2 * Math.sin(x * 2.6 + 0.4) + 0.06 * Math.sin(x * 6.1),
         ),
       ),
       part(
         functionGraph(
-          -1.2,
           1.2,
+          -1.2,
           (x) =>
             -0.3 + 0.16 * Math.sin(x * 3.3 + 2.1) + 0.05 * Math.sin(x * 7.4),
         ),
       ),
       part(
         functionGraph(
-          1.2,
           -1.2,
+          1.2,
           (x) =>
             -0.62 + 0.12 * Math.sin(x * 4.1 + 0.9) + 0.04 * Math.sin(x * 9.2),
         ),
       ),
+      part(circle({ radius: 0.17 }), { offset: [0.62, 0.62, 0] }),
     ],
   },
   fez: null,
 };
 
-/** Every station's shape, prepared once at load. */
+/**
+ * Where each station's lead-in runs, in the shape's normalised coordinates,
+ * after the design draft's `tail()`: from below the bottom of the screen,
+ * nearer the camera than the shape, left of the join, rising into it from
+ * below right. The camera sits at about (0, −0.4, 4.3) in these units, so at
+ * z = 2.2 the screen's bottom edge is near y = −1.4. To tune by eye.
+ */
+export const LEAD_IN: LeadInOptions = {
+  start: { offsetX: -0.9, y: -1.8, z: 2.2 },
+  startControl: { offsetX: 0.1, rise: 0.45, depth: 0.55 },
+  arrivalControl: [0.55, -0.75, 0],
+};
+
+/** Every station's shape with its lead-in, prepared once at load. */
 export const STATION_SHAPES = Object.fromEntries(
   Object.entries(STATION_SHAPE_SOURCES).map(([id, source]) => [
     id,
-    source && prepareShape(source, POINT_COUNT),
+    source && prepareShapeWithLeadIn(source, POINT_COUNT, LEAD_IN),
   ]),
-) as Record<StationId, PreparedShape | null>;
+) as Record<StationId, LedInShape | null>;

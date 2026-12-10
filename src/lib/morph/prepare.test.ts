@@ -196,9 +196,14 @@ describe("prepareShape: glyph", () => {
     expect(jumps).toEqual([{ start: 0.25, end: 0.5 }]);
   });
 
-  it("throws RangeError when built for another point count", () => {
-    expect(() => prepareShape({ kind: "glyph", glyph: GLYPH }, 8)).toThrow(
-      RangeError,
-    );
+  it("resamples to another point count, keeping its jumps", () => {
+    // Five points along the same line from 1 to −1: a spacing of 0.5.
+    const shape = prepareShape({ kind: "glyph", glyph: GLYPH }, 5);
+    expect(shape.points).toHaveLength(15);
+    expect(Array.from(shape.points.filter((_, i) => i % 3 === 0))).toEqual([
+      1, 0.5, 0, -0.5, -1,
+    ]);
+    expect(shape.closed).toBe(false);
+    expect(shape.jumps).toEqual([{ start: 0.25, end: 0.5 }]);
   });
 });

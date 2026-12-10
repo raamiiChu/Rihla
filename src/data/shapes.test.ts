@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { POINT_COUNT } from "@/lib/morph/constants";
-import { STATION_SHAPE_SOURCES, STATION_SHAPES } from "./shapes";
+import { LEAD_IN_FRACTION, POINT_COUNT } from "@/lib/morph/constants";
+import { getAccumulatedLengths } from "@/lib/morph/resample";
+import { LEAD_IN, STATION_SHAPE_SOURCES, STATION_SHAPES } from "./shapes";
 import { STATION_WEIGHTS } from "./timeline";
 
 const IDS = STATION_WEIGHTS.map(({ id }) => id);
+
+const LEAD_IN_COUNT = Math.round(POINT_COUNT * LEAD_IN_FRACTION);
+
+/** The shape without its lead-in. */
+const shapePointsOf = (id: (typeof IDS)[number]) =>
+  STATION_SHAPES[id]?.points.slice(LEAD_IN_COUNT * 3) ?? new Float32Array();
 
 describe("STATION_SHAPE_SOURCES", () => {
   it("has an entry for every station, and no others", () => {
@@ -34,8 +41,8 @@ describe("STATION_SHAPES", () => {
         expect(points?.every(Number.isFinite)).toBe(true);
       });
 
-      it("fits the unit sphere, its farthest point at 1", () => {
-        const points = STATION_SHAPES[id]?.points ?? new Float32Array();
+      it("fits the unit sphere, its farthest point at 1, lead-in aside", () => {
+        const points = shapePointsOf(id);
         let farthest = 0;
         for (let i = 0; i < points.length; i += 3) {
           farthest = Math.max(
@@ -46,9 +53,68 @@ describe("STATION_SHAPES", () => {
         expect(farthest).toBeCloseTo(1, 3);
       });
 
-      it("has jumps in order, inside 0 to 1", () => {
+      it("is one open line, its lead-in starting below the screen", () => {
+        const shape = STATION_SHAPES[id];
+        const join = shapePointsOf(id);
+        expect(shape?.closed).toBe(false);
+        expect(shape?.points[0]).toBeCloseTo(
+          join[0] + LEAD_IN.start.offsetX,
+          5,
+        );
+        expect(shape?.points[1]).toBeCloseTo(LEAD_IN.start.y, 5);
+        expect(shape?.points[2]).toBeCloseTo(LEAD_IN.start.z, 5);
+        expect(shape?.leadIn.start).toBe(0);
+        expect(shape?.leadIn.end).toBeGreaterThan(0);
+        expect(shape?.leadIn.end).toBeLessThan(1);
+        expect(shape?.leadInFade.end).toBe(shape?.leadIn.end);
+      });
+
+      it("ends the lead-in on the shape's first point", () => {
+        const points = STATION_SHAPES[id]?.points ?? new Float32Array();
+        const i = (LEAD_IN_COUNT - 1) * 3;
+        expect(Array.from(points.slice(i, i + 3))).toEqual(
+          Array.from(shapePointsOf(id).slice(0, 3)),
+        );
+      });
+
+      // Where the lead-in joins: a curve or a loop at its lowest point; a
+      // part that is an open run at its lower end; calligraphy where its
+      // reading order starts.
+      if (id === "delhi") {
+        it("starts the calligraphy on its right, in reading order", () => {
+          expect(shapePointsOf(id)[0]).toBeGreaterThan(0.5);
+        });
+      } else if (id === "mecca" || id === "samarkand") {
+        it("starts the shape at its lowest point", () => {
+          const points = shapePointsOf(id);
+          const lowest = Math.min(...points.filter((_, i) => i % 3 === 1));
+          expect(points[1]).toBeCloseTo(lowest, 4);
+        });
+      } else {
+        it("starts with the run holding the lowest point, at its lower end", () => {
+          const shape = STATION_SHAPES[id];
+          const points = shape?.points ?? new Float32Array();
+          const lengths = getAccumulatedLengths(points, { closed: false });
+          const total = lengths[lengths.length - 1];
+          const firstJump = shape?.jumps[0].start ?? 0;
+          // The run is every point before the first jump.
+          const run: number[] = [];
+          for (let i = LEAD_IN_COUNT; lengths[i] / total <= firstJump; i++) {
+            run.push(i);
+          }
+          const yOf = (i: number) => points[i * 3 + 1];
+          const lowestY = Math.min(
+            ...shapePointsOf(id).filter((_, i) => i % 3 === 1),
+          );
+
+          expect(Math.min(...run.map(yOf))).toBeCloseTo(lowestY, 6);
+          expect(yOf(run[0])).toBeLessThan(yOf(run[run.length - 1]));
+        });
+      }
+
+      it("has jumps in order, after the lead-in and inside 0 to 1", () => {
         const jumps = STATION_SHAPES[id]?.jumps ?? [];
-        let previous = 0;
+        let previous = STATION_SHAPES[id]?.leadIn.end ?? 0;
         for (const { start, end } of jumps) {
           expect(start).toBeGreaterThanOrEqual(previous);
           expect(end).toBeGreaterThanOrEqual(start);
