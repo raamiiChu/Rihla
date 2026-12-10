@@ -6,9 +6,9 @@ import type { PatternId } from "./types";
  */
 export const PATTERN_UNITS: Record<PatternId, string[]> = {
   pipeline: ["07", "08", "10"],
-  "canonical-format": ["08", "10"],
+  "canonical-format": ["08", "10", "14"],
   "factory-closure": [],
-  "functional-core": ["04", "05", "10"],
+  "functional-core": ["04", "05", "10", "14"],
   "single-source": ["05"],
   "illegal-states": ["06"],
   "out-parameter": ["04", "09"],
