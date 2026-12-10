@@ -191,6 +191,16 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/app/_components/StationNav.tsx",
+          body: (
+            <>
+              DOM 端的 shell：core <Code>getNavFill</Code>{" "}
+              把進度換算成線的填色比例，元件只訂閱 store，把結果寫進元素的{" "}
+              <Code>inlineSize</Code>。
+            </>
+          ),
+        },
       ],
       related: ["pipeline", "out-parameter"],
     },
@@ -247,6 +257,16 @@ const content: PatternsContent = {
               每個地點的座標只寫一次：中途點在 <Code>WAYPOINTS</Code>
               ，站點所在地取自 <Code>STOPS</Code>
               ，經過四次的城市仍然只有一筆資料。
+            </>
+          ),
+        },
+        {
+          where: "src/app/_utils/stationStyle.ts",
+          body: (
+            <>
+              每站配色只寫在 <Code>STOPS</Code>，3D 場景與 DOM 共用。
+              <Code>getStationStyle</Code> 把配色轉成 CSS
+              變數，文字層與站點列不再自己寫色碼。
             </>
           ),
         },

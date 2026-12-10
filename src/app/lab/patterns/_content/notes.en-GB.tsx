@@ -203,6 +203,17 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/app/_components/StationNav.tsx",
+          body: (
+            <>
+              Shell on the DOM side: the core <Code>getNavFill</Code> turns
+              progress into how far the line is filled; the component only
+              subscribes to the store and writes the result to the
+              element&apos;s <Code>inlineSize</Code>.
+            </>
+          ),
+        },
       ],
       related: ["pipeline", "out-parameter"],
     },
@@ -266,6 +277,17 @@ const content: PatternsContent = {
               <Code>WAYPOINTS</Code> holds the waypoints, and the stations&apos;
               towns come from <Code>STOPS</Code>, so a town visited four times
               is still one entry.
+            </>
+          ),
+        },
+        {
+          where: "src/app/_utils/stationStyle.ts",
+          body: (
+            <>
+              Each station&apos;s colours are written only in <Code>STOPS</Code>
+              , for the scene and the DOM alike. <Code>getStationStyle</Code>{" "}
+              turns a palette into CSS variables, so the narration and the
+              station nav never carry colour codes of their own.
             </>
           ),
         },
