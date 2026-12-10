@@ -163,7 +163,7 @@ const UNITS: Unit[] = [
     title: { "zh-TW": "Shader 點雲", "en-GB": "Shader point clouds" },
     phase: 2,
     kind: "page",
-    status: "todo",
+    status: "done",
   },
   {
     id: "16",
