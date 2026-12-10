@@ -4,7 +4,7 @@ import type { ShapesContent } from "./types";
 const content: ShapesContent = {
   title: "Shapes",
   intro:
-    "The maths behind each station's morph target, with previews to adjust live. Once the parameters look right, the code under each preview can go straight into the shape table. Delhi's calligraphy is covered in unit 10.",
+    "The maths behind each station's morph target, with previews to adjust live. Once the spiral and star parameters look right, the code under their previews can go straight into the shape table; the other previews are for understanding, and the real parameters come from the design draft. Delhi's calligraphy is covered in unit 10.",
   contentsLabel: "Contents",
   basics: {
     title: "From function to points",
@@ -108,7 +108,7 @@ const content: ShapesContent = {
       id: "sine-waves",
       name: "Summed sine waves",
       station:
-        "The waves of the Maldives and the dunes of Timbuktu: one function, differing only in which waves are added.",
+        'No station uses it at the moment. The Maldives and Timbuktu first drew their waves and dunes with it, and now use the design draft\'s formulas (see "Function graphs"); it stays as a tool for trying new shapes.',
       eli5: "Like dropping a few stones of different sizes into a pond: the ripples add up. One wave on its own is regular; a few with different rhythms look like real water.",
       details: (
         <>
@@ -148,6 +148,40 @@ const content: ShapesContent = {
           name: "phase",
           body: "A sideways shift, in radians. π/2 starts the wave on a crest at t = 0.",
         },
+      ],
+    },
+    {
+      id: "function-graph",
+      name: "Function graphs",
+      station:
+        "The two waves of the Maldives and the three dunes of Timbuktu, with formulas taken straight from the design draft.",
+      eli5: "Like plotting a graph on squared paper: walk from left to right, and at each small step work out the height from the formula and make a dot. Walk from right to left instead and you get the same line, only drawn the other way.",
+      details: (
+        <>
+          <p>
+            <Code>functionGraph(x0, x1, f)</Code> moves x linearly from x0 to x1
+            as t runs, and y is simply <Code>f(x)</Code>. Unlike the summed sine
+            waves, y is worked out from x, so the draft's{" "}
+            <Code>{"(x) => -0.2 + 0.11 * Math.sin(x * 7)"}</Code> can be pasted
+            in as it is, with no converting to frequencies and phases "across
+            the whole width".
+          </p>
+          <p>
+            With x1 below x0, the same curve is drawn right to left. When a few
+            waves are stacked, one running right and the next left, each one
+            ends beside where the next begins, so the jumps stay short.
+          </p>
+          <p>
+            When x0 equals x1 the line shrinks to a single point, and a{" "}
+            <Code>RangeError</Code> is thrown. <Code>f</Code> itself is not
+            checked: checking it at every sample is not worth the cost, so it
+            only has to give a finite y across the range.
+          </p>
+        </>
+      ),
+      params: [
+        { name: "x0, x1", body: "Where x starts and ends; they must differ." },
+        { name: "f", body: "The height: takes x, returns y." },
       ],
     },
     {
@@ -244,9 +278,33 @@ const content: ShapesContent = {
             later. This preview skips <Code>normalize</Code>, so points stay
             where you drag them.
           </p>
+          <p>
+            The draft's sails use quadratic Béziers (a single control point Q).{" "}
+            <Code>quadraticBezier</Code> raises one to the cubic that draws the
+            same curve: each control point sits two thirds of the way from its
+            end towards Q, so <Code>P1 = P0 + ⅔(Q − P0)</Code> and{" "}
+            <Code>P2 = P3 + ⅔(Q − P3)</Code>. Expanding both formulas and
+            comparing the terms proves it. Straight edges use{" "}
+            <Code>lineSegment</Code>: control points at a third and two thirds,
+            so t moves along the line at an even pace. Lines, quadratics and
+            cubics can then all go into one <Code>cubicBezierPath</Code>.
+          </p>
+          <p>
+            This preview keeps the first single sail, to get a feel for the
+            control points; how Quanzhou's sails and hull are actually built is
+            under "Assembling parts".
+          </p>
         </>
       ),
       params: [
+        {
+          name: "lineSegment(from, to)",
+          body: "A straight segment, returned as a CubicBezier.",
+        },
+        {
+          name: "quadraticBezier(start, control, end)",
+          body: "A quadratic Bézier, returned as the CubicBezier that draws the same curve.",
+        },
         {
           name: "segments",
           body: (
@@ -256,6 +314,84 @@ const content: ShapesContent = {
               <Code>{"closed: true"}</Code>.
             </>
           ),
+        },
+      ],
+    },
+    {
+      id: "circle",
+      name: "Circle",
+      station: "The setting sun at Timbuktu.",
+      eli5: "Like drawing with a pair of compasses: the point stays in the centre, and the pencil sets off from twelve o'clock and goes anticlockwise once round, back to where it began.",
+      details: (
+        <>
+          <p>
+            The angle is <Code>START_ANGLE + 2π × t</Code>, with{" "}
+            <Code>START_ANGLE</Code> at π/2, so it starts at the top, (0,
+            radius), and runs anticlockwise like <Code>starPolygon</Code>, back
+            to the top at t = 1. The centre is always the origin; placing it is
+            left to <Code>transformPoints</Code>.
+          </p>
+          <p>
+            As a shape on its own it is sampled with{" "}
+            <Code>{"closed: true"}</Code>, and <Code>resample</Code> adds the
+            segment back to the start. In <Code>parts</Code> the whole line is
+            open and nothing adds that segment, so sample it with{" "}
+            <Code>{"closed: false"}</Code>: the last point repeats the first and
+            the ring closes.
+          </p>
+        </>
+      ),
+      params: [{ name: "radius", body: "Above 0." }],
+    },
+    {
+      id: "parts",
+      name: "Assembling parts",
+      station:
+        "Quanzhou (a hull and three sails), Timbuktu (the sun and dunes) and the Maldives (two waves). Samarkand's layered star takes the same path.",
+      eli5: "Like making a picture with a rubber stamp: carve one sail-shaped stamp and press it three times, each at a different size and place, and you have three sails. Then one thread runs through every piece in turn, taking the shortest way from one to the next.",
+      details: (
+        <>
+          <p>
+            <Code>{'kind: "parts"'}</Code> takes a list of{" "}
+            <Code>Float32Array</Code>s, joins them in order into one open line,
+            then resamples and normalises the whole. The links between parts are
+            kept as <Code>jumps</Code> and drawn dimmed.
+          </p>
+          <p>
+            <Code>transformPoints</Code> scales, then offsets: each coordinate
+            becomes <Code>p × scale + offset</Code>. <Code>scale</Code> is
+            either one number (uniform) or <Code>[x, y, z]</Code> (per axis).
+            Quanzhou's sail is drawn once, one unit wide and tall with its foot
+            at the origin, and the three sails are just three pairs of{" "}
+            <Code>scale</Code> and <Code>offset</Code>. <Code>normalize</Code>{" "}
+            runs at the end, so the numbers only set the parts' sizes relative
+            to each other.
+          </p>
+          <p>
+            Order and direction decide how long the jumps are: Quanzhou draws
+            the hull from bow to stern, then the sails from the stern forward;
+            Timbuktu draws the sun, then the dunes from far to near, each
+            running the other way from the last.
+          </p>
+          <p>
+            The bamboo battens are one zigzag, and their ends must sit exactly
+            on the sail's edges, so the links between them lie on the outline
+            instead of showing. The luff is straight, so its x is a simple
+            proportion. The leech is a quadratic Bézier whose y only falls from
+            head to foot, so bisection finds it: take the middle of the t
+            interval, see whether that point is above or below the height
+            wanted, drop the half it cannot be in, and repeat 32 times.
+          </p>
+        </>
+      ),
+      params: [
+        {
+          name: "scale",
+          body: "One number, or [x, y, z] per axis; a negative value mirrors. Defaults to 1.",
+        },
+        {
+          name: "offset",
+          body: "The shift [x, y, z] after scaling. Defaults to none.",
         },
       ],
     },

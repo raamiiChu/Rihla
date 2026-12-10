@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 
 /** The page anchor of each shape; shared by both locales. */
-export type ShapeId = "spiral" | "sine-waves" | "layered-star" | "bezier";
+export type ShapeId =
+  | "spiral"
+  | "sine-waves"
+  | "function-graph"
+  | "layered-star"
+  | "bezier"
+  | "circle"
+  | "parts";
 
 export type ShapeParam = { name: string; body: ReactNode };
 

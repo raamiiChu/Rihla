@@ -12,7 +12,7 @@ const Heading = ({ children }: { children: ReactNode }) => (
   <h3 className="mt-8 text-xs tracking-widest text-gold/80">{children}</h3>
 );
 
-/** One shape: plain words, where it is used, the maths, its parameters, then the preview. */
+/** One shape: plain words, where it is used, the maths, its parameters, then the preview if it has one. */
 const ShapeSection = ({ shape, labels, preview }: ShapeSectionProps) => (
   <section id={shape.id} className="mt-16 scroll-mt-8">
     <h2 className="text-2xl text-parchment">{shape.name}</h2>
@@ -40,8 +40,12 @@ const ShapeSection = ({ shape, labels, preview }: ShapeSectionProps) => (
       ))}
     </dl>
 
-    <Heading>{labels.preview}</Heading>
-    <div className="mt-3">{preview}</div>
+    {preview && (
+      <>
+        <Heading>{labels.preview}</Heading>
+        <div className="mt-3">{preview}</div>
+      </>
+    )}
   </section>
 );
 

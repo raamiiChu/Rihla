@@ -7,7 +7,10 @@ import ShapeSection from "./_components/ShapeSection";
 import { useShapesContent } from "./_content";
 import type { PreviewStrings, ShapeId } from "./_content/types";
 
-/** Each shape's live preview; the strings cross into the client as props. */
+/**
+ * Each shape's live preview, or `null` for shapes explained without one; the
+ * strings cross into the client as props.
+ */
 const renderPreview = (id: ShapeId, strings: PreviewStrings) => {
   switch (id) {
     case "spiral":
@@ -18,6 +21,10 @@ const renderPreview = (id: ShapeId, strings: PreviewStrings) => {
       return <LayeredStarPreview {...strings.layeredStar} />;
     case "bezier":
       return <BezierPreview {...strings.bezier} />;
+    case "function-graph":
+    case "circle":
+    case "parts":
+      return null;
   }
 };
 

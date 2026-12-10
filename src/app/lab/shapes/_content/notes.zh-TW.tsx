@@ -4,7 +4,7 @@ import type { ShapesContent } from "./types";
 const content: ShapesContent = {
   title: "形狀素材",
   intro:
-    "各站形變目標的數學原理，以及可以即時調整的預覽。預覽的參數調好後，下方的程式碼可以直接複製到形狀表。德里的書法另見單元 10。",
+    "各站形變目標的數學原理，以及可以即時調整的預覽。螺旋與星紋預覽的參數調好後，下方的程式碼可以直接複製到形狀表；其他預覽用來理解原理，正式的參數取自設計稿。德里的書法另見單元 10。",
   contentsLabel: "目錄",
   basics: {
     title: "從函式到點",
@@ -96,7 +96,7 @@ const content: ShapesContent = {
       id: "sine-waves",
       name: "正弦波疊加",
       station:
-        "馬爾地夫的海浪，以及廷巴克圖的沙丘。同一個函式，差別只在疊加哪幾條波。",
+        "目前沒有站點使用。馬爾地夫與廷巴克圖原本以它畫海浪與沙丘，現在改用設計稿的公式（見「函式圖形」）；保留作為實驗新形狀的工具。",
       eli5: "像往水裡丟幾顆不同大小的石頭，水面上的波紋疊在一起：只有一條波很規則，幾條不同節奏的波疊起來就像真的海面。",
       details: (
         <>
@@ -130,6 +130,38 @@ const content: ShapesContent = {
           name: "phase",
           body: "左右平移，單位是弧度。π/2 讓 t = 0 從波峰開始。",
         },
+      ],
+    },
+    {
+      id: "function-graph",
+      name: "函式圖形",
+      station:
+        "馬爾地夫的兩道海浪，以及廷巴克圖的三層沙丘。公式直接取自設計稿。",
+      eli5: "像在方格紙上畫函數圖：從左走到右，每走一小步就照公式算出高度、點一個點。改成從右走到左，畫出來的線一樣，只是筆的方向相反。",
+      details: (
+        <>
+          <p>
+            <Code>functionGraph(x0, x1, f)</Code> 讓 x 隨 t 從 x0 線性走到 x1，y
+            直接是 <Code>f(x)</Code>。和「正弦波疊加」不同，y 依 x
+            計算，所以設計稿裡的{" "}
+            <Code>{"(x) => -0.2 + 0.11 * Math.sin(x * 7)"}</Code>{" "}
+            可以原封不動貼進來，不必換算成「整個寬度裡有幾個週期」的頻率與相位。
+          </p>
+          <p>
+            x1 小於 x0
+            時，同一條曲線改從右往左畫。幾條波浪上下排列時，一條往右、一條往左，前一條的終點就在下一條的起點旁邊，跳線最短。
+          </p>
+          <p>
+            x0 等於 x1 時整條線縮成一個點，會丟出 <Code>RangeError</Code>。
+            <Code>f</Code>{" "}
+            本身不檢查：每次取樣都檢查一次不划算，只要它在範圍內都回傳有限的 y
+            即可。
+          </p>
+        </>
+      ),
+      params: [
+        { name: "x0, x1", body: "起點與終點的 x，兩者必須不同。" },
+        { name: "f", body: "高度函式：輸入 x，回傳 y。" },
       ],
     },
     {
@@ -213,9 +245,31 @@ const content: ShapesContent = {
             <Code>resample</Code> 拉平。這個預覽不經過 <Code>normalize</Code>
             ，點會停在拖到的位置。
           </p>
+          <p>
+            設計稿的帆用二次貝茲曲線（只有一個控制點 Q）。
+            <Code>quadraticBezier</Code>{" "}
+            把它升階成畫出同一條曲線的三次：兩個控制點各放在從端點往 Q 走 2/3
+            的位置，也就是 <Code>P1 = P0 + ⅔(Q − P0)</Code>、
+            <Code>P2 = P3 + ⅔(Q − P3)</Code>
+            。展開兩條公式比較係數即可驗證。直線則用 <Code>lineSegment</Code>
+            ：控制點放在 1/3 與 2/3，t
+            沿直線等速前進。這樣直線、二次、三次曲線都能放進同一個{" "}
+            <Code>cubicBezierPath</Code>。
+          </p>
+          <p>
+            這個預覽保留最早的單面帆，用來體會控制點的作用；泉州實際的帆與船身怎麼組成，見「組合多段形狀」。
+          </p>
         </>
       ),
       params: [
+        {
+          name: "lineSegment(from, to)",
+          body: "一段直線，回傳 CubicBezier。",
+        },
+        {
+          name: "quadraticBezier(start, control, end)",
+          body: "一段二次貝茲曲線，回傳畫出同一條曲線的 CubicBezier。",
+        },
         {
           name: "segments",
           body: (
@@ -226,6 +280,73 @@ const content: ShapesContent = {
             </>
           ),
         },
+      ],
+    },
+    {
+      id: "circle",
+      name: "圓",
+      station: "廷巴克圖的落日。",
+      eli5: "像用圓規畫圓：針腳插在圓心，筆尖從 12 點鐘方向出發，逆時針繞一圈回到原處。",
+      details: (
+        <>
+          <p>
+            角度是 <Code>START_ANGLE + 2π × t</Code>，<Code>START_ANGLE</Code>{" "}
+            為 π/2，所以從頂端 (0, radius) 出發，和 <Code>starPolygon</Code>{" "}
+            一樣逆時針，t = 1 時回到頂端。圓心固定在原點，位置交給{" "}
+            <Code>transformPoints</Code>。
+          </p>
+          <p>
+            單獨作為形狀時以 <Code>{"closed: true"}</Code> 取樣，
+            <Code>resample</Code> 會補上回到起點的那段。放進 <Code>parts</Code>{" "}
+            時整條線是開放的，沒有人補最後一段，要以{" "}
+            <Code>{"closed: false"}</Code>{" "}
+            取樣，讓最後一點重複起點，圓才會閉合。
+          </p>
+        </>
+      ),
+      params: [{ name: "radius", body: "半徑，大於 0。" }],
+    },
+    {
+      id: "parts",
+      name: "組合多段形狀",
+      station:
+        "泉州（船身與三面帆）、廷巴克圖（落日與沙丘）、馬爾地夫（兩道海浪）。撒馬爾罕的多層星紋也走同一條路。",
+      eli5: "像用印章拼圖：先刻一枚帆形的印章，蓋三次，每次換大小、換位置，就有三面帆。最後用一條線依序穿過所有圖案，從一個圖案換到下一個時盡量走近路。",
+      details: (
+        <>
+          <p>
+            <Code>{'kind: "parts"'}</Code> 接收一串 <Code>Float32Array</Code>
+            ，依序串接成一條開放的線，再整體 <Code>resample</Code> 與{" "}
+            <Code>normalize</Code>。段與段之間的連接線記成 <Code>jumps</Code>
+            ，畫的時候調暗。
+          </p>
+          <p>
+            <Code>transformPoints</Code> 先縮放再平移，每個座標是{" "}
+            <Code>p × scale + offset</Code>。<Code>scale</Code>{" "}
+            可以是一個數字（等比例）或 <Code>[x, y, z]</Code>
+            （各軸分開）。泉州的帆先畫成寬高各
+            1、帆腳在原點的單位帆，三面帆只是三組 <Code>scale</Code> 與{" "}
+            <Code>offset</Code>。最後還有 <Code>normalize</Code>
+            ，所以數字只需要決定各段之間的相對比例。
+          </p>
+          <p>
+            順序與方向決定跳線多長：泉州先畫船身（船頭到船尾），再從船尾往前畫三面帆；廷巴克圖先畫落日，再由遠到近畫沙丘，每層方向交替。
+          </p>
+          <p>
+            帆上的竹骨是一條 Z
+            字形折線，兩端要剛好落在帆的邊緣上，連接線才會和外框重疊、不另外露出來。前緣是直線，x
+            直接按比例算；後緣是二次貝茲曲線，從帆頂到帆腳 y
+            只會往下，所以用二分法找：取 t
+            區間的中點，看那一點比目標高還是低，丟掉不可能的那一半，重複 32 次。
+          </p>
+        </>
+      ),
+      params: [
+        {
+          name: "scale",
+          body: "一個數字，或各軸分開的 [x, y, z]；負值會鏡像。預設 1。",
+        },
+        { name: "offset", body: "縮放之後的平移 [x, y, z]。預設不移動。" },
       ],
     },
   ],

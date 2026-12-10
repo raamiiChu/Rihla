@@ -139,8 +139,9 @@ const content: PatternsContent = {
           where: "src/lib/shapes/curves.ts",
           body: (
             <>
-              <Code>archimedeanSpiral</Code>, <Code>sineWaves</Code> and{" "}
-              <Code>cubicBezierPath</Code> all return a{" "}
+              <Code>archimedeanSpiral</Code>, <Code>sineWaves</Code>,{" "}
+              <Code>cubicBezierPath</Code>, <Code>circle</Code> and{" "}
+              <Code>functionGraph</Code> all return a{" "}
               <Code>ParametricCurve</Code>.
             </>
           ),

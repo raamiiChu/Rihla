@@ -132,7 +132,8 @@ const content: PatternsContent = {
           body: (
             <>
               <Code>archimedeanSpiral</Code>、<Code>sineWaves</Code>、
-              <Code>cubicBezierPath</Code> 都回傳 <Code>ParametricCurve</Code>。
+              <Code>cubicBezierPath</Code>、<Code>circle</Code>、
+              <Code>functionGraph</Code> 都回傳 <Code>ParametricCurve</Code>。
             </>
           ),
         },
