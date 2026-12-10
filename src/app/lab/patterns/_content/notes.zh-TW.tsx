@@ -240,6 +240,16 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/data/route.ts",
+          body: (
+            <>
+              每個地點的座標只寫一次：中途點在 <Code>WAYPOINTS</Code>
+              ，站點所在地取自 <Code>STOPS</Code>
+              ，經過四次的城市仍然只有一筆資料。
+            </>
+          ),
+        },
       ],
       related: ["derived-selector", "illegal-states"],
     },
@@ -300,6 +310,19 @@ const content: PatternsContent = {
           body: (
             <>
               <Code>isSynced</Code> 在 Lenis 第一次寫入前為 <Code>false</Code>。
+            </>
+          ),
+        },
+        {
+          where: "src/data/route.ts",
+          body: (
+            <>
+              <Code>Visit</Code> 是{" "}
+              <Code>{"{ station: StationId } | { place: PlaceId }"}</Code>
+              ，中途點無法標成站點，再次經過的站點城市則寫成{" "}
+              <Code>{"{ place }"}</Code>。型別謂詞 <Code>isStationId</Code> 讓{" "}
+              <Code>getPlaceCoordinates</Code> 不需 <Code>as</Code> 就能查{" "}
+              <Code>STOPS</Code>。
             </>
           ),
         },

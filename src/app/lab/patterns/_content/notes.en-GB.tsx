@@ -258,6 +258,17 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/data/route.ts",
+          body: (
+            <>
+              Each place&apos;s coordinates are written once:{" "}
+              <Code>WAYPOINTS</Code> holds the waypoints, and the stations&apos;
+              towns come from <Code>STOPS</Code>, so a town visited four times
+              is still one entry.
+            </>
+          ),
+        },
       ],
       related: ["derived-selector", "illegal-states"],
     },
@@ -322,6 +333,20 @@ const content: PatternsContent = {
             <>
               <Code>isSynced</Code> stays <Code>false</Code> until Lenis first
               writes a position.
+            </>
+          ),
+        },
+        {
+          where: "src/data/route.ts",
+          body: (
+            <>
+              <Code>Visit</Code> is{" "}
+              <Code>{"{ station: StationId } | { place: PlaceId }"}</Code>, so a
+              waypoint cannot be marked as a station, while a station&apos;s
+              town passed again is a plain <Code>{"{ place }"}</Code>. The type
+              predicate <Code>isStationId</Code> lets{" "}
+              <Code>getPlaceCoordinates</Code> index <Code>STOPS</Code> without{" "}
+              <Code>as</Code>.
             </>
           ),
         },
