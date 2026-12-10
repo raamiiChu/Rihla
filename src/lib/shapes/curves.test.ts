@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   archimedeanSpiral,
   type CubicBezier,
+  circle,
   cubicBezierPath,
+  functionGraph,
+  lineSegment,
   type ParametricCurve,
+  quadraticBezier,
   sampleCurve,
   sineWaves,
   type Vec3,
@@ -284,5 +288,149 @@ describe("cubicBezierPath", () => {
     // @ts-expect-error An empty list is not a non-empty tuple.
     const call = () => cubicBezierPath([]);
     expect(call).toBeTypeOf("function");
+  });
+});
+
+describe("circle", () => {
+  it("starts at the top", () => {
+    expectPoint(circle({ radius: 2 })(0), [0, 2, 0]);
+  });
+
+  it("runs anticlockwise: left at a quarter, bottom at a half, right at three quarters", () => {
+    const curve = circle({ radius: 2 });
+
+    expectPoint(curve(0.25), [-2, 0, 0]);
+    expectPoint(curve(0.5), [0, -2, 0]);
+    expectPoint(curve(0.75), [2, 0, 0]);
+  });
+
+  it("is back at the top at t = 1", () => {
+    expectPoint(circle({ radius: 2 })(1), [0, 2, 0]);
+  });
+
+  it("keeps every point at the radius, on z = 0", () => {
+    const curve = circle({ radius: 0.5 });
+
+    for (let i = 0; i <= 64; i++) {
+      const [x, y, z] = curve(i / 64);
+      expect(Math.hypot(x, y)).toBeCloseTo(0.5, 6);
+      expect(z).toBe(0);
+    }
+  });
+
+  it("closes as an open sample: the last vertex repeats the first", () => {
+    const points = sampleCurve(circle({ radius: 1 }), 9, { closed: false });
+    const last = points.length - 3;
+
+    expect(points[last]).toBeCloseTo(points[0], 6);
+    expect(points[last + 1]).toBeCloseTo(points[1], 6);
+    expect(points[last + 2]).toBeCloseTo(points[2], 6);
+  });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "throws a RangeError for radius %s",
+    (radius) => {
+      expect(() => circle({ radius })).toThrow(RangeError);
+    },
+  );
+});
+
+describe("functionGraph", () => {
+  const square = (x: number) => x * x;
+
+  it("starts at x0 and ends at x1, with y = f(x)", () => {
+    const curve = functionGraph(-1, 2, square);
+    expectPoint(curve(0), [-1, 1, 0]);
+    expectPoint(curve(1), [2, 4, 0]);
+  });
+
+  it("moves x evenly with t", () => {
+    const curve = functionGraph(-1, 1, square);
+    expectPoint(curve(0.25), [-0.5, 0.25, 0]);
+    expectPoint(curve(0.75), [0.5, 0.25, 0]);
+  });
+
+  it("runs right to left when x1 is below x0", () => {
+    const curve = functionGraph(1, -1, (x) => x);
+    expectPoint(curve(0), [1, 1, 0]);
+    expectPoint(curve(1), [-1, -1, 0]);
+  });
+
+  it("throws a RangeError when x0 equals x1", () => {
+    expect(() => functionGraph(0.5, 0.5, square)).toThrow(RangeError);
+  });
+
+  it.each([NaN, Infinity])(
+    "throws a RangeError for an x0 or x1 of %s",
+    (value) => {
+      expect(() => functionGraph(value, 1, square)).toThrow(RangeError);
+      expect(() => functionGraph(0, value, square)).toThrow(RangeError);
+    },
+  );
+});
+
+describe("lineSegment", () => {
+  const from: Vec3 = [-1, 2, 0.5];
+  const to: Vec3 = [2, -1, 0.5];
+
+  it("keeps both ends", () => {
+    const [start, , , end] = lineSegment(from, to);
+    expect(start).toEqual(from);
+    expect(end).toEqual(to);
+  });
+
+  it("puts the control points at a third and two thirds of the way", () => {
+    const [, first, second] = lineSegment(from, to);
+    expectPoint(first, [0, 1, 0.5]);
+    expectPoint(second, [1, 0, 0.5]);
+  });
+
+  it("moves along the line at an even pace", () => {
+    const curve = cubicBezierPath([lineSegment(from, to)]);
+    for (const t of [0.25, 0.5, 0.75]) {
+      expectPoint(curve(t), [-1 + 3 * t, 2 - 3 * t, 0.5]);
+    }
+  });
+
+  it("throws a RangeError for a coordinate that is not finite", () => {
+    expect(() => lineSegment([NaN, 0, 0], to)).toThrow(RangeError);
+    expect(() => lineSegment(from, [0, 0, Infinity])).toThrow(RangeError);
+  });
+});
+
+describe("quadraticBezier", () => {
+  const start: Vec3 = [0, 0, 0];
+  const control: Vec3 = [1, 2, 0];
+  const end: Vec3 = [2, 0, 1];
+
+  /** The quadratic itself: (1 − t)² P0 + 2(1 − t)t P1 + t² P2. */
+  const quadraticAt = (t: number): Vec3 => {
+    const u = 1 - t;
+    const axis = (a: 0 | 1 | 2) =>
+      u * u * start[a] + 2 * u * t * control[a] + t * t * end[a];
+    return [axis(0), axis(1), axis(2)];
+  };
+
+  it("keeps both ends", () => {
+    const [first, , , last] = quadraticBezier(start, control, end);
+    expect(first).toEqual(start);
+    expect(last).toEqual(end);
+  });
+
+  it("puts each control point two thirds of the way to the quadratic one", () => {
+    const [, first, second] = quadraticBezier(start, control, end);
+    expectPoint(first, [2 / 3, 4 / 3, 0]);
+    expectPoint(second, [4 / 3, 4 / 3, 1 / 3]);
+  });
+
+  it("draws the same curve as the quadratic", () => {
+    const curve = cubicBezierPath([quadraticBezier(start, control, end)]);
+    for (let i = 0; i <= 8; i++) {
+      expectPoint(curve(i / 8), quadraticAt(i / 8));
+    }
+  });
+
+  it("throws a RangeError for a coordinate that is not finite", () => {
+    expect(() => quadraticBezier(start, [1, NaN, 0], end)).toThrow(RangeError);
   });
 });

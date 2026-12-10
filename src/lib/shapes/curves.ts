@@ -149,6 +149,33 @@ export const sineWaves = (
   };
 };
 
+/**
+ * The graph of y = f(x) on the z = 0 plane, x running from x0 at t = 0 to x1
+ * at t = 1. With x1 below x0 it is drawn right to left. An open curve.
+ *
+ * f is not checked: it should give a finite y for every x between the two.
+ *
+ * @throws {RangeError} When x0 or x1 is not a finite number, or they are
+ * equal (the graph would be a single point).
+ */
+export const functionGraph = (
+  x0: number,
+  x1: number,
+  f: (x: number) => number,
+): ParametricCurve => {
+  assertFinite(x0, "functionGraph: x0 must be a finite number");
+  assertFinite(x1, "functionGraph: x1 must be a finite number");
+
+  if (x0 === x1) {
+    throw new RangeError("functionGraph: x0 and x1 must differ");
+  }
+
+  return (t) => {
+    const x = x0 + (x1 - x0) * t;
+    return [x, f(x), 0];
+  };
+};
+
 /** A cubic Bézier: start, two control points, end. */
 export type CubicBezier = readonly [Vec3, Vec3, Vec3, Vec3];
 
@@ -225,5 +252,79 @@ export const cubicBezierPath = (
       w0 * p0[a] + w1 * p1[a] + w2 * p2[a] + w3 * p3[a];
 
     return [axis(0), axis(1), axis(2)];
+  };
+};
+
+const assertFinitePoint = (point: Vec3, message: string) => {
+  for (let axis = 0; axis < 3; axis++) {
+    assertFinite(point[axis], `${message} (axis ${axis})`);
+  }
+};
+
+const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+
+/**
+ * A straight segment as a cubic Bézier, its control points at a third and
+ * two thirds of the way, so t moves along it at an even pace.
+ *
+ * @throws {RangeError} When any coordinate is not a finite number.
+ */
+export const lineSegment = (from: Vec3, to: Vec3): CubicBezier => {
+  assertFinitePoint(from, "lineSegment: from must be finite");
+  assertFinitePoint(to, "lineSegment: to must be finite");
+
+  return [from, lerp3(from, to, 1 / 3), lerp3(from, to, 2 / 3), to];
+};
+
+/**
+ * A quadratic Bézier raised to the cubic that draws the same curve: each
+ * cubic control point sits two thirds of the way from its end to the
+ * quadratic control point.
+ *
+ * @throws {RangeError} When any coordinate is not a finite number.
+ */
+export const quadraticBezier = (
+  start: Vec3,
+  control: Vec3,
+  end: Vec3,
+): CubicBezier => {
+  assertFinitePoint(start, "quadraticBezier: start must be finite");
+  assertFinitePoint(control, "quadraticBezier: control must be finite");
+  assertFinitePoint(end, "quadraticBezier: end must be finite");
+
+  return [start, lerp3(start, control, 2 / 3), lerp3(end, control, 2 / 3), end];
+};
+
+type CircleOptions = {
+  /** Above 0. */
+  radius: number;
+};
+
+/**
+ * A circle on the z = 0 plane, centred on the origin. It starts at the top,
+ * (0, radius, 0), and runs anticlockwise, like `starPolygon`, back to the top
+ * at t = 1.
+ *
+ * - angle(t) = START_ANGLE + 2π × t
+ *
+ * As a part of a `parts` shape, which is one open line, sample it with
+ * `closed: false` so its last vertex repeats the first and the ring closes.
+ *
+ * @throws {RangeError} When radius is not a finite number above 0.
+ */
+export const circle = ({ radius }: CircleOptions): ParametricCurve => {
+  assertFinite(radius, "circle: radius must be a finite number");
+
+  if (radius <= 0) {
+    throw new RangeError("circle: radius must be above 0");
+  }
+
+  return (t) => {
+    const angle = START_ANGLE + 2 * Math.PI * t;
+    return [radius * Math.cos(angle), radius * Math.sin(angle), 0];
   };
 };
