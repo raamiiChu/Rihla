@@ -1,6 +1,5 @@
 "use client";
 
-import { MoveRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -48,20 +47,21 @@ const SkipButton = () => {
     <AnimatePresence>
       {destination !== null && (
         <motion.div
-          className="fixed inset-e-6 bottom-6 z-20"
+          // Above the station nav; on wide screens level with the narration.
+          className="fixed inset-e-8 bottom-20 z-20 sm:inset-e-[4vw] sm:bottom-28"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4 }}
         >
           <Button
-            variant="outline"
-            className="border-input bg-transparent p-4 font-normal text-muted-foreground hover:border-gold/50 hover:bg-transparent hover:text-foreground dark:bg-transparent dark:hover:border-gold/50 dark:hover:bg-transparent"
+            variant="pill"
+            size="lg"
+            className="px-5"
             onClick={skip}
             disabled={isJumping}
           >
             {t("skip")}
-            <MoveRight className="text-muted-foreground rtl:-scale-x-100" />
           </Button>
         </motion.div>
       )}

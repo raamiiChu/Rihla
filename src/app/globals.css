@@ -9,9 +9,9 @@
 /* Brand palette. `static` emits every variable even when no utility uses it,
    because the shadcn variables below reference them with var(). */
 @theme static {
-  --color-night: #07080d;
-  --color-parchment: #e8e2d4;
-  --color-gold: #d9b26a;
+  --color-night: #060814;
+  --color-parchment: #ede5d3;
+  --color-gold: #e8b75a;
 
   --text-body: 1rem;
   --text-body--line-height: 1.75;
@@ -43,6 +43,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* The station a piece of UI belongs to, set as --station-* on an ancestor
+    from its palette in stops.ts (see getStationStyle). `inline` makes each
+    utility read the variable where it is used, so the nearest station wins.
+    Falls back to the brand colours outside any station. */
+  --color-station-line: var(--station-line, var(--color-gold));
+  --color-station-background: var(--station-background, var(--color-night));
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -70,7 +77,7 @@
   );
   --secondary-foreground: var(--color-parchment);
   --muted: color-mix(in oklab, var(--color-parchment) 8%, var(--color-night));
-  --muted-foreground: #d1cbc0;
+  --muted-foreground: #9298b5;
   --accent: color-mix(in oklab, var(--color-parchment) 12%, var(--color-night));
   --accent-foreground: var(--color-parchment);
   --destructive: oklch(0.704 0.191 22.216);
@@ -112,4 +119,12 @@
   :lang(ar):not(:lang(ar) *):not(svg *) {
     font-size: 1.5em;
   }
+}
+
+/* A soft glow in the station's background colour behind text laid over the
+   scene, so it stays readable where a bright line passes underneath. Reads
+   --station-background itself: a theme variable would resolve it on :root,
+   where no station is set. */
+@utility text-halo {
+  text-shadow: 0 0 1.25rem var(--station-background, var(--color-night));
 }

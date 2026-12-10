@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATION_WEIGHTS } from "@/data/timeline";
+import { STATION_LANDINGS, STATION_WEIGHTS } from "@/data/timeline";
 import {
   buildStationRanges,
   countDestinationsBetween,
@@ -7,6 +7,7 @@ import {
   getDwellProgress,
   getFlightProgress,
   getLandingProgress,
+  getNavFill,
   getSkipDestination,
   getStationIndex,
   type StationRange,
@@ -817,5 +818,48 @@ describe("getFlightProgress", () => {
         previous = flightProgress;
       }
     });
+  });
+});
+
+describe("getNavFill", () => {
+  // Uneven gaps, so a wrong span would move the fill to the wrong place.
+  const LANDINGS = [0.1, 0.3, 0.8];
+
+  it("is 0 before the first landing", () => {
+    expect(getNavFill(0, LANDINGS)).toBe(0);
+    expect(getNavFill(0.05, LANDINGS)).toBe(0);
+  });
+
+  it("reaches each dot at that station's landing", () => {
+    expect(getNavFill(0.1, LANDINGS)).toBe(0);
+    expect(getNavFill(0.3, LANDINGS)).toBeCloseTo(0.5);
+    expect(getNavFill(0.8, LANDINGS)).toBe(1);
+  });
+
+  it("moves linearly between two landings", () => {
+    expect(getNavFill(0.2, LANDINGS)).toBeCloseTo(0.25);
+    expect(getNavFill(0.55, LANDINGS)).toBeCloseTo(0.75);
+  });
+
+  it("stays at 1 after the last landing", () => {
+    expect(getNavFill(0.9, LANDINGS)).toBe(1);
+    expect(getNavFill(1, LANDINGS)).toBe(1);
+  });
+
+  it("handles a single station", () => {
+    expect(getNavFill(0.2, [0.5])).toBe(0);
+    expect(getNavFill(0.5, [0.5])).toBe(1);
+  });
+
+  it("throws a RangeError when there are no landings", () => {
+    expect(() => getNavFill(0.5, [])).toThrow(RangeError);
+  });
+
+  it("never returns NaN for the real timeline", () => {
+    for (let i = 0; i <= 100; i++) {
+      const fill = getNavFill(i / 100, STATION_LANDINGS);
+      expect(fill).toBeGreaterThanOrEqual(0);
+      expect(fill).toBeLessThanOrEqual(1);
+    }
   });
 });

@@ -254,3 +254,37 @@ export const getFlightProgress = (
 
   return (clampedProgress - flightStart) / (flightEnd - flightStart);
 };
+
+/**
+ * How far along the station navigation's line to fill, from 0 to 1, with the
+ * stations' dots evenly spaced along it. Between two landings the fill moves
+ * linearly from one dot to the next, so it reaches a dot as that station's
+ * shape shows whole. 0 up to the first landing, 1 from the last. With a
+ * single station, 0 before its landing and 1 from it. Throws a RangeError
+ * when `landings` is empty.
+ */
+export const getNavFill = (
+  progress: number,
+  landings: readonly number[],
+): number => {
+  if (landings.length === 0) {
+    throw new RangeError("landings must not be empty");
+  }
+
+  const lastIndex = landings.length - 1;
+
+  if (progress < landings[0]) {
+    return 0;
+  }
+  if (progress >= landings[lastIndex]) {
+    return 1;
+  }
+
+  // Past the first landing and before the last, so there is always a next
+  // landing, and it lies beyond `progress`: the span is never 0.
+  const index = landings.findLastIndex((landing) => landing <= progress);
+  const span = landings[index + 1] - landings[index];
+  const fraction = (progress - landings[index]) / span;
+
+  return (index + fraction) / lastIndex;
+};

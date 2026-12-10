@@ -23,6 +23,11 @@ type Palette = {
  */
 type Stop = {
   coordinates: { lat: number; lon: number };
+  /**
+   * The place's name as the Rihla writes it, without harakat. Shown under the
+   * station's title in every language, like the calligraphy.
+   */
+  arabicName: string;
   palette: Palette;
   /**
    * A line of the original Arabic, with its harakat, shown in the DOM beside
@@ -32,56 +37,65 @@ type Stop = {
   quote: string | null;
 };
 
-/** The globe scenes at either end: near-black space, warm gold, white. */
+/** The globe scenes at either end: near-black space, warm gold, warm white. */
 const GLOBE_PALETTE: Palette = {
-  background: "#05060a",
-  line: "#e8b45a",
-  accent: "#ffffff",
+  background: "#060814",
+  line: "#e8b75a",
+  accent: "#f6eedc",
 };
 
 /**
  * Every station in the timeline, by id. Typed as a `Record` over
  * `StationId`, so a station added to the timeline without an entry here
- * fails to compile. The colours are placeholders until the scenes exist.
+ * fails to compile. The colours follow the design draft (Night Voyage v2),
+ * to be tuned once the scenes exist.
  */
 const STOPS: Record<StationId, Stop> = {
   tangier: {
     coordinates: { lat: 35.76, lon: -5.83 },
+    arabicName: "طنجة",
     palette: GLOBE_PALETTE,
     quote: null,
   },
   mecca: {
     coordinates: { lat: 21.42, lon: 39.83 },
-    palette: { background: "#0a0908", line: "#d9a441", accent: "#fff3df" },
+    arabicName: "مكة",
+    palette: { background: "#08070a", line: "#e3b04b", accent: "#fff1d6" },
     quote: null,
   },
   samarkand: {
     coordinates: { lat: 39.65, lon: 66.96 },
-    palette: { background: "#0b0f2a", line: "#2ec4c6", accent: "#3b6fe0" },
+    arabicName: "سمرقند",
+    palette: { background: "#071130", line: "#3fcfd3", accent: "#5b7cff" },
     quote: null,
   },
   delhi: {
     coordinates: { lat: 28.61, lon: 77.21 },
-    palette: { background: "#1e0b0d", line: "#f28c28", accent: "#e6b84a" },
+    arabicName: "دهلي",
+    palette: { background: "#140a18", line: "#ff9a3c", accent: "#f6c56a" },
     quote: null,
   },
   maldives: {
     coordinates: { lat: 4.18, lon: 73.51 },
-    palette: { background: "#03191c", line: "#2fd8c0", accent: "#f2fbff" },
+    arabicName: "ذيبة المهل",
+    palette: { background: "#03171b", line: "#33e0c1", accent: "#e8fffb" },
     quote: null,
   },
   quanzhou: {
     coordinates: { lat: 24.87, lon: 118.68 },
-    palette: { background: "#0a0e1f", line: "#5cc79a", accent: "#e8eef2" },
+    arabicName: "الزيتون",
+    palette: { background: "#080c26", line: "#86dca0", accent: "#e6ecff" },
     quote: null,
   },
   timbuktu: {
     coordinates: { lat: 16.77, lon: -3.0 },
-    palette: { background: "#1c1208", line: "#e0a83a", accent: "#f3e6cc" },
+    arabicName: "تنبكتو",
+    palette: { background: "#1a0f06", line: "#e9a83c", accent: "#f5e6c8" },
     quote: null,
   },
   fez: {
     coordinates: { lat: 34.02, lon: -5.01 },
+    arabicName: "فاس",
     palette: GLOBE_PALETTE,
     quote: null,
   },

@@ -453,7 +453,10 @@ const content: PatternsContent = {
             <Code>null</Code>，與「沒有下一站」走同一條路徑，交給{" "}
             <Code>AnimatePresence</Code> 處理。真正需要每幀讀取{" "}
             <Code>progress</Code> 的地方（<Code>useFrame</Code>
-            ）則用 <Code>getState()</Code>，完全不訂閱。
+            ）則用 <Code>getState()</Code>，完全不訂閱。DOM
+            需要每幀跟著變時，改在 React 之外訂閱：在 effect 中呼叫{" "}
+            <Code>useScrollStore.subscribe</Code>，透過 ref 直接寫入
+            style（transient update），不觸發 re-render。
           </p>
         </>
       ),
@@ -468,7 +471,8 @@ const content: PatternsContent = {
             <>
               以 selector 訂閱 <Code>stationIndex</Code> 點亮目前的站，
               <Code>progress</Code> 則只在點擊時以 <Code>getState()</Code>{" "}
-              讀一次：事件回呼只需要當下的值，不需要每幀重新渲染。
+              讀一次：事件回呼只需要當下的值，不需要每幀重新渲染。線的填色則以{" "}
+              <Code>useScrollStore.subscribe</Code> 搭配 ref 每幀更新。
             </>
           ),
         },

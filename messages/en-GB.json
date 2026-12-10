@@ -4,52 +4,85 @@
     "description": "Retracing Ibn Battuta's thirty-year journey in one line."
   },
   "home": {
-    "title": "Rihla",
+    "subtitle": "The travels of Ibn Battuta, 1325–1354",
     "intro": "Ibn Battuta's travelogue is called <i>Rihla</i>.",
-    "scrollHint": "Scroll to begin",
-    "loading": "Loading…",
+    "scrollHint": "Scroll to set out",
+    "loading": "Preparing the journey",
     "skip": "Next station",
+    "restart": "Begin again",
     "stationNav": "Stations",
     "stops": {
       "tangier": {
         "name": "Tangier",
         "year": "1325",
-        "line": "Aged twenty-one, he leaves his birthplace for the pilgrimage to Mecca."
+        "lines": {
+          "l1": "In June 1325, aged twenty-one, Ibn Battuta leaves his birthplace, Tangier, for the pilgrimage to Mecca.",
+          "l2": "By his account he sets out alone. He will be away for nearly thirty years."
+        },
+        "quote": ""
       },
       "mecca": {
         "name": "Mecca",
         "year": "c. 1326",
-        "line": "Meant to be the destination, it becomes the beginning."
+        "lines": {
+          "l1": "Meant to be the destination, it becomes the beginning.",
+          "l2": "He records returning to Mecca again and again in the years that follow."
+        },
+        "quote": ""
       },
       "samarkand": {
         "name": "Samarkand",
         "year": "Early 1330s",
-        "line": "He describes it as one of the finest and most beautiful cities."
+        "lines": {
+          "l1": "He crosses Central Asia to Samarkand.",
+          "l2": "He describes it as one of the finest and most beautiful cities, though many palaces along its river lie in ruins."
+        },
+        "quote": ""
       },
       "delhi": {
         "name": "Delhi",
         "year": "Mid-1330s to 1342",
-        "line": "He records serving as a judge at the court of Sultan Muhammad bin Tughluq."
+        "lines": {
+          "l1": "By his account, he serves as a judge at the court of Sultan Muhammad bin Tughluq.",
+          "l2": "He records staying in the city for some seven or eight years."
+        },
+        "quote": ""
       },
       "maldives": {
         "name": "Maldives",
         "year": "c. 1343",
-        "line": "By his account, he serves as a judge once more, this time on the islands."
+        "lines": {
+          "l1": "After the fleet bound for China is wrecked off the Indian coast, he makes his way to the islands.",
+          "l2": "By his account, he serves as a judge once more."
+        },
+        "quote": ""
       },
       "quanzhou": {
         "name": "Quanzhou (Zaitun)",
         "year": "c. 1345–1346",
-        "line": "He writes of its harbour as one of the largest in the world."
+        "lines": {
+          "l1": "He arrives by sea at Zaitun, today's Quanzhou.",
+          "l2": "He writes of its harbour as one of the largest in the world, crowded with great junks."
+        },
+        "quote": ""
       },
       "timbuktu": {
         "name": "Timbuktu",
         "year": "c. 1353",
-        "line": "Across the Sahara, first to the capital of Mali, then on to the Niger."
+        "lines": {
+          "l1": "In 1352 he crosses the Sahara with a caravan, first to the capital of Mali.",
+          "l2": "The following year he reaches Timbuktu, on the Niger."
+        },
+        "quote": ""
       },
       "fez": {
         "name": "Fez",
         "year": "1354",
-        "line": "His travels over, he dictates the <i>Rihla</i>."
+        "lines": {
+          "l1": "In 1354 he returns to Fez once more, and his travels end.",
+          "l2": "The scholar Ibn Juzayy writes down and polishes his account as the <i>Rihla</i>."
+        },
+        "quote": ""
       }
     }
   },

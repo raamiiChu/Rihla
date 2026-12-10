@@ -488,7 +488,10 @@ const content: PatternsContent = {
             station", and <Code>AnimatePresence</Code> takes it from there. Code
             that really needs <Code>progress</Code> every frame (
             <Code>useFrame</Code>) reads it with <Code>getState()</Code> and
-            does not subscribe at all.
+            does not subscribe at all. DOM that has to follow it every frame
+            subscribes outside React instead:{" "}
+            <Code>useScrollStore.subscribe</Code> in an effect, writing the
+            style through a ref (a transient update), so nothing re-renders.
           </p>
         </>
       ),
@@ -504,7 +507,9 @@ const content: PatternsContent = {
               Subscribes to <Code>stationIndex</Code> to light the current dot,
               but reads <Code>progress</Code> with <Code>getState()</Code> only
               when a dot is clicked: an event callback needs the value once, not
-              a re-render every frame.
+              a re-render every frame. The line's fill does follow{" "}
+              <Code>progress</Code> every frame, through{" "}
+              <Code>useScrollStore.subscribe</Code> and a ref.
             </>
           ),
         },

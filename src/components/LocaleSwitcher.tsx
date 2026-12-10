@@ -34,7 +34,10 @@ const LocaleSwitcher = () => {
         startTransition(() => setLocale(value));
       }}
     >
-      <SelectTrigger aria-label={t("label")}>
+      <SelectTrigger
+        aria-label={t("label")}
+        className="rounded-full bg-background/50 ps-3"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

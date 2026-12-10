@@ -98,6 +98,10 @@ export const STATION_LANDINGS: readonly number[] = STATION_RANGES.map(
  * narration below. Shared by every station for now. The world placements
  * are worked out from the rail in `placements.ts`, since the rail depends on
  * this file.
+ *
+ * The design draft frames by aspect ratio instead: narration at the inline
+ * start and the shape on the other side on wide screens, the shape in the top
+ * half on tall ones. To revisit with the globe's framing.
  */
 export const SHAPE_PLACEMENT: RelativePlacement = {
   distance: 10,

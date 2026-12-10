@@ -3,6 +3,7 @@ import { LocaleSwitcher, SmoothScroll } from "@/components";
 import {
   JumpMask,
   SceneLoader,
+  ScrollHint,
   SkipButton,
   StationNav,
   StationStops,
@@ -20,15 +21,22 @@ export default async function Home() {
 
   return (
     <>
-      <header className="fixed inset-e-6 top-6 z-20">
-        <LocaleSwitcher />
+      <header className="pointer-events-none fixed inset-x-6 top-10 z-20 flex items-start justify-between sm:inset-x-[4vw]">
+        <h1 className="flex flex-col">
+          <i lang="en" className="text-2xl">
+            Rihla
+          </i>
+          <span className="text-sm text-muted-foreground">{t("subtitle")}</span>
+        </h1>
+        <div className="pointer-events-auto">
+          <LocaleSwitcher />
+        </div>
       </header>
 
       <main style={{ height: `${SCROLL_LENGTH_SCREENS * 100}dvh` }}>
-        <h1 className="sr-only">{t("title")}</h1>
-
         <JumpMaskProvider>
           <SceneLoader />
+          <ScrollHint />
           <StationStops />
           <SkipButton />
           <StationNav />
