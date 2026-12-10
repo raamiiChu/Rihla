@@ -16,13 +16,16 @@ type Palette = {
   accent: HexColor;
 };
 
+/** A point on the globe, in degrees. */
+type Coordinates = { lat: number; lon: number };
+
 /**
  * What a station is, whatever the language. Names, years and narration live
  * in `messages/*.json`, keyed by the same id; the order and where each shape
  * sits in the world live in `timeline.ts`.
  */
 type Stop = {
-  coordinates: { lat: number; lon: number };
+  coordinates: Coordinates;
   /**
    * The place's name as the Rihla writes it, without harakat. Shown under the
    * station's title in every language, like the calligraphy.
@@ -101,5 +104,5 @@ const STOPS: Record<StationId, Stop> = {
   },
 };
 
-export type { HexColor, Palette, Stop };
+export type { Coordinates, HexColor, Palette, Stop };
 export { STOPS };
