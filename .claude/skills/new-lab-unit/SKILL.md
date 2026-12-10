@@ -24,6 +24,14 @@ digits), `title` as `Localised<string>` in both locales, `phase`, `kind` and
   with a `"lab:<id>"` entry in `package.json` (run with `pnpm tsx`), writing
   to `scripts/lab/out/` (git-ignored). The unit still gets a notes page
   recording conclusions and pitfalls.
+- A `"page"` unit can also have a build script when its demo reads build
+  output (unit 14's globe points). The script still lives in `scripts/lab/`
+  with a `"lab:<id>"` entry, but writes into the unit's `_data/` so the page
+  can import it, and the output is committed. Exclude those files from Biome
+  in `biome.json` (`files.includes`, e.g. `"!src/app/lab/(details)/<id>/_data/*.json"`),
+  as for `src/data/glyphs`: otherwise `pnpm lint` fails on the generated JSON.
+  Exclude only the generated files, not the whole `_data/`, which also holds
+  `.ts` modules.
 
 ## 2. Lay out the files
 
