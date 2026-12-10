@@ -14,6 +14,7 @@ type Unit = {
 const PHASES = {
   1: { "zh-TW": "基礎", "en-GB": "Foundations" },
   2: { "zh-TW": "地球", "en-GB": "The globe" },
+  3: { "zh-TW": "抽象空間", "en-GB": "The abstract space" },
   4: { "zh-TW": "完成", "en-GB": "Finishing" },
 } as const satisfies Record<number, Localised<string>>;
 

@@ -112,20 +112,27 @@ const LabPage = () => {
           </ul>
         </section>
 
-        {phases.map((phase) => (
-          <section key={phase}>
-            <h2 className="mb-3 text-xs tracking-widest text-muted-foreground">
-              {ui.index.phase(phase, PHASES[phase][locale])}
-            </h2>
-            <ul className="space-y-2">
-              {UNITS.filter((unit) => unit.phase === phase).map((unit) => (
-                <li key={unit.id}>
-                  <UnitRow unit={unit} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {phases.map((phase) => {
+          const units = UNITS.filter((unit) => unit.phase === phase);
+          return (
+            <section key={phase}>
+              <h2 className="mb-3 text-xs tracking-widest text-muted-foreground">
+                {ui.index.phase(phase, PHASES[phase][locale])}
+              </h2>
+              {units.length > 0 ? (
+                <ul className="space-y-2">
+                  {units.map((unit) => (
+                    <li key={unit.id}>
+                      <UnitRow unit={unit} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground">{ui.index.noUnits}</p>
+              )}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

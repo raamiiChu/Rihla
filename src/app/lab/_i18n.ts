@@ -45,6 +45,8 @@ type LabUi = {
     intro: string;
     progress: (done: number, total: number) => string;
     phase: (phase: number, name: string) => string;
+    /** Shown under a phase with no units. */
+    noUnits: string;
     status: Record<UnitStatus, string>;
     script: string;
     patterns: string;
@@ -71,6 +73,7 @@ const LAB_UI: Localised<LabUi> = {
       intro: "每個單元先在這裡用最小範例練熟，再搬進正式專案。",
       progress: (done, total) => `已完成 ${done} / ${total}`,
       phase: (phase, name) => `第 ${phase} 階段：${name}`,
+      noUnits: "在正式專案中實作，沒有練習單元。",
       status: { done: "完成", "in-progress": "進行中", todo: "未開始" },
       script: "腳本",
       patterns: "設計模式",
@@ -96,6 +99,7 @@ const LAB_UI: Localised<LabUi> = {
         "Each unit is practised here with a minimal example before it moves into the main project.",
       progress: (done, total) => `${done} of ${total} done`,
       phase: (phase, name) => `Phase ${phase}: ${name}`,
+      noUnits: "Built in the main project; no practice units.",
       status: {
         done: "Done",
         "in-progress": "In progress",
