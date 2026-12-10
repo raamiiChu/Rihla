@@ -1,0 +1,74 @@
+---
+name: browser-check
+description: Looks at a page of the running dev server with headless Chrome - takes screenshots at chosen moments, compares two of them to see whether something moves, and reads the browser console and the Next.js dev log for shader or runtime errors. Use when the user says they cannot see an effect ("我還是沒看到", "沒看出來", "看不出來", "畫面一樣"), when a 3D or animation change needs confirming before saying it works, and for the "page in both locales" check when finishing a lab unit.
+---
+
+# Check a page in a real browser
+
+Tests, `tsc` and lint cannot see the canvas. When what the user sees and what
+the code should do disagree, look at the page before offering a theory: in lab
+unit 15, three rounds of explanations (Fast Refresh, too small, too dense) were
+all wrong, and one pair of screenshots showed the real fault at once.
+
+## 1. Make sure the dev server is up
+
+```sh
+curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/<path>
+```
+
+`200` means it is running. If not, ask the user to start `pnpm dev` rather than
+starting a second server.
+
+## 2. Take a screenshot
+
+Run Chrome headless with SwiftShader (software WebGL), a fresh profile per
+shot, and write into the scratchpad, never the repo:
+
+```sh
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new \
+  --use-angle=swiftshader --enable-unsafe-swiftshader \
+  --window-size=1400,900 --virtual-time-budget=15000 \
+  --user-data-dir="<scratchpad>/profile-<n>" \
+  --screenshot="<scratchpad>/<name>.png" http://localhost:3000/<path>
+```
+
+Then open the PNG with Read.
+
+- **Blank canvas**: the scene is loaded with `dynamic()` and SwiftShader is
+  slow, so a short budget often catches it before the first frame. Retry with
+  a larger `--virtual-time-budget` (15000–25000) before concluding anything.
+- **Taller window** (`--window-size=1400,2700`) captures the whole notes column.
+- **Locale**: `--accept-lang=en-GB` gives the English page when no `locale`
+  cookie is set; the default profile gets Chinese.
+
+## 3. Tell motion from a still frame
+
+One screenshot cannot show movement. Take two with different budgets (for
+example 15000 and 17000) and compare a landmark, such as where a tip of the
+shape sits.
+
+- Each shot is a fresh page load, so make sure the code did not change between
+  them; otherwise the difference may be the edit, not time (this misled the
+  unit 15 check once).
+- Same image twice while something should animate: a per-frame value is not
+  reaching the GPU. Check the R3F uniforms rule in `CLAUDE.md` before blaming
+  the user's eyes or the parameters.
+
+## 4. Read the errors
+
+- Console output: add `--enable-logging=stderr --v=0`, redirect stderr to a
+  file, and grep for `CONSOLE`. Drop the noise (`React DevTools`, `[HMR]`,
+  `THREE.Clock` deprecation, `GPU stall due to ReadPixels`).
+- Shader compile errors also land in `.next/dev/logs/next-development.log`
+  (`THREE.WebGLProgram: Shader Error`), with the GLSL line number. Check the
+  timestamp: the log keeps old errors.
+- To confirm the browser runs the current code, grep the compiled chunks in
+  `.next/dev/static/chunks/` for a line you just changed.
+
+## 5. Report
+
+Say what the screenshots show, with the full path of each PNG in the
+scratchpad, and what the comparison or the logs prove. If the page shows the
+user was right and the code is wrong, say so plainly and fix the cause.
+Interaction (dragging sliders, orbiting) is beyond this method: describe what
+the user should do and what they should see.
