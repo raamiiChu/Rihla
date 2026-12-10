@@ -29,14 +29,14 @@ export const PATH_AHEAD: PathAheadOptions = {
 export const LINE_BRIGHTNESS = 3;
 
 /** How bright a jump between parts is, against 1 for the strokes. */
-export const JUMP_DIMMING = 0.2;
+export const JUMP_DIMMING = 0;
 
 export type WidthMode = "pixel" | "world";
 
 /** `linewidth` in CSS pixels for `pixel`, in world units for `world`. */
 export const LINE_WIDTH: Record<WidthMode, number> = {
   pixel: 3,
-  world: 0.05,
+  world: 0.025,
 };
 
 /** A station's shape, ready to write into the line's buffers every frame. */
