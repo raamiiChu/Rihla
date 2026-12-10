@@ -179,7 +179,7 @@ const StationStops = () => {
             // while this narration is still fading out.
             style={getStationStyle(stationId)}
             className={cn(
-              "flex flex-col gap-3 text-halo",
+              "pointer-events-auto flex flex-col gap-3 text-halo",
               stationId === FINALE_ID
                 ? "mx-auto max-w-2xl items-center text-center"
                 : "max-w-xl items-start",
