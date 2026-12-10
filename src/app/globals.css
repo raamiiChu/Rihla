@@ -77,7 +77,7 @@
   );
   --secondary-foreground: var(--color-parchment);
   --muted: color-mix(in oklab, var(--color-parchment) 8%, var(--color-night));
-  --muted-foreground: #9298b5;
+  --muted-foreground: #b0aa98;
   --accent: color-mix(in oklab, var(--color-parchment) 12%, var(--color-night));
   --accent-foreground: var(--color-parchment);
   --destructive: oklch(0.704 0.191 22.216);
