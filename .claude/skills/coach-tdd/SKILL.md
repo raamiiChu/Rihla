@@ -44,7 +44,9 @@ not already decided.
 - Where two functions must agree (e.g. a lookup and a predicate over the same
   ranges), add a property test that sweeps many inputs and compares them.
 - For data modules, test the shipped data too (every id present, weights
-  valid, values finite), not only the functions.
+  valid, values finite), not only the functions. Until the data is filled
+  in, stub it as `{} as Record<…>` or `[]`; say that the "every item" tests
+  pass vacuously on it, and that they only bite once the data exists.
 
 ## 4. Prove the tests work
 
@@ -53,6 +55,11 @@ pass:
 
 - Copy the test into `.verify-tmp/` at the repo root with a throwaway
   reference implementation beside it, and run `pnpm vitest run .verify-tmp`.
+  Rewrite the copies' relative imports (`./stops` → `../src/data/stops`) so
+  they still reach the real modules.
+- Build the reference by script edits on a copy of the stub. Biome may have
+  split a line the script expects whole; check the copy compiled as meant
+  rather than trusting a replace that matched nothing.
 - **Never write the reference into the user's source file**, not even
   temporarily: their open editor picks it up and it becomes "their" code.
 - Delete `.verify-tmp/` afterwards. It is git-ignored as a safety net, but

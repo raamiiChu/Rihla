@@ -31,6 +31,9 @@ checked too. When something fails, look at where:
 
 - Run `git status` and sort every changed or untracked path into
   **this change**, **the user's work in progress** and **temporary**.
+  Sort from a fresh `git status` and `git diff <file>`, not from what the
+  session remembers: the user may have committed their own changes in the
+  meantime, leaving a file that once mixed both holding only this change.
 - Stage this change's files by name (`git add <paths>`). Never `git add -A`
   or `git add .`.
 - If a file mixes this change with something else (e.g. `Scene.tsx` with a
