@@ -6,7 +6,7 @@ description: Checks historical and geographical facts before they go into data o
 # Verifying history and geography
 
 The site makes claims about a real journey, so every fact in data or copy
-must trace to a source. Read `docs/history-and-copy.md` first: it holds the
+must trace to a source. Read `.claude/rules/history-and-copy.md` first: it holds the
 sources, the route and its disputes, the barred place names and the copy rules
 (wording for disputed passages, punctuation, quotations). Follow it rather
 than repeating it here. The short red lines are in `CLAUDE.md` under 旅程站點與文案.
@@ -49,13 +49,13 @@ inferred.
 - Use the name in common use in Taiwan; check it rather than assume it (two
   names had a more common Taiwanese form than the first choice).
 - Where no common Chinese name exists, a transliteration may be used in data
-  and notes, but record it in `docs/history-and-copy.md` as barred from copy,
+  and notes, but record it in `.claude/rules/history-and-copy.md` as barred from copy,
   and tell the user. Historical names from old Chinese records are not modern
   names either.
 - Let the user decide between two common renderings.
 
 ## 5. Record the decisions
 
-Update `docs/history-and-copy.md` (private, never staged) with the sources followed,
+Update `.claude/rules/history-and-copy.md` (private, never staged) with the sources followed,
 the removals and why, the inferences, the open disputes and the barred names.
 Mention in the reply what was recorded.
