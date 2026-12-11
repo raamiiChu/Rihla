@@ -12,7 +12,11 @@ user picks what to do.
 
 ## 1. Read the draft
 
-- Open the link with `read_artifact`. The page is mostly a script that paints
+- Open the link with `read_artifact`, and quote only what it returns: the
+  draft changes between versions, so an older copy (in a past transcript, a
+  summary or memory) can say the opposite (a lead-in fade once read as running
+  the wrong way from an old copy).
+- The page is mostly a script that paints
   canvases, so read its data and overlay builders (palettes, copy, overlay
   HTML per scene) and the closing "decisions" list, not the canvas code.
 - Note every screen and state it shows (stations, transitions, loading,
@@ -65,3 +69,7 @@ principle and the steps; implement only when the user says so ("你可以直接�
   matching CLAUDE.md sections, and `/lab/patterns` entries that name the
   changed files (see the `new-lab-unit` skill).
 - Say plainly that the result was not seen in a browser if it was not.
+- When the code departs from the draft on purpose (a trade-off made on
+  screen), list each difference with its reason in a short message the user
+  can pass back to whoever keeps the draft, so the draft can be updated
+  rather than drift.
