@@ -14,11 +14,6 @@ export type RelativePlacement = {
    * units tall) fills: 0.5 is half the screen.
    */
   heightFraction: number;
-  /**
-   * How far to shift it along the camera's up, as a fraction of the view's
-   * height: 0.1 lifts its centre a tenth of the screen; negative lowers it.
-   */
-  offsetFraction: number;
 };
 
 /** A placement in the world, ready to set on an object. */
@@ -31,7 +26,6 @@ export type Placement = {
 };
 
 const FORWARD = new Vector3(0, 0, -1);
-const UP = new Vector3(0, 1, 0);
 
 const assertPositive = (name: string, value: number) => {
   if (!(value > 0 && Number.isFinite(value))) {
@@ -48,23 +42,17 @@ export const getViewHeight = (distance: number, fovDegrees: number): number =>
 
 /**
  * Places a normalised shape in front of a still camera. The camera looks
- * down its own −Z, so the shape takes the camera's rotation and sits along
- * that, shifted along the camera's up (not the world's). Allocates its
+ * down its own −Z, so the shape takes the camera's rotation and sits on that
+ * axis; `getFraming` moves it on screen. Allocates its
  * result: call it once at load, not every frame.
  */
 export const placeInView = (
   camera: CameraState,
-  { distance, heightFraction, offsetFraction }: RelativePlacement,
+  { distance, heightFraction }: RelativePlacement,
   fovDegrees: number,
 ): Placement => {
   assertPositive("distance", distance);
   assertPositive("heightFraction", heightFraction);
-
-  if (!Number.isFinite(offsetFraction)) {
-    throw new RangeError(
-      `offsetFraction must be finite, got ${offsetFraction}`,
-    );
-  }
 
   if (!(fovDegrees > 0 && fovDegrees < 180)) {
     throw new RangeError(
@@ -74,13 +62,9 @@ export const placeInView = (
 
   const viewHeight = getViewHeight(distance, fovDegrees);
   const forward = FORWARD.clone().applyQuaternion(camera.quaternion);
-  const up = UP.clone().applyQuaternion(camera.quaternion);
 
   return {
-    position: camera.position
-      .clone()
-      .addScaledVector(forward, distance)
-      .addScaledVector(up, offsetFraction * viewHeight),
+    position: camera.position.clone().addScaledVector(forward, distance),
     quaternion: camera.quaternion.clone(),
     scale: (heightFraction * viewHeight) / 2,
   };

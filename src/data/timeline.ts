@@ -1,3 +1,4 @@
+import type { ShapeFraming } from "@/lib/camera/framing";
 import type { RelativePlacement } from "@/lib/camera/placement";
 import {
   type CompiledDwell,
@@ -93,18 +94,23 @@ export const STATION_LANDINGS: readonly number[] = STATION_RANGES.map(
 );
 
 /**
- * Where each station's shape sits, relative to the camera holding still at
- * that station: half the screen tall, lifted a tenth to leave room for the
- * narration below. Shared by every station for now. The world placements
- * are worked out from the rail in `placements.ts`, since the rail depends on
- * this file.
- *
- * The design draft frames by aspect ratio instead: narration at the inline
- * start and the shape on the other side on wide screens, the shape in the top
- * half on tall ones. To revisit with the globe's framing.
+ * Each station's shape relative to its still camera: on the axis, half the
+ * view tall at zoom 1. World placements are in `placements.ts`; screen
+ * position and size are `SHAPE_FRAMING`'s.
  */
 export const SHAPE_PLACEMENT: RelativePlacement = {
   distance: 10,
   heightFraction: 0.5,
-  offsetFraction: 0.1,
+};
+
+/** From the design draft; applied by `getFraming` through the projection. */
+export const SHAPE_FRAMING: ShapeFraming = {
+  landscape: {
+    center: { x: 0.66, y: 0.44 },
+    scale: { ofWidth: 0.17, ofHeight: 0.3 },
+  },
+  portrait: {
+    center: { x: 0.5, y: 0.3 },
+    scale: { ofWidth: 0.36 },
+  },
 };

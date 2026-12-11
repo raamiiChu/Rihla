@@ -92,6 +92,12 @@ const StationStops = () => {
 
     return (
       <>
+        {/* Phones: dims the lead-in behind the text. No blur: it redraws every frame. */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[60svh] bg-linear-to-t from-station-background/80 from-45% to-transparent sm:hidden"
+        />
+
         <motion.p
           className="text-sm tracking-widest text-station-line tabular-nums"
           variants={childVariants}

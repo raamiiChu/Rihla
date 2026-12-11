@@ -12,7 +12,6 @@ const FOV = 50;
 const PLACEMENT: RelativePlacement = {
   distance: 10,
   heightFraction: 0.5,
-  offsetFraction: 0.1,
 };
 
 const atOrigin = (): CameraState => ({
@@ -28,9 +27,6 @@ const tilted = (): CameraState => ({
 
 const forwardOf = ({ quaternion }: CameraState) =>
   new Vector3(0, 0, -1).applyQuaternion(quaternion);
-
-const upOf = ({ quaternion }: CameraState) =>
-  new Vector3(0, 1, 0).applyQuaternion(quaternion);
 
 const expectVectorCloseTo = (actual: Vector3, expected: Vector3) => {
   expect(actual.x).toBeCloseTo(expected.x, 6);
@@ -50,11 +46,10 @@ describe("getViewHeight", () => {
 
 describe("placeInView", () => {
   describe("position", () => {
-    it("sits straight ahead of a camera at the origin, then lifted", () => {
+    it("sits straight ahead of a camera at the origin", () => {
       const { position } = placeInView(atOrigin(), PLACEMENT, FOV);
-      const lift = 0.1 * getViewHeight(10, FOV);
 
-      expectVectorCloseTo(position, new Vector3(0, lift, -10));
+      expectVectorCloseTo(position, new Vector3(0, 0, -10));
     });
 
     it("sits `distance` ahead along a tilted camera's forward", () => {
@@ -65,28 +60,12 @@ describe("placeInView", () => {
       expect(offset.dot(forwardOf(camera))).toBeCloseTo(10, 6);
     });
 
-    it("shifts along the camera's up, not the world's", () => {
+    it("sits on a tilted camera's axis", () => {
       const camera = tilted();
       const { position } = placeInView(camera, PLACEMENT, FOV);
       const offset = position.clone().sub(camera.position);
-      const lift = 0.1 * getViewHeight(10, FOV);
 
-      expectVectorCloseTo(
-        offset,
-        forwardOf(camera)
-          .multiplyScalar(10)
-          .addScaledVector(upOf(camera), lift),
-      );
-    });
-
-    it("lowers it with a negative offset", () => {
-      const { position } = placeInView(
-        atOrigin(),
-        { ...PLACEMENT, offsetFraction: -0.2 },
-        FOV,
-      );
-
-      expect(position.y).toBeLessThan(0);
+      expectVectorCloseTo(offset, forwardOf(camera).multiplyScalar(10));
     });
   });
 
@@ -162,7 +141,7 @@ describe("placeInView", () => {
         const projectedTop = project(camera, top, aspect);
 
         expect(center.x).toBeCloseTo(0, 6);
-        expect(center.y).toBeCloseTo(2 * 0.1, 6);
+        expect(center.y).toBeCloseTo(0, 6);
         // Half the shape's height above the centre: 0.5 / 2 of the view.
         expect(projectedTop.y - center.y).toBeCloseTo(0.5, 6);
       },
@@ -179,10 +158,6 @@ describe("placeInView", () => {
       {
         name: "a height fraction of 0",
         placement: { ...PLACEMENT, heightFraction: 0 },
-      },
-      {
-        name: "a non-finite offset",
-        placement: { ...PLACEMENT, offsetFraction: Number.NaN },
       },
     ])("throws on $name", ({ placement }) => {
       expect(() => placeInView(atOrigin(), placement, FOV)).toThrow(RangeError);
