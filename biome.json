@@ -17,6 +17,7 @@
       "!dist",
       "!build",
       "!src/data/glyphs",
+      "!src/data/globe-points.json",
       "!src/app/lab/(details)/10/_data/json",
       "!src/app/lab/(details)/14/_data/*.json",
       "!assets/calligraphy",
