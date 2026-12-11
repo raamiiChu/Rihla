@@ -39,9 +39,10 @@ checked too. When something fails, look at where:
 - If a file mixes this change with something else (e.g. `Scene.tsx` with a
   temporary mount), ask before staging it, or stage only the relevant hunks
   when they separate cleanly.
-- Never stage `CLAUDE.md` or `LEARNING.md`. They are private planning
-  documents and the repo is public. They are in `.git/info/exclude`, so they
-  should not appear; if they do, stop and tell the user.
+- Never stage `CLAUDE.md`, `LEARNING.md` or anything under `docs/`. They are
+  private planning documents and the repo is public. They are in
+  `.git/info/exclude`, so they should not appear; if they do, stop and tell
+  the user.
 - When unsure which group a file belongs to, ask.
 
 ## 3. Write the message
