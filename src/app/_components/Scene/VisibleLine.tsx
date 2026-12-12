@@ -1,4 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 import {
   Color,
@@ -9,7 +10,7 @@ import {
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { GLOBE_ROUTE_BRIGHTNESS } from "@/data/globe";
+import { GLOBE_FLOW, GLOBE_ROUTE_BRIGHTNESS } from "@/data/globe";
 import {
   LINE_BRIGHTNESS,
   LINE_WIDTH,
@@ -20,12 +21,14 @@ import {
 } from "@/data/line";
 import { STATION_GLOBE_ROUTES } from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
+import { STOPS } from "@/data/stops";
 import {
   STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
 } from "@/data/timeline";
 import { getRailProgress } from "@/lib/camera/pacing";
+import { getFlowHead, getFlowWeight } from "@/lib/line/flow";
 import { createLineMix, getLineMix } from "@/lib/line/mix";
 import { samplePathAhead } from "@/lib/line/path";
 import { writeSegments } from "@/lib/line/segments";
@@ -51,8 +54,12 @@ const createMaterial = (widthMode: WidthMode) =>
 const arrayOf = (attribute: InterleavedBufferAttribute) =>
   attribute.data.array as Float32Array;
 
+/** The station whose globe route the flow runs along. */
+const FLOW_STATION = "fez";
+
 // Scratch for useFrame, created once.
 const _color = new Color();
+const _accent = new Color();
 const _transition = createLineTransition();
 const _mix = createLineMix();
 const _pathPoints = new Float32Array(POINT_COUNT * 3);
@@ -130,7 +137,11 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
     warmUpFrame.current = frame + 1;
   });
 
-  useFrame(() => {
+  // Read in useFrame, so a change of the setting needs no re-render of the line.
+  const reducedMotion = useRef(false);
+  reducedMotion.current = useReducedMotion() ?? false;
+
+  useFrame((state) => {
     const { progress } = useScrollStore.getState();
     getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
 
@@ -196,13 +207,37 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
       _color.copy(STATION_LINE_COLORS[stationIndex]);
     }
 
+    // The finale's flow runs along the globe route by time, not by scroll,
+    // and not at all under reduced motion. The route is resampled by arc
+    // length, so a segment's index is its share of the arc.
+    const flowHead =
+      _mix.source === "globe" &&
+      stationId === FLOW_STATION &&
+      !reducedMotion.current
+        ? getFlowHead(state.clock.elapsedTime, GLOBE_FLOW.timing)
+        : null;
+    _accent.set(STOPS[FLOW_STATION].palette.accent);
+
     // Each segment: start RGB then end RGB, the same colour times its dimming.
     const colorArray = arrayOf(colors);
     for (let i = 0; i < segmentCount; i++) {
       const factor = dimming === null ? 1 : dimming[i];
-      const r = _color.r * factor;
-      const g = _color.g * factor;
-      const b = _color.b * factor;
+      let r = _color.r * factor;
+      let g = _color.g * factor;
+      let b = _color.b * factor;
+      if (flowHead !== null) {
+        const along = getFlowWeight(
+          (i + 0.5) / segmentCount,
+          flowHead,
+          GLOBE_FLOW.timing.length,
+        );
+        if (along > 0) {
+          const mix = along * along * GLOBE_FLOW.brightness;
+          r += (_accent.r * GLOBE_FLOW.gain - r) * mix;
+          g += (_accent.g * GLOBE_FLOW.gain - g) * mix;
+          b += (_accent.b * GLOBE_FLOW.gain - b) * mix;
+        }
+      }
       const offset = i * 6;
       colorArray[offset] = r;
       colorArray[offset + 1] = g;

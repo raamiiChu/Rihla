@@ -158,3 +158,16 @@ export const GLOBE_MARKERS = {
  */
 export const GLOBE_GLOW_RADIUS = 1.12;
 export const GLOBE_GLOW_BRIGHTNESS = 0.2;
+
+/**
+ * The finale's flow, after the draft: a brighter stretch that runs from
+ * Tangier to Fez on a loop, by time and not by scroll. `length` is a share of
+ * the route's arc length; the head's glow is `headSize` globe radii across.
+ * `gain` lifts the flow's colour above the line's, towards the accent.
+ */
+export const GLOBE_FLOW = {
+  timing: { duration: 7, gap: 1.5, length: 0.08 },
+  brightness: 0.7,
+  gain: 1.5,
+  headSize: 0.09,
+} as const;

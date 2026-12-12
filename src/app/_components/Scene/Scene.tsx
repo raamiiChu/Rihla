@@ -4,6 +4,7 @@ import { Canvas } from "@react-three/fiber";
 import { ScrollDriverHandoff } from "@/components";
 
 import Effects from "./Effects";
+import FlowHead from "./FlowHead";
 import Globe from "./Globe";
 import RailCamera from "./RailCamera";
 import StationBackground from "./StationBackground";
@@ -19,6 +20,7 @@ const Scene = () => {
       <RailCamera />
 
       <Globe />
+      <FlowHead />
 
       <Effects />
     </Canvas>
