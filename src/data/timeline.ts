@@ -114,3 +114,23 @@ export const SHAPE_FRAMING: ShapeFraming = {
     scale: { ofWidth: 0.36 },
   },
 };
+
+/**
+ * Stations whose shape sits somewhere else on screen than `SHAPE_FRAMING`.
+ * The finale's calligraphy is centred over the globe's spot, with the summary
+ * below it, from the design draft (a word about 0.71 of its font size per
+ * unit, the font size `min(0.19w, 0.34h)`).
+ */
+export const SHAPE_FRAMING_OVERRIDES: Partial<Record<StationId, ShapeFraming>> =
+  {
+    fez: {
+      landscape: {
+        center: { x: 0.5, y: 0.42 },
+        scale: { ofWidth: 0.135, ofHeight: 0.24 },
+      },
+      portrait: {
+        center: { x: 0.5, y: 0.3 },
+        scale: { ofWidth: 0.26 },
+      },
+    },
+  };

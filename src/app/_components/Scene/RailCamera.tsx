@@ -12,10 +12,12 @@ import {
 import { CAMERA_FOV, RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import {
   SHAPE_FRAMING,
+  SHAPE_FRAMING_OVERRIDES,
   SHAPE_PLACEMENT,
   STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
+  type StationId,
 } from "@/data/timeline";
 import {
   type Framing,
@@ -77,7 +79,21 @@ const RailCamera = () => {
         GLOBE_PLACEMENT.heightFraction,
       );
 
+    // Each station's shape framing: its own where it has one.
+    const shapes = Object.fromEntries(
+      STATION_WEIGHTS.map(({ id }) => [
+        id,
+        getFraming(
+          size,
+          "ltr",
+          SHAPE_FRAMING_OVERRIDES[id] ?? SHAPE_FRAMING,
+          SHAPE_PLACEMENT.heightFraction,
+        ),
+      ]),
+    ) as Record<StationId, Framing>;
+
     return {
+      shapes,
       dives: {
         tangier: other("tangier", GLOBE_DIVE_FRAMING),
         fez: other("fez", GLOBE_DIVE_FRAMING),
@@ -86,12 +102,6 @@ const RailCamera = () => {
         tangier: other("tangier", GLOBE_ARRIVAL_FRAMING),
         fez: other("fez", GLOBE_ARRIVAL_FRAMING),
       },
-      shape: getFraming(
-        size,
-        "ltr",
-        SHAPE_FRAMING,
-        SHAPE_PLACEMENT.heightFraction,
-      ),
       globes: { tangier: globe("tangier"), fez: globe("fez") },
     };
   }, [size]);
@@ -163,13 +173,13 @@ const RailCamera = () => {
           );
           lerpFraming(
             _globeFraming,
-            framings.shape,
+            framings.shapes[id],
             globeCamera.shape,
             _framing,
           );
         } else {
           applied.shape = SHAPES_ONLY;
-          Object.assign(_framing, framings.shape);
+          Object.assign(_framing, framings.shapes[id]);
         }
         applyFraming(camera, _framing);
       }

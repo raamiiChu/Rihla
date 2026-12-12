@@ -45,6 +45,14 @@ const SOURCES: GlyphSource[] = [
     sampleSpacing: 2,
     readPaths: shapeWithAmiri,
   },
+  {
+    // The finale's title word, "journey".
+    key: "rihla",
+    text: "رحلة",
+    // About 1,100 units wide: some 550 points across.
+    sampleSpacing: 2,
+    readPaths: shapeWithAmiri,
+  },
 ];
 
 const main = () => {

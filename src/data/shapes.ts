@@ -5,7 +5,11 @@ import {
   type LedInShape,
   prepareShapeWithLeadIn,
 } from "@/lib/morph/leadIn";
-import { CURVE_OVERSAMPLING, type ShapeSource } from "@/lib/morph/prepare";
+import {
+  CURVE_OVERSAMPLING,
+  prepareShape,
+  type ShapeSource,
+} from "@/lib/morph/prepare";
 import {
   archimedeanSpiral,
   circle,
@@ -19,6 +23,7 @@ import {
 import { layeredStar } from "@/lib/shapes/star";
 import { type TransformOptions, transformPoints } from "@/lib/shapes/transform";
 import dihli from "./glyphs/dihli.json";
+import rihla from "./glyphs/rihla.json";
 import type { StationId } from "./timeline";
 
 // The maldives, quanzhou and timbuktu shapes follow the design draft's
@@ -112,8 +117,7 @@ const sail = (x: number, width: number, height: number): Float32Array[] => {
  * The lead-in picks where each line starts (see `prepareShapeWithLeadIn`):
  * the order here only matters among the parts it does not move.
  *
- * `null` means the station has no shape on purpose: Tangier is the globe, and
- * Fez waits for the *Rihla* calligraphy.
+ * `null` means the station has no shape on purpose: Tangier is the globe.
  */
 export const STATION_SHAPE_SOURCES: Record<StationId, ShapeSource | null> = {
   tangier: null,
@@ -210,8 +214,18 @@ export const STATION_SHAPE_SOURCES: Record<StationId, ShapeSource | null> = {
       part(circle({ radius: 0.17 }), { offset: [0.62, 0.62, 0] }),
     ],
   },
-  fez: null,
+  fez: {
+    kind: "glyph",
+    // The finale's title word, رحلة.
+    glyph: rihla satisfies GlyphData,
+  },
 };
+
+/**
+ * Stations whose shape has no lead-in: the finale's calligraphy is gathered
+ * from the land's dots, so no line rises into it from below.
+ */
+const WITHOUT_LEAD_IN: readonly StationId[] = ["fez"];
 
 /**
  * Where each station's lead-in runs, in the shape's normalised coordinates,
@@ -228,8 +242,24 @@ export const LEAD_IN: LeadInOptions = {
 
 /** Every station's shape with its lead-in, prepared once at load. */
 export const STATION_SHAPES = Object.fromEntries(
-  Object.entries(STATION_SHAPE_SOURCES).map(([id, source]) => [
-    id,
-    source && prepareShapeWithLeadIn(source, POINT_COUNT, LEAD_IN),
-  ]),
+  Object.entries(STATION_SHAPE_SOURCES).map(([id, source]) => {
+    if (!source) {
+      return [id, null];
+    }
+
+    if (WITHOUT_LEAD_IN.includes(id as StationId)) {
+      // The same line, with a lead-in of no length, which nothing dims.
+      const shape = prepareShape(source, POINT_COUNT);
+      const bare: LedInShape = {
+        ...shape,
+        closed: false,
+        leadIn: { start: 0, end: 0 },
+        leadInFade: { start: 0, end: 0 },
+      };
+
+      return [id, bare];
+    }
+
+    return [id, prepareShapeWithLeadIn(source, POINT_COUNT, LEAD_IN)];
+  }),
 ) as Record<StationId, LedInShape | null>;
