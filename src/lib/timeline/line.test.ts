@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { CompiledDwell } from "./dwell";
+import type { CompiledDwell, LineState } from "./dwell";
 import {
   createLineTransition,
   getLineTransition,
+  getStateWeight,
   type LineTransition,
 } from "./line";
 import { getStationIndex, type StationRange } from "./stations";
@@ -210,5 +211,38 @@ describe("getLineTransition", () => {
         t: 0,
       });
     });
+  });
+});
+
+describe("getStateWeight", () => {
+  const transition = (
+    from: LineState,
+    to: LineState,
+    t: number,
+  ): LineTransition => ({ stationIndex: 0, from, to, t });
+
+  it("is 1 while holding the state and 0 while holding another", () => {
+    expect(getStateWeight(transition("globe", "globe", 0.5), "globe")).toBe(1);
+    expect(getStateWeight(transition("path", "path", 0.5), "globe")).toBe(0);
+  });
+
+  it("falls from 1 to 0 as the state is left", () => {
+    expect(getStateWeight(transition("globe", "cloud", 0), "globe")).toBe(1);
+    expect(getStateWeight(transition("globe", "cloud", 0.25), "globe")).toBe(
+      0.75,
+    );
+    expect(getStateWeight(transition("globe", "cloud", 1), "globe")).toBe(0);
+  });
+
+  it("rises from 0 to 1 as the state is entered", () => {
+    expect(getStateWeight(transition("cloud", "globe", 0), "globe")).toBe(0);
+    expect(getStateWeight(transition("cloud", "globe", 0.25), "globe")).toBe(
+      0.25,
+    );
+    expect(getStateWeight(transition("cloud", "globe", 1), "globe")).toBe(1);
+  });
+
+  it("is 0 across two other states", () => {
+    expect(getStateWeight(transition("path", "cloud", 0.5), "globe")).toBe(0);
   });
 });

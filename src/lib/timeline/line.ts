@@ -1,3 +1,4 @@
+import { MathUtils } from "three";
 import type { CompiledDwell, LineState } from "./dwell";
 import { createSegmentPosition, getSegmentPosition } from "./segments";
 import {
@@ -67,4 +68,21 @@ export const getLineTransition = (
   out.t = t;
 
   return out;
+};
+
+/**
+ * How much of `state` is showing in `transition`, 0–1: 1 while it holds
+ * `state`, 0 while it holds anything else, and a straight line between over
+ * a step that enters or leaves it. Not between two other states, even if the
+ * step passes through `state` in spirit: only the ends count.
+ */
+export const getStateWeight = (
+  transition: LineTransition,
+  state: LineState,
+): number => {
+  return MathUtils.lerp(
+    transition.from === state ? 1 : 0,
+    transition.to === state ? 1 : 0,
+    transition.t,
+  );
 };
