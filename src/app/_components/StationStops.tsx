@@ -144,6 +144,12 @@ const StationStops = () => {
 
   const renderFinale = (id: StationId) => (
     <>
+      {/* Dims the globe behind the summary, so the text does not tangle with the route. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[55svh] bg-linear-to-t from-station-background/90 from-40% to-transparent"
+      />
+
       <h2 className="sr-only">{t(`stops.${id}.name`)}</h2>
 
       {renderLines(id, "text-muted-foreground sm:text-lg")}
