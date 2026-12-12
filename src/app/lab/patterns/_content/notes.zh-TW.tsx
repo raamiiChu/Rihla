@@ -44,6 +44,16 @@ const content: PatternsContent = {
           body: "resample、normalize、align、concatPoints，各自一個檔案、各自一份測試。",
         },
         {
+          where: "src/data/shapes.ts、src/lib/morph/normalize.ts",
+          body: (
+            <>
+              <Code>getNormalization</Code> 把 <Code>normalize</Code>{" "}
+              要做的換算（中心與縮放倍率）和「套用它」分開。馬爾地夫的島嶼因此能跟旁邊的波浪套用同一個換算，不是各自
+              normalize 後位置跑掉。
+            </>
+          ),
+        },
+        {
           where: "scripts/lib/glyph.ts",
           body: (
             <>
@@ -414,6 +424,18 @@ const content: PatternsContent = {
               呼叫端的做法：<Code>_transition</Code>、<Code>_mix</Code>、
               <Code>_pathPoints</Code>、<Code>_color</Code>{" "}
               都在模組層級建立一次，每幀傳進去。
+            </>
+          ),
+        },
+        {
+          where: "src/app/_components/Scene/GlobePoints.tsx",
+          body: (
+            <>
+              同樣是呼叫端的做法，再加上「沒變就不寫」：
+              <Code>getDotMotion</Code> 寫進 <Code>_motion</Code>、
+              <Code>moveDots</Code> 寫進 position buffer，並以{" "}
+              <Code>written</Code> ref
+              記住上次寫入時的步驟與進度，地球靜止時不會每幀重寫 8,652 顆點。
             </>
           ),
         },

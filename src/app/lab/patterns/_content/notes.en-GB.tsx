@@ -48,6 +48,18 @@ const content: PatternsContent = {
           body: "resample, normalize, align and concatPoints, each in its own file with its own tests.",
         },
         {
+          where: "src/data/shapes.ts, src/lib/morph/normalize.ts",
+          body: (
+            <>
+              <Code>getNormalization</Code> works out what{" "}
+              <Code>normalize</Code> does (the centre and the scale) apart from
+              applying it. That lets the Maldives&apos; islands go through the
+              very same change as the waves they sit beside, instead of being
+              normalised on their own and drifting off their place.
+            </>
+          ),
+        },
+        {
           where: "scripts/lib/glyph.ts",
           body: (
             <>
@@ -448,6 +460,19 @@ const content: PatternsContent = {
               The caller&apos;s side: <Code>_transition</Code>,{" "}
               <Code>_mix</Code>, <Code>_pathPoints</Code> and{" "}
               <Code>_color</Code> are made once at module level and passed in
+              every frame.
+            </>
+          ),
+        },
+        {
+          where: "src/app/_components/Scene/GlobePoints.tsx",
+          body: (
+            <>
+              The same caller&apos;s side, plus a way to skip the write:{" "}
+              <Code>getDotMotion</Code> fills <Code>_motion</Code> and{" "}
+              <Code>moveDots</Code> fills the position buffer, but a{" "}
+              <Code>written</Code> ref remembers the last step and progress they
+              were written for, so a still globe does not rewrite 8,652 dots
               every frame.
             </>
           ),
