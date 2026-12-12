@@ -6,8 +6,8 @@ description: Looks at a page of the running dev server with headless Chrome - ta
 # Check a page in a real browser
 
 Tests, `tsc` and lint cannot see the canvas. When what the user sees and what
-the code should do disagree, look at the page before offering a theory: in lab
-unit 15, three rounds of explanations (Fast Refresh, too small, too dense) were
+the code should do disagree, look at the page before offering a theory: in an
+earlier lab unit 15, three rounds of explanations (Fast Refresh, too small, too dense) were
 all wrong, and one pair of screenshots showed the real fault at once.
 
 ## 1. Make sure the dev server is up
