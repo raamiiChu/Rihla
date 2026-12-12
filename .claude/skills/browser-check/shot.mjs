@@ -1,12 +1,13 @@
 // Loads a page of the dev server in headless Chrome, optionally scrolls or
-// moves a slider, and writes one PNG.
+// moves a slider, and writes a PNG (one per scroll position).
 //
 //   node shot.mjs --out=<file.png> [--path=lab/15] [--scroll=0.11] [--slider=0.35]
 //                 [--size=1500x900] [--load=25000] [--after=8000]
 //
 // --path    no leading slash: Git Bash turns `--path=/lab/15` into a Windows path
 // --scroll   page scroll as a fraction of the scrollable height (the home
-//            page's progress is about the same number)
+//            page's progress is about the same number). A comma list takes
+//            several shots in one page load, named `<out>-<scroll>.png`.
 // --slider   click the first slider's track at this fraction of its width
 //            (keyboard PageUp does not move it; a click does)
 // --load     ms to wait after navigating (SwiftShader is slow); --after, ms
@@ -54,7 +55,7 @@ const watchdog = setTimeout(() => {
   console.error("timed out");
   chrome.kill();
   process.exit(1);
-}, Number(args.load ?? 25000) + Number(args.after ?? 8000) + 60000);
+}, Number(args.load ?? 25000) + Number(args.after ?? 8000) * (args.scroll ? args.scroll.split(",").length : 1) + 60000);
 watchdog.unref();
 
 let targets;
@@ -120,9 +121,16 @@ if (args.debug !== undefined) {
   );
 }
 
-if (args.scroll) {
+// One page load can take several shots: `--scroll=0.219,0.2245` writes
+// `<out>-0.219.png`, `<out>-0.2245.png` (the load is the slow part).
+const scrolls = args.scroll ? args.scroll.split(",").map(Number) : [null];
+const fileFor = (scroll) =>
+  scrolls.length > 1 ? out.replace(/\.png$/, `-${scroll}.png`) : out;
+
+// Scroll first, as before, so a click lands on the slider where it ends up.
+if (scrolls[0] !== null) {
   await evaluate(
-    `window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * ${Number(args.scroll)})`,
+    `window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * ${scrolls[0]})`,
   );
 }
 
@@ -158,11 +166,19 @@ if (args.slider) {
   }
 }
 
-await sleep(Number(args.after ?? 8000));
+for (const scroll of scrolls) {
+  if (scroll !== null) {
+    await evaluate(
+      `window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * ${scroll})`,
+    );
+  }
+  await sleep(Number(args.after ?? 8000));
 
-const shot = await send("Page.captureScreenshot", { format: "png" });
-writeFileSync(out, Buffer.from(shot.data, "base64"));
-console.log("wrote", out);
+  const shot = await send("Page.captureScreenshot", { format: "png" });
+  const file = fileFor(scroll);
+  writeFileSync(file, Buffer.from(shot.data, "base64"));
+  console.log("wrote", file);
+}
 ws.close();
 chrome.kill();
 process.exit(0);

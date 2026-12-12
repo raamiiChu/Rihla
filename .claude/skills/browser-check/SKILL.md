@@ -52,11 +52,21 @@ lands beside it.
   and prints where `station from>to` changes; run it with
   `pnpm dlx tsx --tsconfig tsconfig.json <file>`. Aim at the middle of the
   step.
+- **A dwell starts on its first step at once.** A station's dwell range begins
+  where its flight ends, and the first step (e.g. `path>cloud`) starts right
+  there, so there is no "arrival, still the path" moment to aim at. Read the
+  printed boundaries instead of assuming one: a shot at `flightEnd + 0.0005`
+  is already at `t ≈ 0` of that first step, and a path held for a step needs a
+  dwell that opens on `path>path`.
 - `shot.mjs` beside this file is that CDP script: it loads a path of the dev
   server, waits for the scene (about 25 s under SwiftShader), then scrolls to a
   fraction of the page (`--scroll=0.11`) and/or clicks a slider (`--slider=0.35`),
   waits again (about 8 s) and writes one PNG. It works better than
   `--screenshot` here. Run `node shot.mjs --out=<scratchpad>/a.png --path=lab/15` (no leading slash: Git Bash rewrites `/lab/15` into a Windows path and the page stays blank).
+- **Several moments of one page: a comma list**, `--scroll=0.219,0.2245,0.303`.
+  One load, then one shot per position, written as `a-0.219.png`,
+  `a-0.2245.png`, …. The load is the slow part, so this takes about half the
+  time of separate runs, and it avoids the port clash below.
 - A lab demo's slider: click along its track (`--slider`). Keyboard `PageUp`
   does not move it in headless Chrome, so a run of key presses leaves it at 0
   and every shot looks the same; check the readout in the PNG.
