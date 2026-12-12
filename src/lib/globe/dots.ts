@@ -18,6 +18,12 @@ export type DotMotion = {
   visible: number;
   /** 0–1: how far the dots are from the land, to brighten them with. */
   cloudy: number;
+  /**
+   * 0–1: how much of its scatter offset a dot swings out by on the way from
+   * `from` to `to`, out at the middle and back at the ends. For a step that
+   * scatters and gathers in one go.
+   */
+  bulge: number;
 };
 
 export const createDotMotion = (): DotMotion => ({
@@ -26,6 +32,7 @@ export const createDotMotion = (): DotMotion => ({
   t: 0,
   visible: 0,
   cloudy: 0,
+  bulge: 0,
 });
 
 /**
@@ -33,7 +40,7 @@ export const createDotMotion = (): DotMotion => ({
  * in ends as they leave it, as a share of the step: the line takes over from
  * the dots at that end.
  */
-const LINE_HAND_OVER = 0.8;
+export const LINE_HAND_OVER = 0.8;
 
 const smoothstep = (x: number, lo: number, hi: number) => {
   const u = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
@@ -57,6 +64,7 @@ export const getDotMotion = (
   out.t = t;
   out.visible = 0;
   out.cloudy = 0;
+  out.bulge = 0;
 
   if (from === "globe" && to === "globe") {
     out.t = 0;
@@ -81,6 +89,50 @@ export const getDotMotion = (
     out.cloudy = 1;
   } else {
     out.t = 0;
+  }
+
+  return out;
+};
+
+/**
+ * The dots' motion at a station with no globe, where they have no land to
+ * come from. The line and the dots trade places at once, so nothing waits on
+ * anything:
+ *
+ * - path to cloud: the dots show up on the path as it fades out;
+ * - cloud to shape: they scatter and gather onto the shape in one swing, as
+ *   the shape fades in;
+ * - shape to cloud: the reverse, onto the path as the shape fades out;
+ * - cloud to path: they fade out on the path as it comes back.
+ *
+ * Writes into `out` and returns it.
+ */
+export const getShapeDotMotion = (
+  transition: LineTransition,
+  out: DotMotion,
+): DotMotion => {
+  const { from, to, t } = transition;
+  out.from = "path";
+  out.to = "path";
+  out.t = 0;
+  out.visible = 0;
+  out.cloudy = 1;
+  out.bulge = 0;
+
+  if (from === "path" && to === "cloud") {
+    out.visible = t;
+  } else if (from === "cloud" && to === "shape") {
+    out.to = "shape";
+    out.t = t;
+    out.visible = 1 - smoothstep(t, LINE_HAND_OVER, 1);
+    out.bulge = 1;
+  } else if (from === "shape" && to === "cloud") {
+    out.from = "shape";
+    out.t = t;
+    out.visible = smoothstep(t, 0, 1 - LINE_HAND_OVER);
+    out.bulge = 1;
+  } else if (from === "cloud" && to === "path") {
+    out.visible = 1 - t;
   }
 
   return out;
@@ -148,6 +200,9 @@ export const createRipple = (
  */
 export type DotLine = { points: Float32Array; count: number };
 
+/** The lines the dots can gather onto; `null` for one that is not there. */
+export type DotLines = { path: DotLine | null; shape: DotLine | null };
+
 /** The set of things a dot is placed against. */
 export type DotLayout = {
   /** `[x, y, z, …]` of the whole globe. */
@@ -158,7 +213,7 @@ export type DotLayout = {
 
 const place = (
   { land, scatter, ripple }: DotLayout,
-  line: DotLine | null,
+  lines: DotLines,
   anchor: DotAnchor,
   i: number,
   k: number,
@@ -171,6 +226,7 @@ const place = (
     return land[i * 3 + k] + scatter.offsets[i * 3 + k];
   }
 
+  const line = lines[anchor];
   if (!line) {
     return land[i * 3 + k];
   }
@@ -185,14 +241,14 @@ const place = (
 };
 
 /**
- * Writes the dots into `out` for `motion`. `line` is where the line is, for a
- * motion that starts or ends on it; `null` when it does not. Every frame while the dots move, so it
- * allocates nothing. Each dot moves from its `from` place to its `to` place
+ * Writes the dots into `out` for `motion`. `lines` is where the lines are, for
+ * a motion that starts or ends on one; `null` for one it does not touch. Every
+ * frame while the dots move, so it allocates nothing. Each dot moves from its `from` place to its `to` place
  * on its own delay.
  */
 export const moveDots = (
   layout: DotLayout,
-  line: DotLine | null,
+  lines: DotLines,
   motion: DotMotion,
   out: Float32Array,
 ): Float32Array => {
@@ -201,10 +257,12 @@ export const moveDots = (
 
   for (let i = 0; i < count; i++) {
     const drift = getDrift(motion.t, ripple.delays[i]);
+    const swing = motion.bulge * 4 * drift * (1 - drift);
     for (let k = 0; k < 3; k++) {
-      const a = place(layout, line, motion.from, i, k);
-      const b = place(layout, line, motion.to, i, k);
-      out[i * 3 + k] = a + (b - a) * drift;
+      const a = place(layout, lines, motion.from, i, k);
+      const b = place(layout, lines, motion.to, i, k);
+      out[i * 3 + k] =
+        a + (b - a) * drift + layout.scatter.offsets[i * 3 + k] * swing;
     }
   }
 

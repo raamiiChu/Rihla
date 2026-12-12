@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { LINE_HAND_OVER } from "@/lib/globe/dots";
 import type { LineState } from "@/lib/timeline/dwell";
 import type { LineTransition } from "@/lib/timeline/line";
 
@@ -32,7 +33,10 @@ const isLit = (state: LineState, hasShape: boolean): state is LitState =>
  * - `path`, `shape` and `globe` are lit, at brightness 1; `cloud` is dark,
  *   at 0. A `shape` is dark too when the station has none (`hasShape`
  *   false).
- * - Brightness goes linearly from `from`'s to `to`'s over `t`.
+ * - Brightness goes linearly from `from`'s to `to`'s over `t`, except for a
+ *   shape: it waits for the dots. It fades in over the last stretch of the
+ *   step from the cloud (once the dots have gathered onto it), and out over
+ *   the first stretch of the step to the cloud (as the dots come off it).
  * - The points come from whichever end is lit. When both are, and they
  *   differ, they switch halfway: `from` while `t` < 0.5, then `to`. The
  *   dwell sequences always pass through the cloud, so this is only a
@@ -50,6 +54,12 @@ export const getLineMix = (
   const toLit = isLit(to, hasShape);
 
   out.brightness = MathUtils.lerp(fromLit ? 1 : 0, toLit ? 1 : 0, t);
+
+  if (hasShape && from === "cloud" && to === "shape") {
+    out.brightness = MathUtils.smoothstep(t, LINE_HAND_OVER, 1);
+  } else if (hasShape && from === "shape" && to === "cloud") {
+    out.brightness = 1 - MathUtils.smoothstep(t, 0, 1 - LINE_HAND_OVER);
+  }
 
   if (fromLit && toLit) {
     out.source = from === to || t < 0.5 ? from : to;

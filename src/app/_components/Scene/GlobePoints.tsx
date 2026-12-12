@@ -4,6 +4,7 @@ import {
   type BufferAttribute,
   Color,
   CustomBlending,
+  type Group,
   MathUtils,
   MaxEquation,
   type PointsMaterial,
@@ -20,13 +21,17 @@ import {
   GLOBE_SCATTER,
 } from "@/data/globe";
 import { PATH_AHEAD, STATION_WORLD_SHAPES } from "@/data/line";
-import { STATION_GLOBE_PLACEMENTS } from "@/data/placements";
+import {
+  STATION_GLOBE_PLACEMENTS,
+  STATION_SHAPE_PLACEMENTS,
+} from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STOPS } from "@/data/stops";
 import {
   STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
+  type StationId,
 } from "@/data/timeline";
 import { getRailProgress } from "@/lib/camera/pacing";
 import {
@@ -34,7 +39,9 @@ import {
   createRipple,
   type DotLayout,
   type DotLine,
+  type DotLines,
   getDotMotion,
+  getShapeDotMotion,
   moveDots,
 } from "@/lib/globe/dots";
 import { createScatter } from "@/lib/globe/scatter";
@@ -50,7 +57,8 @@ const _motion = createDotMotion();
 const _point = new Vector3();
 const _inverse = new Quaternion();
 const _worldPath = new Float32Array(POINT_COUNT * 3);
-const _localLine = new Float32Array(POINT_COUNT * 3);
+const _pathLocal = new Float32Array(POINT_COUNT * 3);
+const _shapeLocal = new Float32Array(POINT_COUNT * 3);
 
 /** The dots' colour in linear RGB (`Color` converts the sRGB hex). Read only. */
 const POINT_COLOR = new Color(GLOBE_POINT_COLOR);
@@ -58,16 +66,24 @@ const POINT_COLOR = new Color(GLOBE_POINT_COLOR);
 const hasGlobe = (id: string): id is GlobeId => id in GLOBE_FACING;
 
 /**
+ * Where the dots' space sits in the world at `id`: the globe where there is
+ * one, otherwise the shape's place, so the cloud ball surrounds the shape.
+ */
+const getFrame = (id: StationId) =>
+  hasGlobe(id) ? STATION_GLOBE_PLACEMENTS[id] : STATION_SHAPE_PLACEMENTS[id];
+
+/**
  * The line `world` (in the world) in the globe's own space at `id`, as the
  * dots' line. With `dimming`, a point whose segment is dark (a jump between
  * parts) is left out, so no dot lands where the line shows nothing.
  */
 const toGlobeLine = (
-  id: GlobeId,
+  id: StationId,
   world: Float32Array,
   dimming: Float32Array | null,
+  out: Float32Array,
 ): DotLine => {
-  const { position, quaternion, scale } = STATION_GLOBE_PLACEMENTS[id];
+  const { position, quaternion, scale } = getFrame(id);
   _inverse.copy(quaternion).invert();
 
   let count = 0;
@@ -81,11 +97,11 @@ const toGlobeLine = (
       .sub(position)
       .divideScalar(scale)
       .applyQuaternion(_inverse)
-      .toArray(_localLine, count * 3);
+      .toArray(out, count * 3);
     count++;
   }
 
-  return { points: _localLine, count: Math.max(1, count) };
+  return { points: out, count: Math.max(1, count) };
 };
 
 /**
@@ -101,6 +117,7 @@ const toGlobeLine = (
 const GlobePoints = () => {
   const materialRef = useRef<PointsMaterial>(null);
   const attributeRef = useRef<BufferAttribute>(null);
+  const groupRef = useRef<Group>(null);
 
   // Its own copy of the land, since the dots move as the globe breaks up; and
   // one layout per station, since the ripple starts at the station's place.
@@ -112,7 +129,7 @@ const GlobePoints = () => {
       GLOBE_SCATTER.seed,
     );
     const layouts = Object.fromEntries(
-      (Object.keys(GLOBE_FACING) as GlobeId[]).map((id) => {
+      STATION_WEIGHTS.map(({ id }) => {
         const { lat, lon } = STOPS[id].coordinates;
         const layout: DotLayout = {
           land: GLOBE_LAND_POINTS,
@@ -122,7 +139,7 @@ const GlobePoints = () => {
 
         return [id, layout];
       }),
-    ) as Record<GlobeId, DotLayout>;
+    ) as Record<StationId, DotLayout>;
 
     return { positions: new Float32Array(GLOBE_LAND_POINTS), layouts };
   }, []);
@@ -138,19 +155,25 @@ const GlobePoints = () => {
 
     const { progress } = useScrollStore.getState();
     getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
-    getDotMotion(_transition, _motion);
 
     const id = STATION_WEIGHTS[_transition.stationIndex].id;
-    if (!hasGlobe(id) || _motion.visible <= 0) {
+    (hasGlobe(id) ? getDotMotion : getShapeDotMotion)(_transition, _motion);
+    const group = groupRef.current;
+    if (!group || _motion.visible <= 0) {
       material.color.setScalar(0);
       return;
     }
+
+    const frame = getFrame(id);
+    group.position.copy(frame.position);
+    group.quaternion.copy(frame.quaternion);
+    group.scale.setScalar(frame.scale);
 
     material.color
       .copy(POINT_COLOR)
       .multiplyScalar(
         MathUtils.lerp(
-          GLOBE_POINT_BRIGHTNESS[id],
+          hasGlobe(id) ? GLOBE_POINT_BRIGHTNESS[id] : GLOBE_CLOUD_BRIGHTNESS,
           GLOBE_CLOUD_BRIGHTNESS,
           _motion.cloudy,
         ) * _motion.visible,
@@ -168,29 +191,26 @@ const GlobePoints = () => {
       return;
     }
 
-    // The line the dots gather onto, in the globe's space; none for the land
+    // The lines the dots gather onto, in the globe's space; none for the land
     // and the cloud.
-    const lineKind =
-      _motion.from === "path" || _motion.to === "path"
-        ? "path"
-        : _motion.from === "shape" || _motion.to === "shape"
-          ? "shape"
-          : null;
-    let line: DotLine | null = null;
-    if (lineKind === "path") {
+    const lines: DotLines = { path: null, shape: null };
+    if (_motion.from === "path" || _motion.to === "path") {
       const railProgress = getRailProgress(
         progress,
         STATION_RANGES,
         STATION_RAIL_POSITIONS,
       );
       samplePathAhead(RAIL_LUT, railProgress, PATH_AHEAD, _worldPath);
-      line = toGlobeLine(id, _worldPath, null);
-    } else if (lineKind === "shape") {
+      lines.path = toGlobeLine(id, _worldPath, null, _pathLocal);
+    }
+    if (_motion.from === "shape" || _motion.to === "shape") {
       const shape = STATION_WORLD_SHAPES[id];
-      line = shape ? toGlobeLine(id, shape.points, shape.dimming) : null;
+      lines.shape = shape
+        ? toGlobeLine(id, shape.points, shape.dimming, _shapeLocal)
+        : null;
     }
 
-    moveDots(layouts[id], line, _motion, positions);
+    moveDots(layouts[id], lines, _motion, positions);
     attribute.needsUpdate = true;
     last.id = id;
     last.from = _motion.from;
@@ -199,27 +219,29 @@ const GlobePoints = () => {
   });
 
   return (
-    <points frustumCulled={false}>
-      <bufferGeometry>
-        <bufferAttribute
-          ref={attributeRef}
-          args={[positions, 3]}
-          attach="attributes-position"
+    <group ref={groupRef}>
+      <points frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute
+            ref={attributeRef}
+            args={[positions, 3]}
+            attach="attributes-position"
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          ref={materialRef}
+          // Black until the first frame sets the colour, so nothing flashes.
+          color="black"
+          size={GLOBE_POINT_SIZE}
+          sizeAttenuation={false}
+          blending={CustomBlending}
+          blendEquation={MaxEquation}
+          transparent
+          depthWrite={false}
+          toneMapped={false}
         />
-      </bufferGeometry>
-      <pointsMaterial
-        ref={materialRef}
-        // Black until the first frame sets the colour, so nothing flashes.
-        color="black"
-        size={GLOBE_POINT_SIZE}
-        sizeAttenuation={false}
-        blending={CustomBlending}
-        blendEquation={MaxEquation}
-        transparent
-        depthWrite={false}
-        toneMapped={false}
-      />
-    </points>
+      </points>
+    </group>
   );
 };
 

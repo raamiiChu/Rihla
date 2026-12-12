@@ -6,6 +6,7 @@ import { ScrollDriverHandoff } from "@/components";
 import Effects from "./Effects";
 import FlowHead from "./FlowHead";
 import Globe from "./Globe";
+import GlobePoints from "./GlobePoints";
 import RailCamera from "./RailCamera";
 import StationBackground from "./StationBackground";
 import VisibleLine from "./VisibleLine";
@@ -20,6 +21,7 @@ const Scene = () => {
       <RailCamera />
 
       <Globe />
+      <GlobePoints />
       <FlowHead />
 
       <Effects />

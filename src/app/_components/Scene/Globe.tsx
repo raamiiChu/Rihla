@@ -8,7 +8,6 @@ import { useScrollStore } from "@/stores/scroll";
 import GlobeGlow from "./GlobeGlow";
 import GlobeMarker from "./GlobeMarker";
 import GlobeOccluder from "./GlobeOccluder";
-import GlobePoints from "./GlobePoints";
 
 /** Whether `id` is a station whose dwell shows the globe. */
 const hasGlobe = (id: string): id is keyof typeof GLOBE_FACING =>
@@ -40,7 +39,6 @@ const Globe = () => {
   return (
     <group ref={groupRef}>
       <GlobeGlow />
-      <GlobePoints />
       <GlobeOccluder />
       <GlobeMarker id="tangier" />
       <GlobeMarker id="fez" />

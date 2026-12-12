@@ -6,6 +6,7 @@ import {
   createRipple,
   type DotLayout,
   getDotMotion,
+  getShapeDotMotion,
   moveDots,
 } from "./dots";
 import { createScatter } from "./scatter";
@@ -24,6 +25,7 @@ describe("getDotMotion", () => {
       t: 0,
       visible: 1,
       cloudy: 0,
+      bulge: 0,
     });
   });
 
@@ -34,6 +36,7 @@ describe("getDotMotion", () => {
       t: 0.25,
       visible: 1,
       cloudy: 0.25,
+      bulge: 0,
     });
   });
 
@@ -68,6 +71,53 @@ describe("getDotMotion", () => {
   it("has no dots on the line alone", () => {
     expect(motionAt("path", "path", 0.5).visible).toBe(0);
     expect(motionAt("shape", "shape", 0.5).visible).toBe(0);
+  });
+});
+
+describe("getShapeDotMotion", () => {
+  const at = (from: LineState, to: LineState, t: number) =>
+    getShapeDotMotion({ stationIndex: 1, from, to, t }, createDotMotion());
+
+  it("shows the dots on the path while the path fades out", () => {
+    expect(at("path", "cloud", 0)).toMatchObject({ visible: 0, bulge: 0 });
+    expect(at("path", "cloud", 0.5)).toMatchObject({
+      from: "path",
+      to: "path",
+      t: 0,
+      visible: 0.5,
+    });
+    expect(at("path", "cloud", 1).visible).toBe(1);
+  });
+
+  it("scatters and gathers onto the shape in one step, then hands over", () => {
+    expect(at("cloud", "shape", 0.5)).toMatchObject({
+      from: "path",
+      to: "shape",
+      t: 0.5,
+      visible: 1,
+      bulge: 1,
+    });
+    expect(at("cloud", "shape", 1).visible).toBe(0);
+  });
+
+  it("runs the same back, from the shape onto the path", () => {
+    expect(at("shape", "cloud", 0.5)).toMatchObject({
+      from: "shape",
+      to: "path",
+      visible: 1,
+      bulge: 1,
+    });
+    expect(at("shape", "cloud", 0).visible).toBe(0);
+  });
+
+  it("fades the dots out on the path as it returns", () => {
+    expect(at("cloud", "path", 0.25).visible).toBe(0.75);
+    expect(at("cloud", "path", 1).visible).toBe(0);
+  });
+
+  it("has no dots on the line alone", () => {
+    expect(at("shape", "shape", 0.5).visible).toBe(0);
+    expect(at("path", "path", 0.5).visible).toBe(0);
   });
 });
 
@@ -109,8 +159,9 @@ describe("moveDots", () => {
     points: new Float32Array([5, 5, 5, 6, 6, 6, 9, 9, 9]),
     count: 2,
   };
+  const lines = { path: line, shape: line };
   const run = (from: LineState, to: LineState, t: number) =>
-    moveDots(layout, line, motionAt(from, to, t), new Float32Array(6));
+    moveDots(layout, lines, motionAt(from, to, t), new Float32Array(6));
 
   it("leaves the land where it is while the globe holds", () => {
     expect(Array.from(run("globe", "globe", 0))).toEqual(Array.from(land));
@@ -137,9 +188,33 @@ describe("moveDots", () => {
     expect(Array.from(out)).toEqual(Array.from(land));
   });
 
+  it("swings out to the cloud mid-way and lands on the shape", () => {
+    const motion = (t: number) => ({
+      ...createDotMotion(),
+      from: "path" as const,
+      to: "shape" as const,
+      t,
+      bulge: 1,
+    });
+    const end = moveDots(layout, lines, motion(1), new Float32Array(6));
+    for (let k = 0; k < 6; k++) {
+      expect(Math.min(...[5, 6].map((p) => Math.abs(end[k] - p)))).toBeLessThan(
+        1e-4,
+      );
+    }
+    const mid = moveDots(layout, lines, motion(0.8), new Float32Array(6));
+    const flat = moveDots(
+      layout,
+      lines,
+      { ...motion(0.8), bulge: 0 },
+      new Float32Array(6),
+    );
+    expect(Array.from(mid)).not.toEqual(Array.from(flat));
+  });
+
   it("writes into out and returns it", () => {
     const out = new Float32Array(6);
-    expect(moveDots(layout, line, motionAt("globe", "cloud", 0.5), out)).toBe(
+    expect(moveDots(layout, lines, motionAt("globe", "cloud", 0.5), out)).toBe(
       out,
     );
   });

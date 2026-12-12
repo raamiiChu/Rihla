@@ -23,7 +23,10 @@ describe("getLineMix", () => {
   });
 
   it("draws the path at full brightness in a flight", () => {
-    expect(mixOf("path", "path", 0)).toEqual({ source: "path", brightness: 1 });
+    expect(mixOf("path", "path", 0)).toEqual({
+      source: "path",
+      brightness: 1,
+    });
   });
 
   it("fades the path out on its way to the cloud", () => {
@@ -33,11 +36,13 @@ describe("getLineMix", () => {
     });
   });
 
-  it("fades the shape in from the cloud", () => {
+  it("fades the shape in only at the end of the step from the cloud", () => {
     expect(mixOf("cloud", "shape", 0.25)).toEqual({
       source: "shape",
-      brightness: 0.25,
+      brightness: 0,
     });
+    expect(mixOf("cloud", "shape", 0.9).brightness).toBeCloseTo(0.5, 6);
+    expect(mixOf("cloud", "shape", 1).brightness).toBe(1);
   });
 
   it("holds the shape at full brightness", () => {
@@ -48,9 +53,10 @@ describe("getLineMix", () => {
   });
 
   it("fades the shape out, then the path back in", () => {
+    expect(mixOf("shape", "cloud", 0.1).brightness).toBeCloseTo(0.5, 6);
     expect(mixOf("shape", "cloud", 0.75)).toEqual({
       source: "shape",
-      brightness: 0.25,
+      brightness: 0,
     });
     expect(mixOf("cloud", "path", 0.75)).toEqual({
       source: "path",
