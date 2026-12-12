@@ -30,7 +30,9 @@ export const RAIL_CURVE = new CatmullRomCurve3([
   fromLonLat(31.2, 30.0, 20), // 1 by Cairo
   fromLonLat(39.83, 21.42, 15), // 2 Mecca
   fromLonLat(50.0, 37.0, 25), // 3 across Persia
-  fromLonLat(66.96, 39.65, 35), // 4 Samarkand
+  // Low enough that the rail does not dive off past the station: at 35 the
+  // path ahead fell wholly below the screen while the camera waited here.
+  fromLonLat(66.96, 39.65, 24), // 4 Samarkand
   fromLonLat(77.21, 28.61, 20), // 5 Delhi
   fromLonLat(75.8, 11.3, 12), // 6 by Calicut
   fromLonLat(73.51, 4.18, 5), // 7 Maldives
