@@ -19,6 +19,13 @@ user picks what to do.
 - The page is mostly a script that paints
   canvases, so read its data and overlay builders (palettes, copy, overlay
   HTML per scene) and the closing "decisions" list, not the canvas code.
+- **When the work is an animation, the draft's drawing code is the spec, not
+  its captions.** Read the function that moves things (here, `render`): what
+  moves, from where to where, in what order, on what delay, and what the three
+  or four modes it offers mean. A caption such as "points scatter into a cloud"
+  fits several mechanisms, and building from the caption (and from a similar
+  lab unit) once produced a separate point layer when the draft moved the land
+  dots themselves. State the mechanism back to the user before building.
 - Note every screen and state it shows (stations, transitions, loading,
   jumps, other languages, reduced motion, fallback) and the palette tokens.
 

@@ -41,6 +41,27 @@ Then open the PNG with Read.
 - **Locale**: `--accept-lang=en-GB` gives the English page when no `locale`
   cookie is set; the default profile gets Chinese.
 
+## 2b. Catch a moment of a scroll-driven transition
+
+The home page is driven by scroll progress, and a transition inside a station's
+dwell can fill only about 1% of the page, so a guessed scroll position usually
+lands beside it.
+
+- Print the step boundaries first: a throwaway script in the repo root (delete
+  it afterwards) that walks `progress` from 0 to 1 with `getLineTransition`
+  and prints where `station from>to` changes; run it with
+  `pnpm dlx tsx --tsconfig tsconfig.json <file>`. Aim at the middle of the
+  step.
+- A CDP script that loads the page, waits for the scene, sets
+  `scrollTo(0, (scrollHeight - innerHeight) * progress)`, waits again and
+  captures works better than `--screenshot` here (the page needs about 30 s
+  to load under SwiftShader and 15 s after the scroll).
+- Start the next shot a few seconds after the last one has exited: back-to-back
+  launches fight over the debugging port and the second one fails silently,
+  leaving no PNG. Check the files exist; retry the missing ones alone.
+- When a frame shows only the state before or after the step, move by about
+  0.003 and shoot again before concluding the effect is missing.
+
 ## 3. Tell motion from a still frame
 
 One screenshot cannot show movement. Take two with different budgets (for
