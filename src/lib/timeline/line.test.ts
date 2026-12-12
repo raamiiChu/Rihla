@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { CompiledDwell, LineState } from "./dwell";
 import {
   createLineTransition,
+  getLeavingFraction,
   getLineTransition,
   getLitFraction,
+  getShapeBlend,
   getStateWeight,
   type LineTransition,
 } from "./line";
@@ -272,5 +274,60 @@ describe("getLitFraction", () => {
     expect(() => getLitFraction(transition("globe", "globe", 0), 0)).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("getLeavingFraction", () => {
+  const transition = (
+    from: LineState,
+    to: LineState,
+    t: number,
+  ): LineTransition => ({ stationIndex: 0, from, to, t });
+
+  it("follows t over a step that leaves the state", () => {
+    expect(
+      getLeavingFraction(transition("globe", "cloud", 0.25), "globe"),
+    ).toBe(0.25);
+  });
+
+  it("is 0 while holding, entering or elsewhere", () => {
+    expect(getLeavingFraction(transition("globe", "globe", 0.5), "globe")).toBe(
+      0,
+    );
+    expect(getLeavingFraction(transition("cloud", "globe", 0.5), "globe")).toBe(
+      0,
+    );
+    expect(getLeavingFraction(transition("path", "cloud", 0.5), "globe")).toBe(
+      0,
+    );
+  });
+});
+
+describe("getShapeBlend", () => {
+  const transition = (
+    from: LineState,
+    to: LineState,
+    t: number,
+  ): LineTransition => ({ stationIndex: 0, from, to, t });
+
+  it("eases from the shapes' framing to the globe's as the globe comes in", () => {
+    expect(getShapeBlend(transition("cloud", "globe", 0))).toBe(1);
+    expect(getShapeBlend(transition("cloud", "globe", 0.75))).toBe(0.25);
+  });
+
+  it("holds the globe's framing on the globe and while leaving it", () => {
+    expect(getShapeBlend(transition("globe", "globe", 0.5))).toBe(0);
+    expect(getShapeBlend(transition("globe", "cloud", 0.5))).toBe(0);
+  });
+
+  it("eases back to the shapes' framing once the cloud has formed", () => {
+    expect(getShapeBlend(transition("cloud", "path", 0.25))).toBe(0.25);
+    expect(getShapeBlend(transition("cloud", "shape", 1))).toBe(1);
+  });
+
+  it("is the shapes' framing everywhere else", () => {
+    expect(getShapeBlend(transition("path", "path", 0.5))).toBe(1);
+    expect(getShapeBlend(transition("shape", "cloud", 0.5))).toBe(1);
+    expect(getShapeBlend(transition("path", "cloud", 0.5))).toBe(1);
   });
 });

@@ -179,3 +179,28 @@ export const GLOBE_FLOW = {
  * 0.3 of the lit one).
  */
 export const GLOBE_LIGHTING = { span: 0.75, unlit: 0.3 } as const;
+
+/**
+ * Where the camera ends up as it goes down on the globe, from the draft's
+ * dive: the globe fills the bottom of the screen (the prologue's, only, for
+ * now; the finale's globe is not dived on).
+ */
+export const GLOBE_DIVE_FRAMING = {
+  tangier: {
+    landscape: {
+      center: { x: 0.6, y: 0.98 },
+      scale: { ofWidth: 0.55 },
+    },
+    portrait: { center: { x: 0.6, y: 0.62 }, scale: { ofWidth: 1.05 } },
+  },
+} as const satisfies Partial<Record<keyof typeof GLOBE_FACING, ShapeFraming>>;
+
+/**
+ * How the land dots break up as the globe is left: each drifts
+ * `min`–`max` globe radii from its place, one after another.
+ */
+export const GLOBE_SCATTER = {
+  minDistance: 0.1,
+  maxDistance: 0.65,
+  seed: 5,
+} as const;

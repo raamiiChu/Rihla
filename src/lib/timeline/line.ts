@@ -114,3 +114,38 @@ export const getLitFraction = (
 
   return MathUtils.smoothstep(transition.t / span, 0, 1);
 };
+
+/**
+ * How far `state` is being left in `transition`, 0–1: 0 until a step leaves
+ * it, then `t` over that step. The globe breaking up and the camera going
+ * down on it both follow this.
+ */
+export const getLeavingFraction = (
+  transition: LineTransition,
+  state: LineState,
+): number => {
+  return transition.from === state && transition.to !== state
+    ? transition.t
+    : 0;
+};
+
+/**
+ * How much of the shape framing the camera wears in `transition`, 0–1, where
+ * 0 is the globe's framing (with its dive) and 1 is the shapes'. It eases to
+ * the globe's as the globe comes in, holds it, and keeps it while the globe is
+ * left, so the camera can go down on a globe that is breaking up; only once
+ * the cloud has formed does it ease back to the shapes' on the next step.
+ */
+export const getShapeBlend = (transition: LineTransition): number => {
+  const { from, to, t } = transition;
+
+  if (to === "globe" && from !== "globe") {
+    return 1 - t;
+  }
+
+  if (from === "globe") {
+    return 0;
+  }
+
+  return from === "cloud" ? t : 1;
+};

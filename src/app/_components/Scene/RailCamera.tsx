@@ -2,7 +2,12 @@ import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
-import { GLOBE_FACING, GLOBE_FRAMING, GLOBE_PLACEMENT } from "@/data/globe";
+import {
+  GLOBE_DIVE_FRAMING,
+  GLOBE_FACING,
+  GLOBE_FRAMING,
+  GLOBE_PLACEMENT,
+} from "@/data/globe";
 import { CAMERA_FOV, RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import {
   SHAPE_FRAMING,
@@ -21,14 +26,16 @@ import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
 import {
   createLineTransition,
+  getLeavingFraction,
   getLineTransition,
-  getStateWeight,
+  getShapeBlend,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
 
 const cameraState = createCameraState();
 const _transition = createLineTransition();
 const _framing: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+const _globeFraming: Framing = { centerX: 0, centerY: 0, zoom: 1 };
 
 /** Whether `id` is a station whose dwell shows the globe. */
 const hasGlobe = (id: string): id is keyof typeof GLOBE_FACING =>
@@ -52,7 +59,20 @@ const RailCamera = () => {
         GLOBE_PLACEMENT.heightFraction,
       );
 
+    // Where the camera ends up going down on a globe; a globe with no dive
+    // keeps its own framing.
+    const dive = (id: keyof typeof GLOBE_FACING) =>
+      getFraming(
+        size,
+        "ltr",
+        id in GLOBE_DIVE_FRAMING
+          ? GLOBE_DIVE_FRAMING[id as keyof typeof GLOBE_DIVE_FRAMING]
+          : GLOBE_FRAMING[id],
+        GLOBE_PLACEMENT.heightFraction,
+      );
+
     return {
+      dives: { tangier: dive("tangier"), fez: dive("fez") },
       shape: getFraming(
         size,
         "ltr",
@@ -67,6 +87,7 @@ const RailCamera = () => {
   // the projection. The station matters too: a jump can go from one globe at
   // full weight straight to the other.
   const appliedWeight = useRef(Number.NaN);
+  const appliedLeaving = useRef(Number.NaN);
   const appliedIndex = useRef(-1);
 
   const applyFraming = (camera: THREE.PerspectiveCamera, framing: Framing) => {
@@ -87,6 +108,7 @@ const RailCamera = () => {
   // biome-ignore lint/correctness/useExhaustiveDependencies: `framings` changes with `size`, and a resize must reapply
   useLayoutEffect(() => {
     appliedWeight.current = Number.NaN;
+    appliedLeaving.current = Number.NaN;
   }, [framings]);
 
   useFrame(() => {
@@ -100,19 +122,33 @@ const RailCamera = () => {
     if (framings) {
       getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
       const id = STATION_WEIGHTS[_transition.stationIndex].id;
-      const weight = hasGlobe(id) ? getStateWeight(_transition, "globe") : 0;
+      // Leaving the globe, the camera goes down on it while it breaks up, and
+      // only then eases back to the shapes' framing.
+      const blend = hasGlobe(id) ? getShapeBlend(_transition) : 1;
+      const leaving = hasGlobe(id)
+        ? getLeavingFraction(_transition, "globe")
+        : 0;
 
       if (
-        weight !== appliedWeight.current ||
+        blend !== appliedWeight.current ||
+        leaving !== appliedLeaving.current ||
         _transition.stationIndex !== appliedIndex.current
       ) {
-        appliedWeight.current = weight;
+        appliedWeight.current = blend;
+        appliedLeaving.current = leaving;
         appliedIndex.current = _transition.stationIndex;
-        const target = hasGlobe(id) ? framings.globes[id] : framings.shape;
-        applyFraming(
-          camera,
-          lerpFraming(framings.shape, target, weight, _framing),
-        );
+        if (hasGlobe(id)) {
+          lerpFraming(
+            framings.globes[id],
+            framings.dives[id],
+            leaving,
+            _globeFraming,
+          );
+          lerpFraming(_globeFraming, framings.shape, blend, _framing);
+        } else {
+          Object.assign(_framing, framings.shape);
+        }
+        applyFraming(camera, _framing);
       }
     }
 

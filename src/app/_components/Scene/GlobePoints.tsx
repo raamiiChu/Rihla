@@ -1,19 +1,28 @@
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
-import { Color, CustomBlending, MaxEquation, type PointsMaterial } from "three";
+import { useMemo, useRef } from "react";
+import {
+  type BufferAttribute,
+  Color,
+  CustomBlending,
+  MaxEquation,
+  type PointsMaterial,
+} from "three";
 import {
   GLOBE_LAND_POINTS,
   GLOBE_POINT_BRIGHTNESS,
   GLOBE_POINT_COLOR,
   GLOBE_POINT_SIZE,
+  GLOBE_SCATTER,
 } from "@/data/globe";
 import {
   STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
 } from "@/data/timeline";
+import { applyScatter, createScatter } from "@/lib/globe/scatter";
 import {
   createLineTransition,
+  getLeavingFraction,
   getLineTransition,
   getStateWeight,
 } from "@/lib/timeline/line";
@@ -27,10 +36,28 @@ const POINT_COLOR = new Color(GLOBE_POINT_COLOR);
 /**
  * The dotted land: pixel-sized dots, Max blending and no depth write like the
  * glowing line, so the far side shows through unless the occluder hides it.
- * It fades by scaling the material's colour; black is unseen under Max.
+ * It fades by scaling the material's colour; black is unseen under Max. When
+ * the globe is left the dots drift apart, one after another, into a cloud.
  */
 const GlobePoints = () => {
   const materialRef = useRef<PointsMaterial>(null);
+  const attributeRef = useRef<BufferAttribute>(null);
+
+  // Its own copy of the land, since the dots move as the globe breaks up.
+  const { positions, scatter } = useMemo(
+    () => ({
+      positions: new Float32Array(GLOBE_LAND_POINTS),
+      scatter: createScatter(
+        GLOBE_LAND_POINTS.length / 3,
+        GLOBE_SCATTER.minDistance,
+        GLOBE_SCATTER.maxDistance,
+        GLOBE_SCATTER.seed,
+      ),
+    }),
+    [],
+  );
+  // The scatter last written, so a still globe is not rewritten every frame.
+  const appliedScatter = useRef(0);
 
   useFrame(() => {
     const material = materialRef.current;
@@ -48,13 +75,22 @@ const GlobePoints = () => {
         : 0;
 
     material.color.copy(POINT_COLOR).multiplyScalar(brightness * weight);
+
+    const amount = getLeavingFraction(_transition, "globe");
+    const attribute = attributeRef.current;
+    if (attribute && amount !== appliedScatter.current) {
+      applyScatter(GLOBE_LAND_POINTS, scatter, amount, positions);
+      attribute.needsUpdate = true;
+      appliedScatter.current = amount;
+    }
   });
 
   return (
     <points frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute
-          args={[GLOBE_LAND_POINTS, 3]}
+          ref={attributeRef}
+          args={[positions, 3]}
           attach="attributes-position"
         />
       </bufferGeometry>
