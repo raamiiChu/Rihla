@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyScatter, createScatter } from "./scatter";
+import { createScatter, getDrift } from "./scatter";
 
 describe("createScatter", () => {
   it("gives each dot an offset and a delay", () => {
@@ -37,42 +37,19 @@ describe("createScatter", () => {
   });
 });
 
-describe("applyScatter", () => {
-  const base = new Float32Array([1, 0, 0, 0, 1, 0]);
-
-  it("leaves the globe whole at 0", () => {
-    const scatter = createScatter(2, 0.5, 1, 3);
-    const out = new Float32Array(6);
-    expect(Array.from(applyScatter(base, scatter, 0, out))).toEqual(
-      Array.from(base),
-    );
+describe("getDrift", () => {
+  it("has not started at 0 and has arrived at 1", () => {
+    expect(getDrift(0, 0.5)).toBe(0);
+    expect(getDrift(1, 1)).toBe(1);
   });
 
-  it("puts every dot at its full offset at 1", () => {
-    const scatter = createScatter(2, 0.5, 1, 3);
-    const out = applyScatter(base, scatter, 1, new Float32Array(6));
-    for (let k = 0; k < 6; k++) {
-      expect(out[k]).toBeCloseTo(base[k] + scatter.offsets[k], 6);
-    }
+  it("starts later for a later delay", () => {
+    expect(getDrift(0.25, 0)).toBeGreaterThan(getDrift(0.25, 0.5));
+    expect(getDrift(0.25, 1)).toBe(0);
   });
 
-  it("moves the dots one after another, not all at once", () => {
-    const scatter = createScatter(200, 0.5, 1, 3);
-    const big = new Float32Array(600);
-    const out = applyScatter(big, scatter, 0.25, new Float32Array(600));
-    let moved = 0;
-    for (let i = 0; i < 200; i++) {
-      if (out[i * 3] !== 0 || out[i * 3 + 1] !== 0 || out[i * 3 + 2] !== 0) {
-        moved++;
-      }
-    }
-    expect(moved).toBeGreaterThan(0);
-    expect(moved).toBeLessThan(200);
-  });
-
-  it("writes into out and returns it", () => {
-    const scatter = createScatter(2, 0.5, 1, 3);
-    const out = new Float32Array(6);
-    expect(applyScatter(base, scatter, 0.5, out)).toBe(out);
+  it("is halfway at the middle of its own move", () => {
+    // delay 0: moves over 0–0.4, so the middle is 0.2.
+    expect(getDrift(0.2, 0)).toBeCloseTo(0.5, 6);
   });
 });

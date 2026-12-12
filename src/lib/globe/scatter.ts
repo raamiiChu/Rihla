@@ -64,33 +64,13 @@ export const createScatter = (
   return { offsets, delays };
 };
 
-/** How far into its drift a dot with `delay` is when the scatter is at `amount`, 0–1. */
-const getDrift = (amount: number, delay: number): number => {
-  // A dot starts at `delay × 0.6` of the scatter and takes 0.4 to arrive.
+/**
+ * How far into its move a dot with `delay` is when the whole move is at
+ * `amount`, 0–1: it starts at `delay × 0.6` of the move and takes 0.4 to
+ * arrive, eased.
+ */
+export const getDrift = (amount: number, delay: number): number => {
   const x = Math.min(1, Math.max(0, (amount - delay * 0.6) / 0.4));
 
   return x * x * (3 - 2 * x);
-};
-
-/**
- * Writes `base` moved by the scatter at `amount` (0 = whole globe, 1 = every
- * dot gone to its place) into `out`. `base` and `out` are `[x, y, z, …]` of
- * the same length. Runs every frame while the globe breaks up, so it writes
- * into `out` and allocates nothing.
- */
-export const applyScatter = (
-  base: Float32Array,
-  scatter: Scatter,
-  amount: number,
-  out: Float32Array,
-): Float32Array => {
-  const count = base.length / 3;
-  for (let i = 0; i < count; i++) {
-    const drift = getDrift(amount, scatter.delays[i]);
-    for (let k = 0; k < 3; k++) {
-      out[i * 3 + k] = base[i * 3 + k] + scatter.offsets[i * 3 + k] * drift;
-    }
-  }
-
-  return out;
 };

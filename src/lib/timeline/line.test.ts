@@ -6,7 +6,6 @@ import {
   getGlobeCamera,
   getLineTransition,
   getLitFraction,
-  getScatterAmount,
   getStateWeight,
   type LineTransition,
 } from "./line";
@@ -275,27 +274,6 @@ describe("getLitFraction", () => {
     expect(() => getLitFraction(transition("globe", "globe", 0), 0)).toThrow(
       RangeError,
     );
-  });
-});
-
-describe("getScatterAmount", () => {
-  const transition = (
-    from: LineState,
-    to: LineState,
-    t: number,
-  ): LineTransition => ({ stationIndex: 0, from, to, t });
-
-  it("grows over the step that leaves the globe", () => {
-    expect(getScatterAmount(transition("globe", "cloud", 0.25))).toBe(0.25);
-  });
-
-  it("shrinks over the step that enters the globe", () => {
-    expect(getScatterAmount(transition("cloud", "globe", 0.25))).toBe(0.75);
-  });
-
-  it("is 0 while holding and elsewhere", () => {
-    expect(getScatterAmount(transition("globe", "globe", 0.5))).toBe(0);
-    expect(getScatterAmount(transition("path", "cloud", 0.5))).toBe(0);
   });
 });
 

@@ -116,25 +116,6 @@ export const getLitFraction = (
 };
 
 /**
- * How far the globe's dots are scattered in `transition`, 0–1: 0 for the whole
- * globe, 1 for a cloud. They drift apart over the step that leaves the globe
- * and gather again over the step that enters it.
- */
-export const getScatterAmount = (transition: LineTransition): number => {
-  const { from, to, t } = transition;
-
-  if (from === "globe" && to !== "globe") {
-    return t;
-  }
-
-  if (to === "globe" && from !== "globe") {
-    return 1 - t;
-  }
-
-  return 0;
-};
-
-/**
  * How the camera is framed on a globe, as shares of each framing: `shape`
  * of the shapes' framing, `dive` of the framing the camera goes down to when
  * it leaves the globe, `arrival` of the one it comes back from when it returns.

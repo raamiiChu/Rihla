@@ -69,6 +69,13 @@ export const GLOBE_ROUTE_BRIGHTNESS = {
   fez: 1,
 } as const satisfies Record<keyof typeof GLOBE_FACING, number>;
 
+/**
+ * How bright the dots are once they are a cloud, against the land's own
+ * brightness above: they brighten as they leave the land and gather onto the
+ * line. A first guess, to tune by eye.
+ */
+export const GLOBE_CLOUD_BRIGHTNESS = 0.9;
+
 /** Land dot size in pixels; the globe is drawn in pixels, not world units. */
 export const GLOBE_POINT_SIZE = 2;
 
