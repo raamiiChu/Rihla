@@ -39,6 +39,17 @@ checked too. When something fails, look at where:
 - If a file mixes this change with something else (e.g. `Scene.tsx` with a
   temporary mount), ask before staging it, or stage only the relevant hunks
   when they separate cleanly.
+- A file can also mix two *finished* changes that belong in separate commits
+  (`Scene.tsx` mounting both a star field and some island dots). `git add -p`
+  needs a terminal, so split it by hand: copy the file aside, delete the second
+  change's lines from the working copy, stage and commit the first change,
+  copy the saved file back, then stage and commit the second. Run `git diff`
+  on the file after restoring it, to be sure nothing was lost.
+- Other sessions can edit the same working tree while this one runs: files
+  modified or created that this session never touched (another person's
+  `rail.ts`, a skill and its script), and commits in `git log` that this
+  session did not make. Leave them out, name them in the report, and do not
+  count them as this change.
 - Never stage `CLAUDE.md`, `LEARNING.md` or anything under `docs/` or
   `.claude/rules/`. They are
   private planning documents and the repo is public. They are in
