@@ -8,6 +8,7 @@ import FlowHead from "./FlowHead";
 import Globe from "./Globe";
 import GlobePoints from "./GlobePoints";
 import RailCamera from "./RailCamera";
+import StarField from "./StarField";
 import StationBackground from "./StationBackground";
 import VisibleLine from "./VisibleLine";
 
@@ -16,6 +17,7 @@ const Scene = () => {
     <Canvas>
       <ScrollDriverHandoff />
       <StationBackground />
+      <StarField />
 
       <VisibleLine />
       <RailCamera />

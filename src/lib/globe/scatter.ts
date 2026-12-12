@@ -1,23 +1,11 @@
+import { createRandom } from "@/lib/random";
+
 /** Where each land dot goes when the globe breaks up, and when it goes. */
 export type Scatter = {
   /** Per dot, `[x, y, z, …]`: how far it drifts at full scatter, in globe radii. */
   offsets: Float32Array;
   /** Per dot, 0–1: how late in the scatter it starts to move. */
   delays: Float32Array;
-};
-
-// mulberry32: a small seeded generator, so the scatter is the same every load.
-const createRandom = (seed: number) => {
-  let state = seed >>> 0;
-
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 };
 
 /**
