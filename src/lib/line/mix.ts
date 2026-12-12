@@ -27,8 +27,8 @@ const isLit = (state: LineState, hasShape: boolean): state is LitState =>
   state === "path" || state === "globe" || (state === "shape" && hasShape);
 
 /**
- * Turns a transition into a mix, until the point cloud (unit 15) has points
- * of its own:
+ * Turns a transition into a mix. The point cloud is the globe's land dots
+ * (`dots.ts`), not points of the line's own, so the line is dark in the cloud:
  *
  * - `path`, `shape` and `globe` are lit, at brightness 1; `cloud` is dark,
  *   at 0. A `shape` is dark too when the station has none (`hasShape`

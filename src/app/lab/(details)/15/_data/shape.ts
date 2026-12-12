@@ -1,3 +1,4 @@
+import type { DotLine } from "@/lib/globe/dots";
 import { POINT_COUNT } from "@/lib/morph/constants";
 import { normalize } from "@/lib/morph/normalize";
 import { resample } from "@/lib/morph/resample";
@@ -12,11 +13,14 @@ const closeLoop = (points: Float32Array) => {
 };
 
 /**
- * Samarkand's {8/3} star, `POINT_COUNT` points. Shared by the line and the
- * points, so both sit in the same place; never written to.
+ * Samarkand's {8/3} star, `POINT_COUNT` points, on the unit sphere. Shared by
+ * the line and the dots, so both sit in the same place; never written to.
  */
 const STAR_POINTS = normalize(
   resample(closeLoop(starPolygon(8, 3)), POINT_COUNT, { closed: false }).points,
 );
 
-export { STAR_POINTS };
+/** The star as the line the dots gather onto: all of its points count. */
+const STAR_LINE: DotLine = { points: STAR_POINTS, count: POINT_COUNT };
+
+export { STAR_LINE, STAR_POINTS };

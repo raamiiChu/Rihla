@@ -6,8 +6,8 @@ import { Toggle } from "@/components/ui/toggle";
 import SceneLoader from "./SceneLoader";
 
 type DemoLabels = {
-  crossfade: string;
-  driftLinked: string;
+  progress: string;
+  ripple: string;
 };
 
 type DemoProps = {
@@ -56,11 +56,11 @@ const RefSlider = ({ label, valueRef }: RefSliderProps) => {
   );
 };
 
-/** Holds the crossfade and the drift toggle; the scene never sees the locale. */
+/** Holds the progress and the ripple toggle; the scene never sees the locale. */
 const Demo = ({ labels }: DemoProps) => {
-  // Starts as points, so the drift shows before any dragging.
-  const crossfadeRef = useRef(1);
-  const [driftLinked, setDriftLinked] = useState(true);
+  // Starts as the whole globe; dragging breaks it up.
+  const progressRef = useRef(0);
+  const [ripple, setRipple] = useState(true);
 
   return (
     // OrbitControls handles the wheel itself.
@@ -68,17 +68,17 @@ const Demo = ({ labels }: DemoProps) => {
       <div className="absolute inset-x-4 top-4 z-10">
         <Toggle
           variant="outline"
-          defaultPressed={driftLinked}
-          onPressedChange={() => setDriftLinked((previous) => !previous)}
+          defaultPressed={ripple}
+          onPressedChange={() => setRipple((previous) => !previous)}
         >
-          {labels.driftLinked}
+          {labels.ripple}
         </Toggle>
       </div>
 
-      <SceneLoader crossfadeRef={crossfadeRef} driftLinked={driftLinked} />
+      <SceneLoader progressRef={progressRef} ripple={ripple} />
 
       <div className="absolute inset-x-8 bottom-8 z-10">
-        <RefSlider label={labels.crossfade} valueRef={crossfadeRef} />
+        <RefSlider label={labels.progress} valueRef={progressRef} />
       </div>
     </div>
   );

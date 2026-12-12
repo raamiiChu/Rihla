@@ -161,7 +161,10 @@ const UNITS: Unit[] = [
   },
   {
     id: "15",
-    title: { "zh-TW": "Shader 點雲", "en-GB": "Shader point clouds" },
+    title: {
+      "zh-TW": "點雲：陸地點變成點雲",
+      "en-GB": "The point cloud: land dots become the cloud",
+    },
     phase: 2,
     kind: "page",
     status: "done",

@@ -10,8 +10,8 @@ const Scene = dynamic(() => import("./Scene/Scene"), {
 });
 
 type SceneLoaderProps = {
-  crossfadeRef: RefObject<number>;
-  driftLinked: boolean;
+  progressRef: RefObject<number>;
+  ripple: boolean;
 };
 
 const SceneLoader = (props: SceneLoaderProps) => {
