@@ -10,7 +10,11 @@ import {
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { GLOBE_FLOW, GLOBE_ROUTE_BRIGHTNESS } from "@/data/globe";
+import {
+  GLOBE_FLOW,
+  GLOBE_LIGHTING,
+  GLOBE_ROUTE_BRIGHTNESS,
+} from "@/data/globe";
 import {
   LINE_BRIGHTNESS,
   LINE_WIDTH,
@@ -33,7 +37,11 @@ import { createLineMix, getLineMix } from "@/lib/line/mix";
 import { samplePathAhead } from "@/lib/line/path";
 import { writeSegments } from "@/lib/line/segments";
 import { POINT_COUNT } from "@/lib/morph/constants";
-import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
+import {
+  createLineTransition,
+  getLineTransition,
+  getLitFraction,
+} from "@/lib/timeline/line";
 import { getFlightProgress } from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
 
@@ -210,10 +218,12 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
     // The finale's flow runs along the globe route by time, not by scroll,
     // and not at all under reduced motion. The route is resampled by arc
     // length, so a segment's index is its share of the arc.
+    const isFinaleRoute = _mix.source === "globe" && stationId === FLOW_STATION;
+    const lit = isFinaleRoute
+      ? getLitFraction(_transition, GLOBE_LIGHTING.span)
+      : 1;
     const flowHead =
-      _mix.source === "globe" &&
-      stationId === FLOW_STATION &&
-      !reducedMotion.current
+      isFinaleRoute && lit >= 1 && !reducedMotion.current
         ? getFlowHead(state.clock.elapsedTime, GLOBE_FLOW.timing)
         : null;
     _accent.set(STOPS[FLOW_STATION].palette.accent);
@@ -221,7 +231,9 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
     // Each segment: start RGB then end RGB, the same colour times its dimming.
     const colorArray = arrayOf(colors);
     for (let i = 0; i < segmentCount; i++) {
-      const factor = dimming === null ? 1 : dimming[i];
+      const factor =
+        (dimming === null ? 1 : dimming[i]) *
+        ((i + 0.5) / segmentCount <= lit ? 1 : GLOBE_LIGHTING.unlit);
       let r = _color.r * factor;
       let g = _color.g * factor;
       let b = _color.b * factor;

@@ -171,3 +171,11 @@ export const GLOBE_FLOW = {
   gain: 1.5,
   headSize: 0.09,
 } as const;
+
+/**
+ * The finale's lighting up, after the draft: the route lights from Tangier
+ * along the first `span` of the hold on the globe, by scroll. What is not lit
+ * yet shows at `unlit` of the line's colour (the draft's dim route is about
+ * 0.3 of the lit one).
+ */
+export const GLOBE_LIGHTING = { span: 0.75, unlit: 0.3 } as const;

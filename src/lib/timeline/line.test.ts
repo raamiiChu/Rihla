@@ -3,6 +3,7 @@ import type { CompiledDwell, LineState } from "./dwell";
 import {
   createLineTransition,
   getLineTransition,
+  getLitFraction,
   getStateWeight,
   type LineTransition,
 } from "./line";
@@ -244,5 +245,32 @@ describe("getStateWeight", () => {
 
   it("is 0 across two other states", () => {
     expect(getStateWeight(transition("path", "cloud", 0.5), "globe")).toBe(0);
+  });
+});
+
+describe("getLitFraction", () => {
+  const transition = (
+    from: LineState,
+    to: LineState,
+    t: number,
+  ): LineTransition => ({ stationIndex: 0, from, to, t });
+
+  it("is 0 on the way in and 1 on the way out", () => {
+    expect(getLitFraction(transition("cloud", "globe", 1), 0.5)).toBe(0);
+    expect(getLitFraction(transition("globe", "cloud", 0), 0.5)).toBe(1);
+  });
+
+  it("lights up along the first span of the hold, then stays lit", () => {
+    expect(getLitFraction(transition("globe", "globe", 0), 0.5)).toBe(0);
+    // Halfway through the span, smoothstep is 0.5.
+    expect(getLitFraction(transition("globe", "globe", 0.25), 0.5)).toBe(0.5);
+    expect(getLitFraction(transition("globe", "globe", 0.5), 0.5)).toBe(1);
+    expect(getLitFraction(transition("globe", "globe", 1), 0.5)).toBe(1);
+  });
+
+  it("throws on a span that is not positive", () => {
+    expect(() => getLitFraction(transition("globe", "globe", 0), 0)).toThrow(
+      RangeError,
+    );
   });
 });

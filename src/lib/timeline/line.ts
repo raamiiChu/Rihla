@@ -86,3 +86,31 @@ export const getStateWeight = (
     transition.t,
   );
 };
+
+/**
+ * How much of the globe's route is lit, 0–1, for the finale: it lights up
+ * along the first `span` of the hold on the globe (smoothstepped, so it
+ * starts and ends gently) and stays lit from then on. Scroll-driven: back up
+ * and it dims again. 0 on the way in, 1 on the way out. `span` is a share of
+ * the hold, above 0.
+ *
+ * @throws {RangeError} For a `span` that is not positive.
+ */
+export const getLitFraction = (
+  transition: LineTransition,
+  span: number,
+): number => {
+  if (!(span > 0)) {
+    throw new RangeError(`getLitFraction: span must be positive, got ${span}`);
+  }
+
+  if (transition.from !== "globe") {
+    return 0;
+  }
+
+  if (transition.to !== "globe") {
+    return 1;
+  }
+
+  return MathUtils.smoothstep(transition.t / span, 0, 1);
+};

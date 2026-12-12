@@ -8,6 +8,7 @@ import {
   type SpriteMaterial,
 } from "three";
 import {
+  GLOBE_LIGHTING,
   GLOBE_MARKER_BRIGHTNESS,
   GLOBE_MARKER_SIZE,
   GLOBE_MARKERS,
@@ -21,6 +22,7 @@ import {
 import {
   createLineTransition,
   getLineTransition,
+  getLitFraction,
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
@@ -52,7 +54,10 @@ const GlobeMarker = ({ id }: Props) => {
     const { progress } = useScrollStore.getState();
     getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
     const own = STATION_WEIGHTS[_transition.stationIndex].id === id;
-    const weight = own ? getStateWeight(_transition, "globe") : 0;
+    // Fez's marker waits for the route to light up all the way to it.
+    const reached =
+      id === "fez" ? getLitFraction(_transition, GLOBE_LIGHTING.span) : 1;
+    const weight = own ? getStateWeight(_transition, "globe") * reached : 0;
 
     sprite.visible = weight > 0;
     material.color.copy(color).multiplyScalar(GLOBE_MARKER_BRIGHTNESS * weight);

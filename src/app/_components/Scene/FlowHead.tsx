@@ -8,7 +8,11 @@ import {
   type Sprite,
   type SpriteMaterial,
 } from "three";
-import { GLOBE_FLOW, GLOBE_MARKER_BRIGHTNESS } from "@/data/globe";
+import {
+  GLOBE_FLOW,
+  GLOBE_LIGHTING,
+  GLOBE_MARKER_BRIGHTNESS,
+} from "@/data/globe";
 import {
   STATION_GLOBE_PLACEMENTS,
   STATION_GLOBE_ROUTES,
@@ -23,6 +27,7 @@ import { getFlowHead } from "@/lib/line/flow";
 import {
   createLineTransition,
   getLineTransition,
+  getLitFraction,
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
@@ -36,7 +41,8 @@ const RADIUS = STATION_GLOBE_PLACEMENTS[FLOW_STATION].scale;
 const _transition = createLineTransition();
 
 /**
- * The glow at the flow's head: a sprite that runs along the route in world
+ * The glow at the head of the finale's light, the front of the lighting up
+ * and then the flow's head: a sprite that runs along the route in world
  * space (the route is already placed there) while the finale's globe shows.
  * Gone when the head has run off the end, or under reduced motion.
  */
@@ -64,9 +70,16 @@ const FlowHead = () => {
       STATION_WEIGHTS[_transition.stationIndex].id === FLOW_STATION
         ? getStateWeight(_transition, "globe")
         : 0;
-    const head = reducedMotion.current
-      ? null
-      : getFlowHead(state.clock.elapsedTime, GLOBE_FLOW.timing);
+    // While the route lights up the head is its front; once lit, the flow's.
+    const lit = getLitFraction(_transition, GLOBE_LIGHTING.span);
+    let head: number | null;
+    if (lit < 1) {
+      head = lit > 0 ? lit : null;
+    } else {
+      head = reducedMotion.current
+        ? null
+        : getFlowHead(state.clock.elapsedTime, GLOBE_FLOW.timing);
+    }
 
     if (weight <= 0 || head === null || head > 1) {
       sprite.visible = false;
