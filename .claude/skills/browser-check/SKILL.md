@@ -52,10 +52,14 @@ lands beside it.
   and prints where `station from>to` changes; run it with
   `pnpm dlx tsx --tsconfig tsconfig.json <file>`. Aim at the middle of the
   step.
-- A CDP script that loads the page, waits for the scene, sets
-  `scrollTo(0, (scrollHeight - innerHeight) * progress)`, waits again and
-  captures works better than `--screenshot` here (the page needs about 30 s
-  to load under SwiftShader and 15 s after the scroll).
+- `shot.mjs` beside this file is that CDP script: it loads a path of the dev
+  server, waits for the scene (about 25 s under SwiftShader), then scrolls to a
+  fraction of the page (`--scroll=0.11`) and/or clicks a slider (`--slider=0.35`),
+  waits again (about 8 s) and writes one PNG. It works better than
+  `--screenshot` here. Run `node shot.mjs --out=<scratchpad>/a.png --path=lab/15` (no leading slash: Git Bash rewrites `/lab/15` into a Windows path and the page stays blank).
+- A lab demo's slider: click along its track (`--slider`). Keyboard `PageUp`
+  does not move it in headless Chrome, so a run of key presses leaves it at 0
+  and every shot looks the same; check the readout in the PNG.
 - Start the next shot a few seconds after the last one has exited: back-to-back
   launches fight over the debugging port and the second one fails silently,
   leaving no PNG. Check the files exist; retry the missing ones alone.
