@@ -4,7 +4,7 @@ import type { PathAheadOptions } from "@/lib/line/path";
 import { placePoints } from "@/lib/line/place";
 import { STATION_SHAPE_PLACEMENTS } from "./placements";
 import { RAIL_CURVE } from "./rail";
-import { STATION_SHAPES } from "./shapes";
+import { STATION_SHAPE_DOTS, STATION_SHAPES } from "./shapes";
 import { STOPS } from "./stops";
 import { STATION_WEIGHTS, type StationId } from "./timeline";
 
@@ -82,6 +82,36 @@ export const STATION_WORLD_SHAPES = Object.fromEntries(
     return [id, worldShape];
   }),
 ) as Record<StationId, WorldShape | null>;
+
+/**
+ * How bright the dots beside a shape are at their core, against 1 for Bloom's
+ * threshold. A first guess, to tune by eye.
+ */
+export const SHAPE_DOT_BRIGHTNESS = 1;
+
+/** How far a dot's glow spreads past its radius, in radii. */
+export const SHAPE_DOT_GLOW = 2;
+
+/** A station's dots in the world: centres and radii, placed with its shape. */
+export type WorldDots = {
+  /** `[x, y, z, …]` in world coordinates. */
+  points: Float32Array;
+  /** Per dot, in world units. */
+  radii: Float32Array;
+};
+
+/** Each station's dots beside its line placed in the world, once at load. */
+export const STATION_WORLD_DOTS = Object.fromEntries(
+  Object.entries(STATION_SHAPE_DOTS).map(([id, dots]) => {
+    const placement = STATION_SHAPE_PLACEMENTS[id as StationId];
+    const worldDots: WorldDots = {
+      points: placePoints(dots.points, placement),
+      radii: dots.radii.map((radius) => radius * placement.scale),
+    };
+
+    return [id, worldDots];
+  }),
+) as Partial<Record<StationId, WorldDots>>;
 
 /**
  * Each station's line colour in linear RGB (`Color` converts the sRGB hex),

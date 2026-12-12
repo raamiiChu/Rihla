@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { starPolygon } from "@/lib/shapes/star";
-import { normalize } from "./normalize";
+import { getNormalization, normalize } from "./normalize";
 
 /** Float32 keeps about 7 significant digits; 5 decimal places is safe. */
 const DIGITS = 5;
@@ -148,5 +148,34 @@ describe("normalize", () => {
 
   it("rejects an empty array", () => {
     expect(() => normalize(new Float32Array())).toThrow(RangeError);
+  });
+});
+
+describe("getNormalization", () => {
+  it("is what normalize applies to each point", () => {
+    const points = new Float32Array([2, 0, 0, 6, 2, 0, 2, 4, 0]);
+    const { center, scale } = getNormalization(points);
+    const normalized = normalize(points);
+    for (let i = 0; i < points.length; i++) {
+      expect(normalized[i]).toBeCloseTo((points[i] - center[i % 3]) * scale, 5);
+    }
+  });
+
+  it("takes the middle of the bounding box and fits the farthest point to 1", () => {
+    const { center, scale } = getNormalization(
+      new Float32Array([0, 0, 0, 4, 0, 0]),
+    );
+    expect(center).toEqual([2, 0, 0]);
+    expect(scale).toBeCloseTo(0.5, 6);
+  });
+
+  it("leaves the scale at 1 when every point coincides", () => {
+    expect(getNormalization(new Float32Array([1, 2, 3, 1, 2, 3])).scale).toBe(
+      1,
+    );
+  });
+
+  it("throws on no points", () => {
+    expect(() => getNormalization(new Float32Array(0))).toThrow(RangeError);
   });
 });

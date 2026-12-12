@@ -1,3 +1,4 @@
+import { concatPoints } from "@/lib/morph/concat";
 import { POINT_COUNT } from "@/lib/morph/constants";
 import type { GlyphData } from "@/lib/morph/glyph";
 import {
@@ -5,6 +6,7 @@ import {
   type LedInShape,
   prepareShapeWithLeadIn,
 } from "@/lib/morph/leadIn";
+import { getNormalization } from "@/lib/morph/normalize";
 import {
   CURVE_OVERSAMPLING,
   prepareShape,
@@ -110,6 +112,74 @@ const sail = (x: number, width: number, height: number): Float32Array[] => {
   ];
 };
 
+/** Two low waves, the second back from the right. */
+const MALDIVES_WAVES: Float32Array[] = [
+  part(
+    functionGraph(
+      -1.2,
+      1.2,
+      (x) => -0.2 + 0.11 * Math.sin(x * 7) + 0.05 * Math.sin(x * 17 + 1),
+    ),
+  ),
+  part(
+    functionGraph(
+      1.2,
+      -1.2,
+      (x) => -0.55 + 0.09 * Math.sin(x * 6 + 2) + 0.04 * Math.sin(x * 15),
+    ),
+  ),
+];
+
+/**
+ * The islands, as the design draft has them: `[x, y, radius]` in the waves'
+ * own coordinates, y up.
+ */
+const MALDIVES_ISLANDS = [
+  [-0.62, 0.38, 0.07],
+  [-0.1, 0.56, 0.045],
+  [0.42, 0.34, 0.09],
+  [0.86, 0.58, 0.04],
+  [-0.95, 0.62, 0.03],
+  [0.15, 0.78, 0.03],
+] as const;
+
+/** Dots that sit beside a station's line and light with it. */
+export type ShapeDots = {
+  /** Centres in the shape's normalised coordinates, `[x, y, z, …]`. */
+  points: Float32Array;
+  /** Each dot's radius, in the same units. */
+  radii: Float32Array;
+};
+
+/**
+ * Moves `[x, y, radius]` dots by the normalisation the line's `parts` went
+ * through, so they keep their place against it.
+ */
+const normalizeDots = (
+  dots: readonly (readonly [number, number, number])[],
+  parts: readonly Float32Array[],
+): ShapeDots => {
+  const { center, scale } = getNormalization(concatPoints(parts).points);
+
+  return {
+    points: new Float32Array(
+      dots.flatMap(([x, y]) => [
+        (x - center[0]) * scale,
+        (y - center[1]) * scale,
+        (0 - center[2]) * scale,
+      ]),
+    ),
+    radii: new Float32Array(dots.map(([, , radius]) => radius * scale)),
+  };
+};
+
+/**
+ * Stations with dots beside the line, by id. Where the line lights, they light.
+ */
+export const STATION_SHAPE_DOTS: Partial<Record<StationId, ShapeDots>> = {
+  maldives: normalizeDots(MALDIVES_ISLANDS, MALDIVES_WAVES),
+};
+
 /**
  * Each station's morph target, by id. The parameters start from the previews
  * on /lab/shapes; tune them there and copy the call back here.
@@ -147,24 +217,9 @@ export const STATION_SHAPE_SOURCES: Record<StationId, ShapeSource | null> = {
   },
   maldives: {
     kind: "parts",
-    // Two low waves, the second back from the right. The islands come as
-    // points later.
-    parts: [
-      part(
-        functionGraph(
-          -1.2,
-          1.2,
-          (x) => -0.2 + 0.11 * Math.sin(x * 7) + 0.05 * Math.sin(x * 17 + 1),
-        ),
-      ),
-      part(
-        functionGraph(
-          1.2,
-          -1.2,
-          (x) => -0.55 + 0.09 * Math.sin(x * 6 + 2) + 0.04 * Math.sin(x * 15),
-        ),
-      ),
-    ],
+    // Two low waves, the second back from the right. The islands are dots,
+    // in `STATION_SHAPE_DOTS` below.
+    parts: MALDIVES_WAVES,
   },
   quanzhou: {
     kind: "parts",

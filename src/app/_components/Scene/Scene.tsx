@@ -8,6 +8,7 @@ import FlowHead from "./FlowHead";
 import Globe from "./Globe";
 import GlobePoints from "./GlobePoints";
 import RailCamera from "./RailCamera";
+import ShapeDots from "./ShapeDots";
 import StarField from "./StarField";
 import StationBackground from "./StationBackground";
 import VisibleLine from "./VisibleLine";
@@ -20,6 +21,7 @@ const Scene = () => {
       <StarField />
 
       <VisibleLine />
+      <ShapeDots id="maldives" />
       <RailCamera />
 
       <Globe />
