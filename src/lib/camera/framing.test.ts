@@ -1,6 +1,12 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { getFraming, getViewOffset, type ShapeFraming } from "./framing";
+import {
+  type Framing,
+  getFraming,
+  getViewOffset,
+  lerpFraming,
+  type ShapeFraming,
+} from "./framing";
 import { getViewHeight } from "./placement";
 
 // Fractions exact in binary, so results compare with toBe.
@@ -149,5 +155,27 @@ describe("getViewOffset", () => {
     const above = new Vector3(0, unit, -10).project(camera);
     // min(0.25 × 1600, 0.5 × 800) = 400 pixels.
     expect(((above.y - centre.y) * size.height) / 2).toBeCloseTo(400, 6);
+  });
+});
+
+describe("lerpFraming", () => {
+  const a: Framing = { centerX: 0.25, centerY: 0.5, zoom: 1 };
+  const b: Framing = { centerX: 0.75, centerY: 0.25, zoom: 3 };
+  const out: Framing = { centerX: 0, centerY: 0, zoom: 0 };
+
+  it("returns a at 0 and b at 1", () => {
+    expect(lerpFraming(a, b, 0, out)).toEqual(a);
+    expect(lerpFraming(a, b, 1, out)).toEqual(b);
+  });
+
+  it("blends each field halfway at 0.5, into out", () => {
+    const result = lerpFraming(a, b, 0.5, out);
+    expect(result).toBe(out);
+    expect(result).toEqual({ centerX: 0.5, centerY: 0.375, zoom: 2 });
+  });
+
+  it("clamps t outside 0 to 1", () => {
+    expect(lerpFraming(a, b, -1, out)).toEqual(a);
+    expect(lerpFraming(a, b, 2, out)).toEqual(b);
   });
 });

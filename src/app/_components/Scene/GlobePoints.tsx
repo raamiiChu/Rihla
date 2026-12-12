@@ -1,13 +1,17 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import { CustomBlending, MaxEquation, type PointsMaterial } from "three";
+import { Color, CustomBlending, MaxEquation, type PointsMaterial } from "three";
 import {
   GLOBE_LAND_POINTS,
   GLOBE_POINT_BRIGHTNESS,
+  GLOBE_POINT_COLOR,
   GLOBE_POINT_SIZE,
 } from "@/data/globe";
-import { STATION_LINE_COLORS } from "@/data/line";
-import { STATION_DWELLS, STATION_RANGES } from "@/data/timeline";
+import {
+  STATION_DWELLS,
+  STATION_RANGES,
+  STATION_WEIGHTS,
+} from "@/data/timeline";
 import {
   createLineTransition,
   getLineTransition,
@@ -17,11 +21,13 @@ import { useScrollStore } from "@/stores/scroll";
 
 const _transition = createLineTransition();
 
+/** The dots' colour in linear RGB (`Color` converts the sRGB hex). Read only. */
+const POINT_COLOR = new Color(GLOBE_POINT_COLOR);
+
 /**
  * The dotted land: pixel-sized dots, Max blending and no depth write like the
  * glowing line, so the far side shows through unless the occluder hides it.
- * It fades by scaling the material's colour (black is unseen under Max), in
- * the line colour of the station whose dwell it is in.
+ * It fades by scaling the material's colour; black is unseen under Max.
  */
 const GlobePoints = () => {
   const materialRef = useRef<PointsMaterial>(null);
@@ -35,10 +41,13 @@ const GlobePoints = () => {
     const { progress } = useScrollStore.getState();
     getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
     const weight = getStateWeight(_transition, "globe");
+    const id = STATION_WEIGHTS[_transition.stationIndex].id;
+    const brightness =
+      id in GLOBE_POINT_BRIGHTNESS
+        ? GLOBE_POINT_BRIGHTNESS[id as keyof typeof GLOBE_POINT_BRIGHTNESS]
+        : 0;
 
-    material.color
-      .copy(STATION_LINE_COLORS[_transition.stationIndex])
-      .multiplyScalar(GLOBE_POINT_BRIGHTNESS * weight);
+    material.color.copy(POINT_COLOR).multiplyScalar(brightness * weight);
   });
 
   return (

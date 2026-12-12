@@ -1,40 +1,76 @@
 import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
+import { GLOBE_FACING, GLOBE_FRAMING, GLOBE_PLACEMENT } from "@/data/globe";
 import { CAMERA_FOV, RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import {
   SHAPE_FRAMING,
   SHAPE_PLACEMENT,
+  STATION_DWELLS,
   STATION_RANGES,
+  STATION_WEIGHTS,
 } from "@/data/timeline";
-import { getFraming, getViewOffset } from "@/lib/camera/framing";
+import {
+  type Framing,
+  getFraming,
+  getViewOffset,
+  lerpFraming,
+} from "@/lib/camera/framing";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
+import {
+  createLineTransition,
+  getLineTransition,
+  getStateWeight,
+} from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
 
 const cameraState = createCameraState();
+const _transition = createLineTransition();
+const _framing: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+
+/** Whether `id` is a station whose dwell shows the globe. */
+const hasGlobe = (id: string): id is keyof typeof GLOBE_FACING =>
+  id in GLOBE_FACING;
 
 const RailCamera = () => {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const size = useThree((state) => state.size);
 
-  // Runs after drei's layout effect sets the aspect.
-  useLayoutEffect(() => {
-    const camera = cameraRef.current;
-    if (!camera || size.width === 0 || size.height === 0) {
-      return;
+  // Fixed until the Arabic interface: the scene must not read the locale.
+  const framings = useMemo(() => {
+    if (size.width === 0 || size.height === 0) {
+      return null;
     }
 
-    // Fixed until the Arabic interface: the scene must not read the locale.
-    const framing = getFraming(
-      size,
-      "ltr",
-      SHAPE_FRAMING,
-      SHAPE_PLACEMENT.heightFraction,
-    );
-    const { x, y } = getViewOffset(size, framing);
+    const globe = (id: keyof typeof GLOBE_FACING) =>
+      getFraming(
+        size,
+        "ltr",
+        GLOBE_FRAMING[id],
+        GLOBE_PLACEMENT.heightFraction,
+      );
 
+    return {
+      shape: getFraming(
+        size,
+        "ltr",
+        SHAPE_FRAMING,
+        SHAPE_PLACEMENT.heightFraction,
+      ),
+      globes: { tangier: globe("tangier"), fez: globe("fez") },
+    };
+  }, [size]);
+
+  // The weight and station last applied, so a still camera does not rebuild
+  // the projection. The station matters too: a jump can go from one globe at
+  // full weight straight to the other.
+  const appliedWeight = useRef(Number.NaN);
+  const appliedIndex = useRef(-1);
+
+  const applyFraming = (camera: THREE.PerspectiveCamera, framing: Framing) => {
+    const { x, y } = getViewOffset(size, framing);
     camera.zoom = framing.zoom;
     camera.setViewOffset(
       size.width,
@@ -45,7 +81,13 @@ const RailCamera = () => {
       size.height,
     );
     camera.updateProjectionMatrix();
-  }, [size]);
+  };
+
+  // Runs after drei's layout effect sets the aspect; a resize forces a redraw.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `framings` changes with `size`, and a resize must reapply
+  useLayoutEffect(() => {
+    appliedWeight.current = Number.NaN;
+  }, [framings]);
 
   useFrame(() => {
     const { progress } = useScrollStore.getState();
@@ -53,6 +95,25 @@ const RailCamera = () => {
 
     if (!camera) {
       return;
+    }
+
+    if (framings) {
+      getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+      const id = STATION_WEIGHTS[_transition.stationIndex].id;
+      const weight = hasGlobe(id) ? getStateWeight(_transition, "globe") : 0;
+
+      if (
+        weight !== appliedWeight.current ||
+        _transition.stationIndex !== appliedIndex.current
+      ) {
+        appliedWeight.current = weight;
+        appliedIndex.current = _transition.stationIndex;
+        const target = hasGlobe(id) ? framings.globes[id] : framings.shape;
+        applyFraming(
+          camera,
+          lerpFraming(framings.shape, target, weight, _framing),
+        );
+      }
     }
 
     const railProgress = getRailProgress(

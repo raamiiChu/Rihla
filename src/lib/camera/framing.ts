@@ -84,3 +84,22 @@ export const getViewOffset = (
   x: width * (0.5 - centerX),
   y: height * (0.5 - centerY),
 });
+
+/**
+ * Blends two framings, `t` from 0 (all `a`) to 1 (all `b`), into `out`.
+ * Called every frame, so it writes into `out` rather than allocating.
+ * `t` is clamped to 0–1.
+ */
+export const lerpFraming = (
+  a: Framing,
+  b: Framing,
+  t: number,
+  out: Framing,
+): Framing => {
+  const k = Math.min(1, Math.max(0, t));
+  out.centerX = a.centerX + (b.centerX - a.centerX) * k;
+  out.centerY = a.centerY + (b.centerY - a.centerY) * k;
+  out.zoom = a.zoom + (b.zoom - a.zoom) * k;
+
+  return out;
+};

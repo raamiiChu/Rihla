@@ -9,6 +9,7 @@ import {
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { GLOBE_ROUTE_BRIGHTNESS } from "@/data/globe";
 import {
   LINE_BRIGHTNESS,
   LINE_WIDTH,
@@ -220,7 +221,16 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
       line.material =
         _mix.source === "globe" ? materials.pixel : materials.world;
     }
-    line.material.color.setScalar(LINE_BRIGHTNESS * _mix.brightness);
+    // The route's own brightness on the globe: dim in the prologue.
+    const routeBrightness =
+      _mix.source === "globe" && globeRoute
+        ? GLOBE_ROUTE_BRIGHTNESS[
+            stationId as keyof typeof GLOBE_ROUTE_BRIGHTNESS
+          ]
+        : 1;
+    line.material.color.setScalar(
+      LINE_BRIGHTNESS * _mix.brightness * routeBrightness,
+    );
   });
 
   return <primitive object={line} frustumCulled={false} />;

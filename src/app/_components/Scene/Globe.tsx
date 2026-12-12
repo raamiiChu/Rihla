@@ -5,6 +5,8 @@ import { GLOBE_FACING } from "@/data/globe";
 import { STATION_GLOBE_PLACEMENTS } from "@/data/placements";
 import { STATION_WEIGHTS } from "@/data/timeline";
 import { useScrollStore } from "@/stores/scroll";
+import GlobeGlow from "./GlobeGlow";
+import GlobeMarker from "./GlobeMarker";
 import GlobeOccluder from "./GlobeOccluder";
 import GlobePoints from "./GlobePoints";
 
@@ -37,8 +39,11 @@ const Globe = () => {
 
   return (
     <group ref={groupRef}>
+      <GlobeGlow />
       <GlobePoints />
       <GlobeOccluder />
+      <GlobeMarker id="tangier" />
+      <GlobeMarker id="fez" />
     </group>
   );
 };

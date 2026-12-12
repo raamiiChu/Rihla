@@ -14,7 +14,7 @@ import land from "world-atlas/land-110m.json";
 import { samplePoints } from "./lib/globe";
 
 /** How many Fibonacci-sphere candidates to test; roughly 30% land on Earth. */
-const CANDIDATE_COUNT = 20_000;
+const CANDIDATE_COUNT = 30_000;
 
 const OUT_FILE = "src/data/globe-points.json";
 
