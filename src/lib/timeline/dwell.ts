@@ -29,11 +29,6 @@ export type DwellSequence = {
   steps: readonly [DwellStep, ...DwellStep[]];
 };
 
-/** The state a dwell ends on: where its last step goes. */
-export const getFinalState = (sequence: DwellSequence): LineState => {
-  return sequence.steps[sequence.steps.length - 1].to;
-};
-
 /**
  * A dwell sequence laid out for lookup every frame: step i runs from
  * `states[i]` to `states[i + 1]` and takes `weights[i]`, so there is always

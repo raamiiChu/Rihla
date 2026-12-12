@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileDwellSequence, getFinalState } from "@/lib/timeline/dwell";
+import { compileDwellSequence } from "@/lib/timeline/dwell";
 import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
 import {
   getDwellSequence,
@@ -27,7 +27,7 @@ describe("dwell sequences", () => {
     it.each(STATION_WEIGHTS.slice(0, -1))(
       "$id ends on the path, going out on a flight",
       ({ id }) => {
-        expect(getFinalState(getDwellSequence(id))).toBe("path");
+        expect(getDwellSequence(id).steps.at(-1)?.to).toBe("path");
       },
     );
   });
@@ -38,7 +38,7 @@ describe("dwell sequences", () => {
     });
 
     it("closes on the calligraphy, the last station's shape", () => {
-      expect(getFinalState(getDwellSequence(LAST.id))).toBe("shape");
+      expect(getDwellSequence(LAST.id).steps.at(-1)?.to).toBe("shape");
     });
 
     it("passes through the globe before the calligraphy", () => {

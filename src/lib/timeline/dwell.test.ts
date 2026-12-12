@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   compileDwellSequence,
   type DwellSequence,
-  getFinalState,
   getSettleFraction,
 } from "./dwell";
 
@@ -17,58 +16,6 @@ describe("DwellSequence", () => {
     };
 
     expect(empty.steps).toHaveLength(0);
-  });
-});
-
-describe("getFinalState", () => {
-  it("is where a single step goes", () => {
-    expect(
-      getFinalState({ from: "globe", steps: [{ to: "cloud", weight: 1 }] }),
-    ).toBe("cloud");
-  });
-
-  it("is where the last step goes, not the first", () => {
-    expect(
-      getFinalState({
-        from: "path",
-        steps: [
-          { to: "cloud", weight: 1 },
-          { to: "shape", weight: 1 },
-          { to: "cloud", weight: 1 },
-          { to: "path", weight: 1 },
-        ],
-      }),
-    ).toBe("path");
-  });
-
-  it("is the held state when the dwell ends on a hold", () => {
-    expect(
-      getFinalState({
-        from: "path",
-        steps: [
-          { to: "shape", weight: 1 },
-          { to: "shape", weight: 3 },
-        ],
-      }),
-    ).toBe("shape");
-  });
-
-  it("is the starting state when every step holds", () => {
-    expect(
-      getFinalState({ from: "globe", steps: [{ to: "globe", weight: 2 }] }),
-    ).toBe("globe");
-  });
-
-  it("ignores the weights, even a zero one at the end", () => {
-    expect(
-      getFinalState({
-        from: "path",
-        steps: [
-          { to: "cloud", weight: 1 },
-          { to: "path", weight: 0 },
-        ],
-      }),
-    ).toBe("path");
   });
 });
 
@@ -114,10 +61,8 @@ describe("compileDwellSequence", () => {
     ).toEqual({ states: ["globe", "globe"], weights: [2] });
   });
 
-  it("ends on the sequence's final state", () => {
-    expect(compileDwellSequence(SEQUENCE).states.at(-1)).toBe(
-      getFinalState(SEQUENCE),
-    );
+  it("ends on where the last step goes", () => {
+    expect(compileDwellSequence(SEQUENCE).states.at(-1)).toBe("path");
   });
 });
 
