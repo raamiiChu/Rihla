@@ -17,6 +17,7 @@ import {
   STATION_WORLD_SHAPES,
   type WidthMode,
 } from "@/data/line";
+import { STATION_GLOBE_ROUTES } from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import {
   STATION_DWELLS,
@@ -142,12 +143,23 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
       return;
     }
 
-    // Choose the points. getLineMix only picks "shape" when there is one;
-    // checking worldShape again lets TypeScript narrow it.
+    // Choose the points. getLineMix only picks "shape" when there is one, and
+    // "globe" only in a dwell that has the route; checking again lets
+    // TypeScript narrow them.
+    const stationId = STATION_WEIGHTS[stationIndex].id;
+    const globeRoute =
+      stationId in STATION_GLOBE_ROUTES
+        ? STATION_GLOBE_ROUTES[stationId as keyof typeof STATION_GLOBE_ROUTES]
+        : null;
+
     let points: Float32Array;
     let closed: boolean;
     let dimming: Float32Array | null;
-    if (_mix.source === "shape" && worldShape) {
+    if (_mix.source === "globe" && globeRoute) {
+      points = globeRoute;
+      closed = false;
+      dimming = null;
+    } else if (_mix.source === "shape" && worldShape) {
       points = worldShape.points;
       closed = worldShape.closed;
       dimming = worldShape.dimming;
@@ -200,6 +212,14 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
     }
     colors.data.needsUpdate = true;
 
+    // The globe is drawn in pixel widths, the abstract space in world units.
+    // The line is dark between the two (the cloud), so the swap is unseen;
+    // both materials were drawn in the warm-up, so it costs no compile.
+    // Not during the warm-up, which is trying each material in turn.
+    if (warmUpFrame.current > Object.keys(materials).length) {
+      line.material =
+        _mix.source === "globe" ? materials.pixel : materials.world;
+    }
     line.material.color.setScalar(LINE_BRIGHTNESS * _mix.brightness);
   });
 

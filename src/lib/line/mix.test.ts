@@ -70,11 +70,41 @@ describe("getLineMix", () => {
     });
   });
 
+  it("draws the globe's route at full brightness while it holds", () => {
+    expect(mixOf("globe", "globe", 0.5)).toEqual({
+      source: "globe",
+      brightness: 1,
+    });
+  });
+
+  it("fades the globe out to the cloud and in from it", () => {
+    expect(mixOf("globe", "cloud", 0.25)).toEqual({
+      source: "globe",
+      brightness: 0.75,
+    });
+    expect(mixOf("cloud", "globe", 0.75)).toEqual({
+      source: "globe",
+      brightness: 0.75,
+    });
+  });
+
+  it("keeps the globe's points at the dark end of a fade", () => {
+    expect(mixOf("globe", "cloud", 1)).toEqual({
+      source: "globe",
+      brightness: 0,
+    });
+  });
+
   it("is dark with no source between dark states", () => {
-    const dark = { source: null, brightness: 0 };
-    expect(mixOf("globe", "globe", 0.5)).toEqual(dark);
-    expect(mixOf("globe", "cloud", 0.5)).toEqual(dark);
-    expect(mixOf("cloud", "globe", 0.5)).toEqual(dark);
+    expect(mixOf("cloud", "cloud", 0.5)).toEqual({
+      source: null,
+      brightness: 0,
+    });
+  });
+
+  it("switches source halfway from the globe to the path", () => {
+    expect(mixOf("globe", "path", 0.25).source).toBe("globe");
+    expect(mixOf("globe", "path", 0.5).source).toBe("path");
   });
 
   it("treats the shape as dark when the station has none", () => {

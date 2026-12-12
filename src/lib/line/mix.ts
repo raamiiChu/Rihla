@@ -3,7 +3,7 @@ import type { LineState } from "@/lib/timeline/dwell";
 import type { LineTransition } from "@/lib/timeline/line";
 
 /** The states that have points of their own to draw, for now. */
-export type LitState = Extract<LineState, "path" | "shape">;
+export type LitState = Extract<LineState, "path" | "shape" | "globe">;
 
 /**
  * What the line draws this frame: whose points, and how bright. Written into
@@ -23,15 +23,15 @@ export const createLineMix = (): LineMix => ({
 
 /** Whether `state` has points to draw: a type predicate, so a `true` narrows it. */
 const isLit = (state: LineState, hasShape: boolean): state is LitState =>
-  state === "path" || (state === "shape" && hasShape);
+  state === "path" || state === "globe" || (state === "shape" && hasShape);
 
 /**
- * Turns a transition into a mix, until the point cloud (unit 15) and the
- * globe (milestone #12) have points of their own:
+ * Turns a transition into a mix, until the point cloud (unit 15) has points
+ * of its own:
  *
- * - `path` and `shape` are lit, at brightness 1; `cloud` and `globe` are
- *   dark, at 0. A `shape` is dark too when the station has none
- *   (`hasShape` false).
+ * - `path`, `shape` and `globe` are lit, at brightness 1; `cloud` is dark,
+ *   at 0. A `shape` is dark too when the station has none (`hasShape`
+ *   false).
  * - Brightness goes linearly from `from`'s to `to`'s over `t`.
  * - The points come from whichever end is lit. When both are, and they
  *   differ, they switch halfway: `from` while `t` < 0.5, then `to`. The
