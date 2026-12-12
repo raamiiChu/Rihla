@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
 import {
+  GLOBE_ARRIVAL_FRAMING,
   GLOBE_DIVE_FRAMING,
   GLOBE_FACING,
   GLOBE_FRAMING,
@@ -21,20 +22,24 @@ import {
   getFraming,
   getViewOffset,
   lerpFraming,
+  type ShapeFraming,
 } from "@/lib/camera/framing";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
 import {
+  createGlobeCamera,
   createLineTransition,
-  getLeavingFraction,
+  getGlobeCamera,
   getLineTransition,
-  getShapeBlend,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
 
 const cameraState = createCameraState();
 const _transition = createLineTransition();
 const _framing: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+/** Marks the shapes' framing alone as applied, off the globe stations. */
+const SHAPES_ONLY = -1;
+const _camera = createGlobeCamera();
 const _globeFraming: Framing = { centerX: 0, centerY: 0, zoom: 1 };
 
 /** Whether `id` is a station whose dwell shows the globe. */
@@ -59,20 +64,28 @@ const RailCamera = () => {
         GLOBE_PLACEMENT.heightFraction,
       );
 
-    // Where the camera ends up going down on a globe; a globe with no dive
-    // keeps its own framing.
-    const dive = (id: keyof typeof GLOBE_FACING) =>
+    // Where the camera goes down to on leaving a globe, and comes back from
+    // on returning to it; a globe with neither keeps its own framing.
+    const other = (
+      id: keyof typeof GLOBE_FACING,
+      overrides: Partial<Record<keyof typeof GLOBE_FACING, ShapeFraming>>,
+    ) =>
       getFraming(
         size,
         "ltr",
-        id in GLOBE_DIVE_FRAMING
-          ? GLOBE_DIVE_FRAMING[id as keyof typeof GLOBE_DIVE_FRAMING]
-          : GLOBE_FRAMING[id],
+        overrides[id] ?? GLOBE_FRAMING[id],
         GLOBE_PLACEMENT.heightFraction,
       );
 
     return {
-      dives: { tangier: dive("tangier"), fez: dive("fez") },
+      dives: {
+        tangier: other("tangier", GLOBE_DIVE_FRAMING),
+        fez: other("fez", GLOBE_DIVE_FRAMING),
+      },
+      arrivals: {
+        tangier: other("tangier", GLOBE_ARRIVAL_FRAMING),
+        fez: other("fez", GLOBE_ARRIVAL_FRAMING),
+      },
       shape: getFraming(
         size,
         "ltr",
@@ -86,8 +99,7 @@ const RailCamera = () => {
   // The weight and station last applied, so a still camera does not rebuild
   // the projection. The station matters too: a jump can go from one globe at
   // full weight straight to the other.
-  const appliedWeight = useRef(Number.NaN);
-  const appliedLeaving = useRef(Number.NaN);
+  const appliedCamera = useRef(createGlobeCamera());
   const appliedIndex = useRef(-1);
 
   const applyFraming = (camera: THREE.PerspectiveCamera, framing: Framing) => {
@@ -107,8 +119,7 @@ const RailCamera = () => {
   // Runs after drei's layout effect sets the aspect; a resize forces a redraw.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `framings` changes with `size`, and a resize must reapply
   useLayoutEffect(() => {
-    appliedWeight.current = Number.NaN;
-    appliedLeaving.current = Number.NaN;
+    appliedCamera.current.shape = Number.NaN;
   }, [framings]);
 
   useFrame(() => {
@@ -122,30 +133,42 @@ const RailCamera = () => {
     if (framings) {
       getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
       const id = STATION_WEIGHTS[_transition.stationIndex].id;
-      // Leaving the globe, the camera goes down on it while it breaks up, and
-      // only then eases back to the shapes' framing.
-      const blend = hasGlobe(id) ? getShapeBlend(_transition) : 1;
-      const leaving = hasGlobe(id)
-        ? getLeavingFraction(_transition, "globe")
-        : 0;
+      // Around a globe the camera comes back from `arrival`, holds the globe's
+      // framing, goes down to `dive` and eases back to the shapes' framing.
+      const globeCamera = hasGlobe(id)
+        ? getGlobeCamera(_transition, _camera)
+        : null;
 
-      if (
-        blend !== appliedWeight.current ||
-        leaving !== appliedLeaving.current ||
-        _transition.stationIndex !== appliedIndex.current
-      ) {
-        appliedWeight.current = blend;
-        appliedLeaving.current = leaving;
+      const applied = appliedCamera.current;
+      const changed = globeCamera
+        ? globeCamera.shape !== applied.shape ||
+          globeCamera.dive !== applied.dive ||
+          globeCamera.arrival !== applied.arrival
+        : applied.shape !== SHAPES_ONLY;
+      if (changed || _transition.stationIndex !== appliedIndex.current) {
         appliedIndex.current = _transition.stationIndex;
-        if (hasGlobe(id)) {
+        if (globeCamera && hasGlobe(id)) {
+          Object.assign(applied, globeCamera);
           lerpFraming(
             framings.globes[id],
             framings.dives[id],
-            leaving,
+            globeCamera.dive,
             _globeFraming,
           );
-          lerpFraming(_globeFraming, framings.shape, blend, _framing);
+          lerpFraming(
+            _globeFraming,
+            framings.arrivals[id],
+            globeCamera.arrival,
+            _globeFraming,
+          );
+          lerpFraming(
+            _globeFraming,
+            framings.shape,
+            globeCamera.shape,
+            _framing,
+          );
         } else {
+          applied.shape = SHAPES_ONLY;
           Object.assign(_framing, framings.shape);
         }
         applyFraming(camera, _framing);

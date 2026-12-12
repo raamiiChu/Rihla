@@ -191,7 +191,28 @@ export const GLOBE_DIVE_FRAMING = {
       center: { x: 0.6, y: 0.98 },
       scale: { ofWidth: 0.55 },
     },
-    portrait: { center: { x: 0.6, y: 0.62 }, scale: { ofWidth: 1.05 } },
+    portrait: {
+      center: { x: 0.6, y: 0.62 },
+      scale: { ofWidth: 1.05 },
+    },
+  },
+} as const satisfies Partial<Record<keyof typeof GLOBE_FACING, ShapeFraming>>;
+
+/**
+ * Where the camera comes back from as the globe returns, the dive run
+ * backwards: close above the globe, pulling back as the dots gather (the
+ * finale's globe only).
+ */
+export const GLOBE_ARRIVAL_FRAMING = {
+  fez: {
+    landscape: {
+      center: { x: 0.5, y: 0.95 },
+      scale: { ofWidth: 0.5 },
+    },
+    portrait: {
+      center: { x: 0.5, y: 0.7 },
+      scale: { ofWidth: 1 },
+    },
   },
 } as const satisfies Partial<Record<keyof typeof GLOBE_FACING, ShapeFraming>>;
 

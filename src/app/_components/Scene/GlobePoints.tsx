@@ -22,8 +22,8 @@ import {
 import { applyScatter, createScatter } from "@/lib/globe/scatter";
 import {
   createLineTransition,
-  getLeavingFraction,
   getLineTransition,
+  getScatterAmount,
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
@@ -36,8 +36,9 @@ const POINT_COLOR = new Color(GLOBE_POINT_COLOR);
 /**
  * The dotted land: pixel-sized dots, Max blending and no depth write like the
  * glowing line, so the far side shows through unless the occluder hides it.
- * It fades by scaling the material's colour; black is unseen under Max. When
- * the globe is left the dots drift apart, one after another, into a cloud.
+ * It fades by scaling the material's colour; black is unseen under Max. The
+ * dots drift apart into a cloud as the globe is left and gather again as it
+ * returns.
  */
 const GlobePoints = () => {
   const materialRef = useRef<PointsMaterial>(null);
@@ -76,7 +77,7 @@ const GlobePoints = () => {
 
     material.color.copy(POINT_COLOR).multiplyScalar(brightness * weight);
 
-    const amount = getLeavingFraction(_transition, "globe");
+    const amount = getScatterAmount(_transition);
     const attribute = attributeRef.current;
     if (attribute && amount !== appliedScatter.current) {
       applyScatter(GLOBE_LAND_POINTS, scatter, amount, positions);

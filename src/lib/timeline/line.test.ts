@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { CompiledDwell, LineState } from "./dwell";
 import {
+  createGlobeCamera,
   createLineTransition,
-  getLeavingFraction,
+  getGlobeCamera,
   getLineTransition,
   getLitFraction,
-  getShapeBlend,
+  getScatterAmount,
   getStateWeight,
   type LineTransition,
 } from "./line";
@@ -277,57 +278,78 @@ describe("getLitFraction", () => {
   });
 });
 
-describe("getLeavingFraction", () => {
+describe("getScatterAmount", () => {
   const transition = (
     from: LineState,
     to: LineState,
     t: number,
   ): LineTransition => ({ stationIndex: 0, from, to, t });
 
-  it("follows t over a step that leaves the state", () => {
-    expect(
-      getLeavingFraction(transition("globe", "cloud", 0.25), "globe"),
-    ).toBe(0.25);
+  it("grows over the step that leaves the globe", () => {
+    expect(getScatterAmount(transition("globe", "cloud", 0.25))).toBe(0.25);
   });
 
-  it("is 0 while holding, entering or elsewhere", () => {
-    expect(getLeavingFraction(transition("globe", "globe", 0.5), "globe")).toBe(
-      0,
-    );
-    expect(getLeavingFraction(transition("cloud", "globe", 0.5), "globe")).toBe(
-      0,
-    );
-    expect(getLeavingFraction(transition("path", "cloud", 0.5), "globe")).toBe(
-      0,
-    );
+  it("shrinks over the step that enters the globe", () => {
+    expect(getScatterAmount(transition("cloud", "globe", 0.25))).toBe(0.75);
+  });
+
+  it("is 0 while holding and elsewhere", () => {
+    expect(getScatterAmount(transition("globe", "globe", 0.5))).toBe(0);
+    expect(getScatterAmount(transition("path", "cloud", 0.5))).toBe(0);
   });
 });
 
-describe("getShapeBlend", () => {
-  const transition = (
-    from: LineState,
-    to: LineState,
-    t: number,
-  ): LineTransition => ({ stationIndex: 0, from, to, t });
+describe("getGlobeCamera", () => {
+  const camera = (from: LineState, to: LineState, t: number) =>
+    getGlobeCamera({ stationIndex: 0, from, to, t }, createGlobeCamera());
 
-  it("eases from the shapes' framing to the globe's as the globe comes in", () => {
-    expect(getShapeBlend(transition("cloud", "globe", 0))).toBe(1);
-    expect(getShapeBlend(transition("cloud", "globe", 0.75))).toBe(0.25);
+  it("eases to the arrival framing while the line becomes a cloud", () => {
+    expect(camera("path", "cloud", 0.25)).toEqual({
+      shape: 0.75,
+      dive: 0,
+      arrival: 1,
+    });
   });
 
-  it("holds the globe's framing on the globe and while leaving it", () => {
-    expect(getShapeBlend(transition("globe", "globe", 0.5))).toBe(0);
-    expect(getShapeBlend(transition("globe", "cloud", 0.5))).toBe(0);
+  it("comes in from the arrival framing as the globe arrives", () => {
+    expect(camera("cloud", "globe", 0.25)).toEqual({
+      shape: 0,
+      dive: 0,
+      arrival: 0.75,
+    });
   });
 
-  it("eases back to the shapes' framing once the cloud has formed", () => {
-    expect(getShapeBlend(transition("cloud", "path", 0.25))).toBe(0.25);
-    expect(getShapeBlend(transition("cloud", "shape", 1))).toBe(1);
+  it("keeps the globe's own framing while it holds", () => {
+    expect(camera("globe", "globe", 0.5)).toEqual({
+      shape: 0,
+      dive: 0,
+      arrival: 0,
+    });
   });
 
-  it("is the shapes' framing everywhere else", () => {
-    expect(getShapeBlend(transition("path", "path", 0.5))).toBe(1);
-    expect(getShapeBlend(transition("shape", "cloud", 0.5))).toBe(1);
-    expect(getShapeBlend(transition("path", "cloud", 0.5))).toBe(1);
+  it("goes down as the globe is left and eases back after the cloud forms", () => {
+    expect(camera("globe", "cloud", 0.5)).toEqual({
+      shape: 0,
+      dive: 0.5,
+      arrival: 0,
+    });
+    expect(camera("cloud", "path", 0.25)).toEqual({
+      shape: 0.25,
+      dive: 1,
+      arrival: 0,
+    });
+  });
+
+  it("is the shapes' framing in a flight or a shape", () => {
+    expect(camera("path", "path", 0.5)).toEqual({
+      shape: 1,
+      dive: 0,
+      arrival: 0,
+    });
+    expect(camera("shape", "cloud", 0.5)).toEqual({
+      shape: 1,
+      dive: 0,
+      arrival: 0,
+    });
   });
 });

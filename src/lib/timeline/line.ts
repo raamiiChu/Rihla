@@ -116,36 +116,72 @@ export const getLitFraction = (
 };
 
 /**
- * How far `state` is being left in `transition`, 0–1: 0 until a step leaves
- * it, then `t` over that step. The globe breaking up and the camera going
- * down on it both follow this.
+ * How far the globe's dots are scattered in `transition`, 0–1: 0 for the whole
+ * globe, 1 for a cloud. They drift apart over the step that leaves the globe
+ * and gather again over the step that enters it.
  */
-export const getLeavingFraction = (
-  transition: LineTransition,
-  state: LineState,
-): number => {
-  return transition.from === state && transition.to !== state
-    ? transition.t
-    : 0;
-};
-
-/**
- * How much of the shape framing the camera wears in `transition`, 0–1, where
- * 0 is the globe's framing (with its dive) and 1 is the shapes'. It eases to
- * the globe's as the globe comes in, holds it, and keeps it while the globe is
- * left, so the camera can go down on a globe that is breaking up; only once
- * the cloud has formed does it ease back to the shapes' on the next step.
- */
-export const getShapeBlend = (transition: LineTransition): number => {
+export const getScatterAmount = (transition: LineTransition): number => {
   const { from, to, t } = transition;
+
+  if (from === "globe" && to !== "globe") {
+    return t;
+  }
 
   if (to === "globe" && from !== "globe") {
     return 1 - t;
   }
 
-  if (from === "globe") {
-    return 0;
+  return 0;
+};
+
+/**
+ * How the camera is framed on a globe, as shares of each framing: `shape`
+ * of the shapes' framing, `dive` of the framing the camera goes down to when
+ * it leaves the globe, `arrival` of the one it comes back from when it returns.
+ * The globe's own framing is what is left of all of them.
+ */
+export type GlobeCamera = { shape: number; dive: number; arrival: number };
+
+export const createGlobeCamera = (): GlobeCamera => ({
+  shape: 1,
+  dive: 0,
+  arrival: 0,
+});
+
+/**
+ * The camera's framing around a globe, step by step:
+ * - the shapes' framing before it (a flight, a shape), easing to the arrival
+ *   framing while the line becomes a cloud;
+ * - arrival to the globe's own as the globe comes in;
+ * - the globe's own while it holds;
+ * - down to the dive framing as it is left, held there while it breaks up,
+ *   and only once the cloud has formed easing back to the shapes'.
+ * Writes into `out` and returns it.
+ */
+export const getGlobeCamera = (
+  transition: LineTransition,
+  out: GlobeCamera,
+): GlobeCamera => {
+  const { from, to, t } = transition;
+  out.shape = 0;
+  out.dive = 0;
+  out.arrival = 0;
+
+  if (to === "globe" && from !== "globe") {
+    out.arrival = 1 - t;
+  } else if (from === "globe" && to === "globe") {
+    // Holding: the globe's own framing.
+  } else if (from === "globe") {
+    out.dive = t;
+  } else if (from === "cloud") {
+    out.dive = 1;
+    out.shape = t;
+  } else if (from === "path" && to === "cloud") {
+    out.arrival = 1;
+    out.shape = 1 - t;
+  } else {
+    out.shape = 1;
   }
 
-  return from === "cloud" ? t : 1;
+  return out;
 };
