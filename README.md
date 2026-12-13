@@ -30,7 +30,7 @@ The camera pulls back to the globe, where the whole route lights up.
 - At each stop the line gathers into a shape, then spreads out and carries on
 - Each stop's dwell section shows its copy and a quotation from the Arabic original
 - A SKIP button moves to the next stop, and the station bar at the bottom jumps to any stop
-- British English (`en-GB`) and Traditional Chinese (`zh-TW`), switchable on the fly
+- British English (`en-GB`), Traditional Chinese (`zh-TW`) and Arabic (`ar`, right to left), switchable on the fly
 - Respects the system's reduced-motion setting
 
 ## My Role
@@ -108,7 +108,7 @@ src/lib/          pure functions: camera, timeline, line morphing, globe and sha
 src/stores/       scroll state (zustand)
 src/hooks/        custom hooks
 src/i18n/         locale detection and next-intl setup
-messages/         copy in en-GB and zh-TW
+messages/         copy in en-GB, zh-TW and ar
 scripts/          build-data and practice scripts
 assets/           fonts and calligraphy test files used by the build scripts
 ```

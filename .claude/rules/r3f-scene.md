@@ -46,7 +46,7 @@ paths:
 
 - 含 `<Canvas>` 的元件必須是 client component。
   - `dynamic(..., { ssr: false })` 只能在 client component 中呼叫（Next.js 15 起在 Server Component 中會報錯）：建立一個 `'use client'` 包裝元件，在其中呼叫 `dynamic` 載入場景，`page.tsx` 再引入這個包裝元件。
-- **3D 元件不可依賴 locale**：不可把 locale 當作 `<Canvas>` 或場景元件的 `key` 或 props，避免切換語言時場景重建。
+- **3D 元件不可依賴 locale**：不可把 locale 當作 `<Canvas>` 或場景元件的 `key` 或 props，避免切換語言時場景重建。需要書寫方向時用 `useDocumentDirection`（讀 `<html dir>`），見 `camera.md`。
 - **`<threeLine>` 必須先 `extend({ ThreeLine: Line })`**：R3F 9.8.2 只在建立物件時去掉 `three` 前綴，更新時（`commitUpdate`）直接以 `threeLine` 查 catalogue，第一次 render 正常，元件一 re-render 就丟出「ThreeLine is not part of the THREE namespace」，並連鎖引發 `removeChild` 等錯誤。
   - `extend` 寫在使用 `<threeLine>` 的檔案的模組層級，不可寫在 `page.tsx`（Server Component 的程式碼不會進入瀏覽器）。
 - **`<shaderMaterial uniforms={…}>` 的 uniforms 會被複製**：R3F 9.8.2 的 `applyProps` 對 `ShaderMaterial` 的 `uniforms` 特別處理，把每個 uniform 以 `Object.assign` 或 `{ ...uniform }` 複製進材質自己的 `material.uniforms`，不沿用傳入的物件。

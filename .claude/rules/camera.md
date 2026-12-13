@@ -50,4 +50,7 @@ paths:
   - **地球放得小再用 zoom 放大**（`GLOBE_PLACEMENT.heightFraction` 0.25）：球半徑佔視野高度的比例越大，透視越強，球會「鼓向讀者」、特徵被推向邊緣（設計稿是正交投影）；放小再放大，畫面大小相同、透視趨近設計稿。
   - 俯衝（離開地球）：鏡頭先貼近放大的地球（dive）、點散開，點雲成形後才回到形狀構圖。回到地球（終章）是反向：從 arrival 構圖拉遠，點聚攏。
   - 快取要同時看三個比例與 `stationIndex`：一次跳轉可能從一顆全權重的地球直接到另一顆。
-- 方向目前固定 `ltr`（3D 不可依賴 locale），阿拉伯文介面實作時再決定如何傳入。
+- **RTL 鏡像**（阿拉伯文版）：`getFraming` 以 `1 − center.x` 鏡像，形狀與地球移到左側；直式的中心是 0.5，不受影響。
+  - 方向從 `<html dir>` 讀（`useDocumentDirection`，MutationObserver），不讀 locale：3D 不可依賴 locale。`RailCamera` 把它存進 ref，`useFrame` 讀 ref，不重建場景。
+  - 兩個方向的構圖都預先算好（`buildFramings`），切換語言時以 `MIRROR_RATE` 平滑滑到另一側；減少動態效果時直接切換；第一幀直接採用頁面的方向，不滑動。
+  - 只鏡像構圖，不鏡像 3D 本身：書法與地球不可左右翻轉。

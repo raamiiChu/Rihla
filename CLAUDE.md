@@ -115,7 +115,7 @@
 
 - 地球與抽象模式不做場景硬切換：地球的路線是可見的線的一個狀態，與路徑、點雲、形狀一起形變；陸地點是另一層 `<points>`，同一批點就是點雲：離開地球時散開、收到線上，回到地球時聚攏（沒有地球的站也用同一批點），不重新取樣成 `POINT_COUNT`。細節見 `.claude/rules/r3f-scene.md`。
 - 含 `<Canvas>` 的元件必須是 client component；`dynamic(..., { ssr: false })` 只能在 client 包裝元件中呼叫。
-- **3D 元件不可依賴 locale**（不可當 `key` 或 props），避免切換語言時場景重建。
+- **3D 元件不可依賴 locale**（不可當 `key` 或 props），避免切換語言時場景重建。需要書寫方向時讀 `<html dir>`（`useDocumentDirection`），不讀 locale。
 - 點陣地球在**建置時**由 `scripts/build-globe.ts` 算好並輸出 JSON，前端不做 point-in-polygon。陸地資料用 `world-atlas` 的 TopoJSON，**不可用一般 Natural Earth GeoJSON**（d3-geo 的繞行方向相反，整個球面會長滿點）。
 
 ### 時間軸（單一資料來源）
@@ -178,10 +178,10 @@
 
 ### 多語系
 
-- 支援 `en-GB`、`zh-TW`；阿拉伯文介面為未來擴充，現在不實作，但架構需預留 RTL。
+- 支援 `en-GB`、`zh-TW`、`ar`（2026-12-13 加入，`<html dir="rtl">`）。阿拉伯文文案由 Claude 翻譯，尚未經母語者審訂。
 - 英文版的語言代碼一律是 `en-GB`（cookie 值、`<html lang>`、`messages` 檔名），讓瀏覽器拼字檢查、螢幕閱讀器發音、`hyphens: auto` 斷字與 `Intl` 日期格式都採英式習慣。
 - 語言存在名為 `locale` 的 cookie，不使用 `/en`、`/zh` 路由。
-- 決定語言的順序：cookie → `Accept-Language`（依 `q` 排序，`zh*` → `zh-TW`，`en*` → `en-GB`）→ 預設 `en-GB`。
+- 決定語言的順序：cookie → `Accept-Language`（依 `q` 排序，`zh*` → `zh-TW`，`en*` → `en-GB`，`ar*` → `ar`）→ 預設 `en-GB`。
 - 切換語言使用 Server Action 寫入 cookie，文字層的淡出淡入依「DOM 動畫」的規則處理。
 - 語言切換使用 shadcn/ui 的 `Select`（觸發按鈕改成與其他疊在 3D 上的按鈕一致的圓角半透明外觀），不做成兩種語言互換的單一按鈕：之後會加入阿拉伯文。
 - `<html lang>` 在根 layout 由 `getLocale()` 設定。
@@ -210,8 +210,8 @@
 
 ### 阿拉伯文原文引言
 
-- 每站在翻譯旁以 DOM 文字顯示阿拉伯文原文引言，與 3D 書法呼應。原文存在 `src/data/stops.ts`（所有語言版本相同），翻譯放在 `messages/*.json` 的 `stops.<id>.quote`；`quote` 為 `null` 時不顯示。已選定的有七站，非斯不放（終章已有原典全名）。
-- 站名下方以 DOM 顯示**原典寫法的阿拉伯文地名**（`stops.ts` 的 `arabicName`，例如馬爾地夫為 ذيبة المهل、泉州為 الزيتون），不含標音符號，所有語言版本相同。
+- 每站在翻譯旁以 DOM 文字顯示阿拉伯文原文引言，與 3D 書法呼應。原文存在 `src/data/stops.ts`（所有語言版本相同），翻譯放在 `messages/*.json` 的 `stops.<id>.quote`；`quote` 為 `null` 時不顯示，翻譯為空字串時只顯示原文（阿拉伯文版）。已選定的有七站，非斯不放（終章已有原典全名）。
+- 站名下方以 DOM 顯示**原典寫法的阿拉伯文地名**（`stops.ts` 的 `arabicName`，例如馬爾地夫為 ذيبة المهل、泉州為 الزيتون），不含標音符號，所有語言版本相同；阿拉伯文版只在它與站名不同時顯示（例如 دلهي 下方的 دهلي）。
 - 引言元素必須加上 `lang="ar"` 與 `dir="rtl"`。**原典有標音就保留；目前使用的拉巴特科學院版沒有標音，引言一律無標音**；同一句引言若要做成 3D 書法，只在建置腳本中以 `stripHarakat` 移除，站點資料裡存的仍是原文。
 
 ### 樣式
