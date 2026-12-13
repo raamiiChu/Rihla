@@ -1,6 +1,6 @@
 /**
  * Bloom's settings, spread into `<Bloom>`, so they can be tuned in one
- * place. All are postprocessing 6.39's defaults except `radius` (0.85).
+ * place. All are postprocessing 6.39's defaults except `radius` (default 0.85).
  *
  * How bright the line itself is lives in `line.ts` (`LINE_BRIGHTNESS`):
  * raising that grows the glow too, and whitens the core.
