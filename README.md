@@ -103,4 +103,4 @@ assets/           fonts and calligraphy test files used by the build scripts
 
 MIT. See [LICENSE](LICENSE).
 
-The Arabic calligraphy outlines are computed from a layout set with the [Amiri](https://github.com/aliftype/amiri) typeface (SIL Open Font License 1.1).
+The Arabic calligraphy outlines are computed from a layout set with the [Amiri](https://github.com/aliftype/amiri) typeface. Practice unit 01 also compares it with [Noto Naskh Arabic](https://github.com/notofonts/arabic). Both are under the SIL Open Font License 1.1, and each licence file sits next to its font in `assets/fonts/`.

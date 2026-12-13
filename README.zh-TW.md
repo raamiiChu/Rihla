@@ -103,4 +103,4 @@ assets/           建置腳本使用的字型與書法測試檔
 
 MIT，詳見 [LICENSE](LICENSE)。
 
-阿拉伯文書法輪廓由 [Amiri](https://github.com/aliftype/amiri) 字型排版計算而來（SIL Open Font License 1.1）。
+阿拉伯文書法輪廓由 [Amiri](https://github.com/aliftype/amiri) 字型排版計算而來；練習單元 01 另以 [Noto Naskh Arabic](https://github.com/notofonts/arabic) 做比較。兩者皆為 SIL Open Font License 1.1，授權檔與字型檔一起放在 `assets/fonts/`。
