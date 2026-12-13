@@ -6,6 +6,10 @@ A scroll-driven 3D web experience built around the travels of Ibn Battuta, with 
 
 Status: practice project, finished.
 
+## Live demo
+
+[Rihla on Vercel](https://rihla-ibn-battuta.vercel.app/)
+
 ## Features
 
 - Starts from Tangier on a dotted globe. As you scroll, the camera follows a glowing line through eight stops, then pulls back to the globe, where the line settles into the Arabic calligraphy title of the _Rihla_
@@ -15,7 +19,7 @@ Status: practice project, finished.
 - British English (`en-GB`) and Traditional Chinese (`zh-TW`), switchable on the fly
 - Respects the system's reduced-motion setting
 
-## How it was made
+## My Role
 
 - The design draft came from a Claude artifact; development, design and historical research were done in collaboration with AI
 - This is a practice project run in "coaching mode": I write the code first, and Claude explains the principles, gives hints and reviews my code (see "協作方式" in `CLAUDE.md`)
@@ -47,14 +51,14 @@ These documents are written in Chinese. They record the project's rules, its pra
 - [`docs/`](docs): the reasons behind the rules (`rule-reasons.md`), development phases (`roadmap.md`), reference sites and a file map
 - [`.claude/rules/`](.claude/rules): detailed rules loaded by file path, including the fact-checking record for the stops and copy
 
-## Installation and running
+## Getting Started
 
 ### Requirements
 
 - Node.js 22 (`@types/node` is version 22; the project has no `.nvmrc` or `engines` field)
 - pnpm 10 (`packageManager` in `package.json` is pnpm 10.28.0)
 
-### Steps
+### Installation
 
 ```bash
 git clone https://github.com/raamiiChu/Rihla.git
