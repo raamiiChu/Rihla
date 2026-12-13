@@ -115,9 +115,17 @@
      font-size. Scale only the outermost Arabic element: `em` is relative to
      the parent, so nested `lang="ar"` elements would otherwise compound.
      Skipped inside SVG: SVG text is sized in viewBox units through the
-     `font-size` attribute, which any CSS rule would otherwise override. */
-  :lang(ar):not(:lang(ar) *):not(svg *) {
+     `font-size` attribute, which any CSS rule would otherwise override.
+     Only on a page in another language: on the Arabic page the root is
+     Arabic, and 1.5em there would scale every rem. */
+  :root:not(:lang(ar)) :lang(ar):not(:lang(ar) :lang(ar)):not(svg *) {
     font-size: 1.5em;
+  }
+
+  /* The Arabic page: the narration a little larger, as in the design draft
+     (about 1.17 times). Classes with their own text size keep it. */
+  :root:lang(ar) body {
+    font-size: calc(var(--text-body) * 1.17);
   }
 }
 

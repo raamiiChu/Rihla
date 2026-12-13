@@ -88,6 +88,9 @@ const StationStops = () => {
 
   const renderStory = (id: StationId) => {
     const { arabicName, quote } = STOPS[id];
+    const name = t(`stops.${id}.name`);
+    // Empty on the Arabic page, where the quotation needs no translation.
+    const translation = t(`stops.${id}.quote`);
 
     return (
       <>
@@ -108,17 +111,20 @@ const StationStops = () => {
           className="text-4xl leading-tight font-semibold sm:text-6xl"
           variants={childVariants}
         >
-          {t(`stops.${id}.name`)}
+          {name}
         </motion.h2>
 
-        <motion.p
-          lang="ar"
-          dir="rtl"
-          className="text-4xl text-station-line"
-          variants={childVariants}
-        >
-          {arabicName}
-        </motion.p>
+        {/* On the Arabic page only where the Rihla spells it differently. */}
+        {arabicName !== name && (
+          <motion.p
+            lang="ar"
+            dir="rtl"
+            className="text-4xl text-station-line"
+            variants={childVariants}
+          >
+            {arabicName}
+          </motion.p>
+        )}
 
         <div className="flex flex-col gap-1">
           {renderLines(id, "text-foreground/85")}
@@ -136,9 +142,9 @@ const StationStops = () => {
             >
               {quote}
             </p>
-            <p className="text-sm text-muted-foreground">
-              {t(`stops.${id}.quote`)}
-            </p>
+            {translation !== "" && (
+              <p className="text-sm text-muted-foreground">{translation}</p>
+            )}
           </motion.blockquote>
         )}
       </>
@@ -166,12 +172,15 @@ const StationStops = () => {
         {RIHLA_FULL_TITLE}
       </motion.p>
 
-      <motion.p
-        className="text-sm text-muted-foreground"
-        variants={childVariants}
-      >
-        {t("bookTitle")}
-      </motion.p>
+      {/* Empty on the Arabic page: the title above is already Arabic. */}
+      {t("bookTitle") !== "" && (
+        <motion.p
+          className="text-sm text-muted-foreground"
+          variants={childVariants}
+        >
+          {t("bookTitle")}
+        </motion.p>
+      )}
     </>
   );
 

@@ -30,6 +30,10 @@ const toLocale = (tag: string): Locale | undefined => {
     return "en-GB";
   }
 
+  if (language === "ar") {
+    return "ar";
+  }
+
   return undefined;
 };
 

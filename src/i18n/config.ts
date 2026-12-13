@@ -1,4 +1,4 @@
-export const locales = ["en-GB", "zh-TW"] as const;
+export const locales = ["en-GB", "zh-TW", "ar"] as const;
 export type Locale = (typeof locales)[number];
 type Direction = "ltr" | "rtl";
 
@@ -9,7 +9,6 @@ export const isLocale = (value: string): value is Locale => {
   return locales.includes(value as Locale);
 };
 
-export const getDirection = (_locale: Locale): Direction => {
-  // return locale === "ar" ? "rtl" : "ltr";
-  return "ltr";
+export const getDirection = (locale: Locale): Direction => {
+  return locale === "ar" ? "rtl" : "ltr";
 };

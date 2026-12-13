@@ -15,6 +15,7 @@ import { type Locale, locales } from "@/i18n/config";
 const LABELS: Record<Locale, string> = {
   "en-GB": "English",
   "zh-TW": "繁體中文",
+  ar: "العربية",
 };
 
 const LocaleSwitcher = () => {

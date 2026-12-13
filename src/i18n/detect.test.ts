@@ -82,6 +82,18 @@ const specs: Spec[] = [
     expected: "en-GB",
   },
   {
+    case: "regional Arabic maps to ar",
+    cookie: undefined,
+    header: "ar-MA",
+    expected: "ar",
+  },
+  {
+    case: "valid ar cookie wins",
+    cookie: "ar",
+    header: "en",
+    expected: "ar",
+  },
+  {
     case: "case-insensitive tags",
     cookie: undefined,
     header: "ZH-tw",

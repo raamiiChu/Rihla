@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import ar from "../../messages/ar.json";
 import enGB from "../../messages/en-GB.json";
 import zhTW from "../../messages/zh-TW.json";
 import { STOPS } from "./stops";
@@ -62,6 +63,7 @@ describe("STOPS", () => {
 describe.each([
   { locale: "en-GB", messages: enGB },
   { locale: "zh-TW", messages: zhTW },
+  { locale: "ar", messages: ar },
 ])("$locale messages", ({ messages }) => {
   const stops: Record<string, unknown> = messages.home.stops;
 

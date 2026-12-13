@@ -18,14 +18,17 @@ import {
   STATION_WEIGHTS,
   type StationId,
 } from "@/data/timeline";
+import { useDocumentDirection } from "@/hooks/useDocumentDirection";
 import { useLineTransition } from "@/hooks/useLineTransition";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
+  type CanvasSize,
   type Framing,
   getFraming,
   getViewOffset,
   lerpFraming,
   type ShapeFraming,
+  type TextDirection,
 } from "@/lib/camera/framing";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
@@ -33,6 +36,7 @@ import { createReducedRail, getReducedRail } from "@/lib/camera/reduced";
 import {
   createGlobeCamera,
   createLineTransition,
+  type GlobeCamera,
   getGlobeCamera,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
@@ -41,14 +45,106 @@ const cameraState = createCameraState();
 const _reducedRail = createReducedRail();
 const _transition = createLineTransition();
 const _framing: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+const _ltrFraming: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+const _rtlFraming: Framing = { centerX: 0, centerY: 0, zoom: 1 };
 /** Marks the shapes' framing alone as applied, off the globe stations. */
 const SHAPES_ONLY = -1;
 const _camera = createGlobeCamera();
 const _globeFraming: Framing = { centerX: 0, centerY: 0, zoom: 1 };
+/** How fast the scene slides across when the page's direction flips, per second. */
+const MIRROR_RATE = 4;
+
+type GlobeId = keyof typeof GLOBE_FACING;
 
 /** Whether `id` is a station whose dwell shows the globe. */
-const hasGlobe = (id: string): id is keyof typeof GLOBE_FACING =>
-  id in GLOBE_FACING;
+const hasGlobe = (id: string): id is GlobeId => id in GLOBE_FACING;
+
+/** Every framing the camera blends between, for one canvas and direction. */
+const buildFramings = (size: CanvasSize, direction: TextDirection) => {
+  const globe = (id: GlobeId) =>
+    getFraming(
+      size,
+      direction,
+      GLOBE_FRAMING[id],
+      GLOBE_PLACEMENT.heightFraction,
+    );
+
+  // Where the camera goes down to on leaving a globe, and comes back from
+  // on returning to it; a globe with neither keeps its own framing.
+  const other = (
+    id: GlobeId,
+    overrides: Partial<Record<GlobeId, ShapeFraming>>,
+  ) =>
+    getFraming(
+      size,
+      direction,
+      overrides[id] ?? GLOBE_FRAMING[id],
+      GLOBE_PLACEMENT.heightFraction,
+    );
+
+  // Each station's shape framing: its own where it has one.
+  const shapes = Object.fromEntries(
+    STATION_WEIGHTS.map(({ id }) => [
+      id,
+      getFraming(
+        size,
+        direction,
+        SHAPE_FRAMING_OVERRIDES[id] ?? SHAPE_FRAMING,
+        SHAPE_PLACEMENT.heightFraction,
+      ),
+    ]),
+  ) as Record<StationId, Framing>;
+
+  return {
+    shapes,
+    dives: {
+      tangier: other("tangier", GLOBE_DIVE_FRAMING),
+      fez: other("fez", GLOBE_DIVE_FRAMING),
+    },
+    arrivals: {
+      tangier: other("tangier", GLOBE_ARRIVAL_FRAMING),
+      fez: other("fez", GLOBE_ARRIVAL_FRAMING),
+    },
+    globes: { tangier: globe("tangier"), fez: globe("fez") },
+  };
+};
+
+type Framings = ReturnType<typeof buildFramings>;
+
+/**
+ * Around a globe the camera comes back from `arrival`, holds the globe's
+ * framing, goes down to `dive` and eases back to the shapes' framing.
+ * Elsewhere it is the station's shape framing. Writes into `out`.
+ */
+const composeFraming = (
+  framings: Framings,
+  id: StationId,
+  globeCamera: GlobeCamera | null,
+  out: Framing,
+): Framing => {
+  if (globeCamera && hasGlobe(id)) {
+    lerpFraming(
+      framings.globes[id],
+      framings.dives[id],
+      globeCamera.dive,
+      _globeFraming,
+    );
+    lerpFraming(
+      _globeFraming,
+      framings.arrivals[id],
+      globeCamera.arrival,
+      _globeFraming,
+    );
+    return lerpFraming(
+      _globeFraming,
+      framings.shapes[id],
+      globeCamera.shape,
+      out,
+    );
+  }
+
+  return Object.assign(out, framings.shapes[id]);
+};
 
 const RailCamera = () => {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -58,59 +154,26 @@ const RailCamera = () => {
   const reducedMotion = useRef(false);
   reducedMotion.current = usePrefersReducedMotion();
 
-  // Fixed until the Arabic interface: the scene must not read the locale.
+  // From <html dir>, not the locale: a new language must not rebuild the scene.
+  const direction = useRef<TextDirection>("ltr");
+  direction.current = useDocumentDirection();
+
+  // Both directions up front, so a flip only blends between them.
   const framings = useMemo(() => {
     if (size.width === 0 || size.height === 0) {
       return null;
     }
 
-    const globe = (id: keyof typeof GLOBE_FACING) =>
-      getFraming(
-        size,
-        "ltr",
-        GLOBE_FRAMING[id],
-        GLOBE_PLACEMENT.heightFraction,
-      );
-
-    // Where the camera goes down to on leaving a globe, and comes back from
-    // on returning to it; a globe with neither keeps its own framing.
-    const other = (
-      id: keyof typeof GLOBE_FACING,
-      overrides: Partial<Record<keyof typeof GLOBE_FACING, ShapeFraming>>,
-    ) =>
-      getFraming(
-        size,
-        "ltr",
-        overrides[id] ?? GLOBE_FRAMING[id],
-        GLOBE_PLACEMENT.heightFraction,
-      );
-
-    // Each station's shape framing: its own where it has one.
-    const shapes = Object.fromEntries(
-      STATION_WEIGHTS.map(({ id }) => [
-        id,
-        getFraming(
-          size,
-          "ltr",
-          SHAPE_FRAMING_OVERRIDES[id] ?? SHAPE_FRAMING,
-          SHAPE_PLACEMENT.heightFraction,
-        ),
-      ]),
-    ) as Record<StationId, Framing>;
-
     return {
-      shapes,
-      dives: {
-        tangier: other("tangier", GLOBE_DIVE_FRAMING),
-        fez: other("fez", GLOBE_DIVE_FRAMING),
-      },
-      arrivals: {
-        tangier: other("tangier", GLOBE_ARRIVAL_FRAMING),
-        fez: other("fez", GLOBE_ARRIVAL_FRAMING),
-      },
-      globes: { tangier: globe("tangier"), fez: globe("fez") },
+      ltr: buildFramings(size, "ltr"),
+      rtl: buildFramings(size, "rtl"),
     };
   }, [size]);
+
+  // 0 frames the scene for left to right, 1 for right to left. `null` until
+  // the first frame, which starts at the page's direction without sliding.
+  const mirror = useRef<number | null>(null);
+  const appliedMirror = useRef(Number.NaN);
 
   // The weight and station last applied, so a still camera does not rebuild
   // the projection. The station matters too: a jump can go from one globe at
@@ -140,7 +203,7 @@ const RailCamera = () => {
 
   const readTransition = useLineTransition();
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const { progress } = useScrollStore.getState();
     const camera = cameraRef.current;
 
@@ -148,11 +211,22 @@ const RailCamera = () => {
       return;
     }
 
+    // Slides to the other side when the language changes direction; reduced
+    // motion switches at once.
+    const target = direction.current === "rtl" ? 1 : 0;
+    if (mirror.current === null || reducedMotion.current) {
+      mirror.current = target;
+    } else {
+      mirror.current +=
+        (target - mirror.current) * (1 - Math.exp(-MIRROR_RATE * delta));
+      if (Math.abs(target - mirror.current) < 1e-3) {
+        mirror.current = target;
+      }
+    }
+
     if (framings) {
       readTransition(progress, _transition);
       const id = STATION_WEIGHTS[_transition.stationIndex].id;
-      // Around a globe the camera comes back from `arrival`, holds the globe's
-      // framing, goes down to `dive` and eases back to the shapes' framing.
       const globeCamera = hasGlobe(id)
         ? getGlobeCamera(_transition, _camera)
         : null;
@@ -163,31 +237,27 @@ const RailCamera = () => {
           globeCamera.dive !== applied.dive ||
           globeCamera.arrival !== applied.arrival
         : applied.shape !== SHAPES_ONLY;
-      if (changed || _transition.stationIndex !== appliedIndex.current) {
+      if (
+        changed ||
+        _transition.stationIndex !== appliedIndex.current ||
+        mirror.current !== appliedMirror.current
+      ) {
         appliedIndex.current = _transition.stationIndex;
-        if (globeCamera && hasGlobe(id)) {
+        appliedMirror.current = mirror.current;
+        if (globeCamera) {
           Object.assign(applied, globeCamera);
-          lerpFraming(
-            framings.globes[id],
-            framings.dives[id],
-            globeCamera.dive,
-            _globeFraming,
-          );
-          lerpFraming(
-            _globeFraming,
-            framings.arrivals[id],
-            globeCamera.arrival,
-            _globeFraming,
-          );
-          lerpFraming(
-            _globeFraming,
-            framings.shapes[id],
-            globeCamera.shape,
-            _framing,
-          );
         } else {
           applied.shape = SHAPES_ONLY;
-          Object.assign(_framing, framings.shapes[id]);
+        }
+
+        if (mirror.current === 0) {
+          composeFraming(framings.ltr, id, globeCamera, _framing);
+        } else if (mirror.current === 1) {
+          composeFraming(framings.rtl, id, globeCamera, _framing);
+        } else {
+          composeFraming(framings.ltr, id, globeCamera, _ltrFraming);
+          composeFraming(framings.rtl, id, globeCamera, _rtlFraming);
+          lerpFraming(_ltrFraming, _rtlFraming, mirror.current, _framing);
         }
         applyFraming(camera, _framing);
       }
