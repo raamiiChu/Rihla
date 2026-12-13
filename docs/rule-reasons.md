@@ -37,6 +37,8 @@
 - **中文頁面的字型順序**：在 `globals.css` 以 `:lang(zh-TW)` 把 `--font-tc` 排到字型堆疊第一順位，讓破折號「——」、刪節號「……」使用全形寬度的字形。思源宋體的拉丁字母源自 Source Serif，中文段落裡的英文外觀幾乎不變（採用前須實際並排比較兩者的英文字母確認）。
 - **中文段落裡的英文書名**：在標籤上標注 `lang="en"`，例如 `<i lang="en">Rihla</i>`，並在 `globals.css` 另寫一條 `:lang(en)` 規則，明確把 `--font-latin` 排回第一順位（CSS 的 `:lang(en)` 也會匹配 `en-GB`，英文版頁面同樣適用）。只寫 `:lang(zh-TW)` 規則的話，`<i>` 會從父元素繼承中文的字型順序。翻譯檔中以 next-intl 的 rich text 標籤實作。
 - **阿拉伯文 DOM 文字**：在 `globals.css` 以 `:lang(ar)` 把 `--font-arabic` 排到字型堆疊最前面，並設定適合阿拉伯文的 `line-height`，避免 Amiri 上下延伸被裁切或行距不一。
+- **阿拉伯文頁的小字放大**：Amiri 在與拉丁字母相同的字級下顯得偏小，`globals.css` 以 `:root:lang(ar)` 覆寫 Tailwind 的 `--text-xs` 與 `--text-sm`（數值見該檔），語言選單、副標、年份、按鈕、站點列標籤一起放大。Tailwind 的行高是比例，會跟著調整；其他語言不受影響。
+- **阿拉伯文不加寬字距**：字距拉寬會讓連寫的字母斷開。用了 `tracking-*` 的元素在阿拉伯文版加上 `rtl:tracking-normal`（目前只有阿拉伯文是 rtl）。
 
 ## 協作方式：識別字使用美式拼法的理由
 

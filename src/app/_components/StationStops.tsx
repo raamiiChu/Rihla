@@ -101,7 +101,7 @@ const StationStops = () => {
         />
 
         <motion.p
-          className="text-sm tracking-widest text-station-line tabular-nums"
+          className="text-sm tracking-widest text-station-line tabular-nums rtl:tracking-normal"
           variants={childVariants}
         >
           {t(`stops.${id}.year`)}

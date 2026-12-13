@@ -127,6 +127,14 @@
   :root:lang(ar) body {
     font-size: calc(var(--text-body) * 1.17);
   }
+
+  /* Amiri reads small at Latin sizes: the small text utilities (labels,
+     buttons, years) are larger on the Arabic page. The line heights are
+     ratios, so they follow. */
+  :root:lang(ar) {
+    --text-xs: 1rem;
+    --text-sm: 1.25rem;
+  }
 }
 
 /* A soft glow in the station's background colour behind text laid over the
