@@ -8,10 +8,10 @@ import {
 } from "@/data/line";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS, type StationId } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { createLineMix, getLineMix } from "@/lib/line/mix";
 import { createLineTransition } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 const VERTEX = /* glsl */ `
   attribute float aRadius;

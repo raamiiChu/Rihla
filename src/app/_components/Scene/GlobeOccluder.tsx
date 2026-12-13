@@ -4,9 +4,9 @@ import { Color, type Mesh, type MeshBasicMaterial } from "three";
 import { GLOBE_OCCLUDER_DARKNESS } from "@/data/globe";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { createLineTransition, getStateWeight } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 const OCCLUDER_RADIUS = 0.99;
 

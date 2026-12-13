@@ -11,9 +11,9 @@ import {
 import { GLOBE_GLOW_BRIGHTNESS, GLOBE_GLOW_RADIUS } from "@/data/globe";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { createLineTransition, getStateWeight } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 const _transition = createLineTransition();
 const _color = new Color();

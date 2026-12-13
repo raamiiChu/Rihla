@@ -7,6 +7,7 @@ import {
   type Sprite,
   type SpriteMaterial,
 } from "three";
+import { createGlowTexture } from "@/app/_utils/glowTexture";
 import {
   GLOBE_LIGHTING,
   GLOBE_MARKER_BRIGHTNESS,
@@ -15,14 +16,13 @@ import {
 } from "@/data/globe";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import {
   createLineTransition,
   getLitFraction,
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { createGlowTexture } from "./glowTexture";
-import { useLineTransition } from "./useLineTransition";
 
 const _transition = createLineTransition();
 

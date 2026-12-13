@@ -18,6 +18,7 @@ import {
   STATION_WEIGHTS,
   type StationId,
 } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   type Framing,
@@ -35,7 +36,6 @@ import {
   getGlobeCamera,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 const cameraState = createCameraState();
 const _reducedRail = createReducedRail();

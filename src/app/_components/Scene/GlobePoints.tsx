@@ -32,6 +32,7 @@ import {
   STATION_WEIGHTS,
   type StationId,
 } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { getRailProgress } from "@/lib/camera/pacing";
 import {
   createDotMotion,
@@ -48,7 +49,6 @@ import { samplePathAhead } from "@/lib/line/path";
 import { POINT_COUNT } from "@/lib/morph/constants";
 import { createLineTransition } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 type GlobeId = keyof typeof GLOBE_FACING;
 

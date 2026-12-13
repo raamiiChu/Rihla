@@ -26,6 +26,7 @@ import { STATION_GLOBE_ROUTES } from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STOPS } from "@/data/stops";
 import { STATION_RANGES, STATION_WEIGHTS } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { getFlowHead, getFlowWeight } from "@/lib/line/flow";
@@ -36,7 +37,6 @@ import { POINT_COUNT } from "@/lib/morph/constants";
 import { createLineTransition, getLitFraction } from "@/lib/timeline/line";
 import { getFlightProgress } from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
-import { useLineTransition } from "./useLineTransition";
 
 /** Max blending, HDR colour and no tone mapping, as in units 12 and 13. */
 const createMaterial = (widthMode: WidthMode) =>

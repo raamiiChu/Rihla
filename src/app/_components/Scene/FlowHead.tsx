@@ -7,6 +7,7 @@ import {
   type Sprite,
   type SpriteMaterial,
 } from "three";
+import { createGlowTexture } from "@/app/_utils/glowTexture";
 import {
   GLOBE_FLOW,
   GLOBE_LIGHTING,
@@ -18,6 +19,7 @@ import {
 } from "@/data/placements";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS } from "@/data/timeline";
+import { useLineTransition } from "@/hooks/useLineTransition";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getFlowHead } from "@/lib/line/flow";
 import {
@@ -26,8 +28,6 @@ import {
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
-import { createGlowTexture } from "./glowTexture";
-import { useLineTransition } from "./useLineTransition";
 
 const FLOW_STATION = "fez";
 const ROUTE = STATION_GLOBE_ROUTES[FLOW_STATION];
