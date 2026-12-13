@@ -281,6 +281,17 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/lib/timeline/reduced.ts",
+          body: (
+            <>
+              第二個版本是從第一個衍生出來的，不是另外寫一份：{" "}
+              <Code>buildReducedRanges</Code> 與{" "}
+              <Code>compileReducedDwell</Code> 把 <Code>STATION_RANGES</Code>{" "}
+              與各站的停留序列轉成減少動態效果用的版本，所以調整權重或序列時，兩種模式會一起動。
+            </>
+          ),
+        },
       ],
       related: ["derived-selector", "illegal-states"],
     },
@@ -449,6 +460,17 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/lib/camera/reduced.ts",
+          body: (
+            <>
+              一個 <Code>out</Code> 帶出兩個結果：<Code>getReducedRail</Code> 把{" "}
+              <Code>railProgress</Code> 與 <Code>opacity</Code> 寫進傳入的物件。
+              <Code>RailCamera</Code> 與 <Code>ReducedFade</Code>{" "}
+              各在模組層級備一份，每幀都不配置物件。
+            </>
+          ),
+        },
       ],
       related: ["lookup-table", "functional-core"],
     },
@@ -559,6 +581,62 @@ const content: PatternsContent = {
         },
       ],
       related: ["single-source", "illegal-states"],
+    },
+    {
+      id: "external-subscription",
+      name: "訂閱 React 之外的來源",
+      eli5: "像訂閱天氣警報，而不是每分鐘自己跑去氣象站看：有變化才會通知你，之前什麼都不用做。",
+      details: (
+        <>
+          <p>
+            減少動態效果的設定在瀏覽器裡，不是 React 的 state。{" "}
+            <Code>useSyncExternalStore</Code> 就是為這種來源設計的：
+            <Code>subscribe</Code> 加上 <Code>change</Code>{" "}
+            監聽並回傳移除它的函式，<Code>getSnapshot</Code> 讀目前的值，
+            <Code>getServerSnapshot</Code>{" "}
+            給伺服器渲染用的值。兩個函式都寫在模組層級：若每次 render 都產生新的{" "}
+            <Code>subscribe</Code>，React 會每次都先取消再重新訂閱。
+          </p>
+          <p>
+            每幀執行的程式碼不能因為設定改變就重新渲染，所以把值存在 ref
+            裡再讀。Motion 內建的 <Code>useReducedMotion</Code>{" "}
+            只在掛載時讀一次，切換設定要重新整理才看得到；這個 hook
+            才讓切換即時生效。本身不是 React state 的數字，可以完全不經過
+            React：每幀直接寫進元素。
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/hooks/usePrefersReducedMotion.ts",
+          body: (
+            <>
+              訂閱本身：<Code>matchMedia</Code> 的 <Code>change</Code>{" "}
+              事件，伺服器端的值是 <Code>false</Code>。
+            </>
+          ),
+        },
+        {
+          where: "src/hooks/useLineTransition.ts",
+          body: (
+            <>
+              把設定存在 ref，回傳一個永遠不變的函式，所以在{" "}
+              <Code>useFrame</Code>{" "}
+              裡呼叫它的八個場景元件，不會因為切換設定而重建。
+            </>
+          ),
+        },
+        {
+          where: "src/app/lab/(details)/16/_components/Demo.tsx",
+          body: (
+            <>
+              另一種做法：driver 的計數不是 React state，所以每幀透過 ref
+              直接寫進元素，完全不重新渲染。只有設定本身來自 hook。
+            </>
+          ),
+        },
+      ],
+      related: ["derived-selector", "out-parameter"],
     },
   ],
 };

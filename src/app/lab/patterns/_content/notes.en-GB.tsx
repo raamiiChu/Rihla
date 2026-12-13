@@ -304,6 +304,18 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/lib/timeline/reduced.ts",
+          body: (
+            <>
+              A second version made from the first, not written beside it:{" "}
+              <Code>buildReducedRanges</Code> and{" "}
+              <Code>compileReducedDwell</Code> turn <Code>STATION_RANGES</Code>{" "}
+              and each dwell sequence into the reduced-motion ones, so a change
+              to a weight or a sequence moves both modes together.
+            </>
+          ),
+        },
       ],
       related: ["derived-selector", "illegal-states"],
     },
@@ -487,6 +499,18 @@ const content: PatternsContent = {
             </>
           ),
         },
+        {
+          where: "src/lib/camera/reduced.ts",
+          body: (
+            <>
+              One <Code>out</Code> carrying two results:{" "}
+              <Code>getReducedRail</Code> writes <Code>railProgress</Code> and{" "}
+              <Code>opacity</Code> into the object it is given.{" "}
+              <Code>RailCamera</Code> and <Code>ReducedFade</Code> each keep
+              their own at module level, so neither allocates a frame.
+            </>
+          ),
+        },
       ],
       related: ["lookup-table", "functional-core"],
     },
@@ -606,6 +630,67 @@ const content: PatternsContent = {
         },
       ],
       related: ["single-source", "illegal-states"],
+    },
+    {
+      id: "external-subscription",
+      name: "Subscribing to something outside React",
+      eli5: "Like signing up for weather alerts instead of walking to the station every minute: you are told when it changes, and until then you do nothing.",
+      details: (
+        <>
+          <p>
+            The reduced-motion setting lives in the browser, not in React state.{" "}
+            <Code>useSyncExternalStore</Code> is made for this:{" "}
+            <Code>subscribe</Code> adds a <Code>change</Code> listener and
+            returns the function that removes it, <Code>getSnapshot</Code> reads
+            the current value, and <Code>getServerSnapshot</Code> gives the
+            server something to render. Both functions sit at module level: a
+            new <Code>subscribe</Code> on every render would unsubscribe and
+            subscribe again each time.
+          </p>
+          <p>
+            Code that runs every frame cannot re-render for a change, so it
+            keeps the value in a ref and reads that. Motion&apos;s own{" "}
+            <Code>useReducedMotion</Code> reads the setting once, on mount, so a
+            switch only shows after a reload; this one is what makes the switch
+            live. Numbers that are not React state at all can skip React: write
+            them straight into the element each frame.
+          </p>
+        </>
+      ),
+      inProject: [
+        {
+          where: "src/hooks/usePrefersReducedMotion.ts",
+          body: (
+            <>
+              The subscription itself: <Code>matchMedia</Code>&apos;s{" "}
+              <Code>change</Code> event, with a server value of{" "}
+              <Code>false</Code>.
+            </>
+          ),
+        },
+        {
+          where: "src/hooks/useLineTransition.ts",
+          body: (
+            <>
+              Keeps the setting in a ref and returns one function that never
+              changes, so the eight scene components that call it in{" "}
+              <Code>useFrame</Code> are not rebuilt when the setting is
+              switched.
+            </>
+          ),
+        },
+        {
+          where: "src/app/lab/(details)/16/_components/Demo.tsx",
+          body: (
+            <>
+              The other way: the driver&apos;s counters are not React state, so
+              each frame writes them into the elements through refs and nothing
+              re-renders. Only the setting itself comes from the hook.
+            </>
+          ),
+        },
+      ],
+      related: ["derived-selector", "out-parameter"],
     },
   ],
 };

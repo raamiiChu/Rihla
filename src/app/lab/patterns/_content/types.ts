@@ -24,7 +24,8 @@ export type PatternId =
   | "illegal-states"
   | "out-parameter"
   | "lookup-table"
-  | "derived-selector";
+  | "derived-selector"
+  | "external-subscription";
 
 export type PatternsContent = {
   title: string;

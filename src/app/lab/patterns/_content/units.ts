@@ -9,9 +9,10 @@ export const PATTERN_UNITS: Record<PatternId, string[]> = {
   "canonical-format": ["08", "10", "14"],
   "factory-closure": [],
   "functional-core": ["04", "05", "10", "14"],
-  "single-source": ["05", "15"],
+  "single-source": ["05", "15", "16"],
   "illegal-states": ["06"],
-  "out-parameter": ["04", "09", "15"],
+  "out-parameter": ["04", "09", "15", "16"],
   "lookup-table": ["04"],
   "derived-selector": ["02", "06"],
+  "external-subscription": ["16"],
 };
