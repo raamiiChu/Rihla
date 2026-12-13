@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { STATION_LANDINGS, STATION_RANGES } from "@/data/timeline";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { scrollToProgress } from "@/lib/scroll/driver";
 import {
   getDwellingStationIndex,
@@ -24,7 +25,7 @@ import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
 const SkipButton = () => {
   const t = useTranslations("home");
   const { maskedJump, isJumping } = useJumpMaskContext();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   // Derived in the selector, so this re-renders only when the destination
   // changes, not on every frame's progress.

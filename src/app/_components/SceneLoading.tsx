@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * Shown while the Scene chunk loads: a ring drawn over and over, the journey's
@@ -11,7 +12,7 @@ import { useTranslations } from "next-intl";
  */
 const SceneLoading = () => {
   const t = useTranslations("home");
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6">

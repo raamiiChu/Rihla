@@ -1,5 +1,4 @@
 import { useFrame } from "@react-three/fiber";
-import { useReducedMotion } from "motion/react";
 import { useMemo, useRef } from "react";
 import {
   Color,
@@ -19,6 +18,7 @@ import {
 } from "@/data/placements";
 import { STOPS } from "@/data/stops";
 import { STATION_WEIGHTS } from "@/data/timeline";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getFlowHead } from "@/lib/line/flow";
 import {
   createLineTransition,
@@ -51,7 +51,7 @@ const FlowHead = () => {
     [],
   );
   const reducedMotion = useRef(false);
-  reducedMotion.current = useReducedMotion() ?? false;
+  reducedMotion.current = usePrefersReducedMotion();
 
   const readTransition = useLineTransition();
 

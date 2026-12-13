@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import {
   STATION_RANGES,
   STATION_WEIGHTS,
 } from "@/data/timeline";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { scrollToProgress } from "@/lib/scroll/driver";
 import { getJumpMode } from "@/lib/timeline/jump";
 import { getNavFill } from "@/lib/timeline/stations";
@@ -32,7 +32,7 @@ const StationNav = () => {
 
   const stationIndex = useScrollStore((state) => state.stationIndex);
   const isSynced = useScrollStore((state) => state.isSynced);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { isJumping, maskedJump } = useJumpMaskContext();
 
   // The fill follows `progress` every frame, so it is written straight to the
@@ -63,7 +63,7 @@ const StationNav = () => {
       STATION_RANGES,
       STATION_LANDINGS,
       {
-        prefersReducedMotion: prefersReducedMotion ?? false,
+        prefersReducedMotion,
       },
     );
     const destination = STATION_LANDINGS[index];

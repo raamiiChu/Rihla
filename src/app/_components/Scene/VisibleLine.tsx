@@ -1,5 +1,4 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 import {
   Color,
@@ -27,6 +26,7 @@ import { STATION_GLOBE_ROUTES } from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STOPS } from "@/data/stops";
 import { STATION_RANGES, STATION_WEIGHTS } from "@/data/timeline";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { getFlowHead, getFlowWeight } from "@/lib/line/flow";
 import { createLineMix, getLineMix } from "@/lib/line/mix";
@@ -140,7 +140,7 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
 
   // Read in useFrame, so a change of the setting needs no re-render of the line.
   const reducedMotion = useRef(false);
-  reducedMotion.current = useReducedMotion() ?? false;
+  reducedMotion.current = usePrefersReducedMotion();
 
   const readTransition = useLineTransition();
 
