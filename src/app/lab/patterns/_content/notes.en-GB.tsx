@@ -571,7 +571,16 @@ const content: PatternsContent = {
       inProject: [
         {
           where: "src/app/_components/SkipButton.tsx",
-          body: "The selector returns the next landing's progress, which changes only when a landing is passed.",
+          body: (
+            <>
+              The selector returns the next landing&apos;s progress, which
+              changes only when a landing is passed. A second selector,{" "}
+              <Code>isFinale</Code>, turns progress into a boolean that flips
+              only when the last station&apos;s dwell begins, so the same button
+              swaps its label between &quot;Next stop&quot; and &quot;Begin
+              again&quot; without re-rendering every frame.
+            </>
+          ),
         },
         {
           where: "src/app/_components/StationNav.tsx",

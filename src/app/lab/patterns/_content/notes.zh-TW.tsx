@@ -529,7 +529,13 @@ const content: PatternsContent = {
       inProject: [
         {
           where: "src/app/_components/SkipButton.tsx",
-          body: "selector 回傳下一個落點的 progress，只在經過落點時改變。",
+          body: (
+            <>
+              selector 回傳下一個落點的 progress，只在經過落點時改變。第二個
+              selector <Code>isFinale</Code> 把 progress
+              換成布林值，只在進入最後一站的停留段時翻轉，同一顆按鈕因此在「下一站」與「重新啟程」之間換標籤，不需要逐幀重新渲染。
+            </>
+          ),
         },
         {
           where: "src/app/_components/StationNav.tsx",
