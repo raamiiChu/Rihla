@@ -8,7 +8,7 @@ Status: practice project, finished.
 
 ## Features
 
-- Starts from Tangier on a dotted globe. As you scroll, the camera follows a glowing line through eight stops, then pulls back to the globe, where the line settles into the Arabic calligraphy title of the *Rihla*
+- Starts from Tangier on a dotted globe. As you scroll, the camera follows a glowing line through eight stops, then pulls back to the globe, where the line settles into the Arabic calligraphy title of the _Rihla_
 - At each stop the line gathers into a shape, then spreads out and carries on
 - Each stop's dwell section shows its copy and a quotation from the Arabic original
 - A SKIP button moves to the next stop, and the station bar at the bottom jumps to any stop
