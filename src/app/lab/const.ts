@@ -174,7 +174,7 @@ const UNITS: Unit[] = [
     title: { "zh-TW": "減少動態效果", "en-GB": "Reduced motion" },
     phase: 4,
     kind: "page",
-    status: "todo",
+    status: "done",
   },
 ];
 
