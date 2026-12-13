@@ -21,7 +21,8 @@
       "!src/app/lab/(details)/10/_data/json",
       "!src/app/lab/(details)/14/_data/*.json",
       "!assets/calligraphy",
-      "!.claude"
+      "!.claude",
+      "!docs/design-draft.html"
     ]
   },
   "formatter": {
