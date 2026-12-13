@@ -96,10 +96,10 @@ rewrite parts the session gave no reason to touch.
 ## 6. Check before finishing
 
 - **The repo is public.** Skills under `.claude/skills/` are committed unless
-  excluded. Make sure a skill contains nothing private: no content from
-  `LEARNING.md` or other git-excluded planning documents, no roadmap details,
-  no personal information. If a skill needs such content, ask the user whether
-  to put it in `~/.claude/skills/` or exclude it via `.git/info/exclude`.
+  excluded. Make sure a skill contains no personal information. Point to
+  `CLAUDE.md`, `LEARNING.md`, `docs/` or `.claude/rules/` rather than copying
+  them, so the two do not drift. If a skill needs something private, ask the
+  user whether to put it in `~/.claude/skills/` instead.
 - The frontmatter parses (`name`, `description`), and the name matches the
   directory.
 - Do not commit. Report what was created or changed, with links to the files,
