@@ -10,6 +10,20 @@ Status: practice project, finished.
 
 [Rihla on Vercel](https://rihla-ibn-battuta.vercel.app/)
 
+## Screenshots
+
+![Tangier, the first stop: a dotted globe with a glowing marker on Tangier, the stop's copy at the left and the station bar along the bottom](docs/images/tangier.png)
+
+The journey opens on a dotted globe, locked on Tangier in 1325.
+
+![Samarkand: the line has gathered into a glowing eight-pointed Islamic geometric star](docs/images/samarkand.png)
+
+At each stop the line gathers into a shape. Samarkand takes an eight-pointed star.
+
+![The finale at Fez: the full route glowing in gold across the globe, with the Arabic title of the Rihla below it](docs/images/finale.png)
+
+The camera pulls back to the globe, where the whole route lights up.
+
 ## Features
 
 - Starts from Tangier on a dotted globe. As you scroll, the camera follows a glowing line through eight stops, then pulls back to the globe, where the line settles into the Arabic calligraphy title of the _Rihla_
