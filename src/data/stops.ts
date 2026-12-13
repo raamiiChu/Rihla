@@ -94,7 +94,7 @@ const STOPS: Record<StationId, Stop> = {
     palette: { background: "#03171b", line: "#33e0c1", accent: "#e8fffb" },
     // v4 p52. The edition spells ألفى with a final alif maqsura; Dar al-Sharq
     // has ألفي.
-    quote: "وهذه الجزائر إحدى عجائب الدنيا وهي نحو ألفى جزيرة",
+    quote: "وهذه الجزائر إحدى عجائب الدنيا، وهي نحو ألفى جزيرة",
   },
   quanzhou: {
     coordinates: { lat: 24.87, lon: 118.68 },
