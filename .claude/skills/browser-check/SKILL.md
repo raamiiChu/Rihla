@@ -39,7 +39,8 @@ Then open the PNG with Read.
   a larger `--virtual-time-budget` (15000–25000) before concluding anything.
 - **Taller window** (`--window-size=1400,2700`) captures the whole notes column.
 - **Locale**: `--accept-lang=en-GB` gives the English page when no `locale`
-  cookie is set; the default profile gets Chinese.
+  cookie is set; the default profile gets Chinese. With `shot.mjs` (below),
+  pass `--lang=ar` or `--lang=zh-TW` instead of copying the script.
 
 ## 2b. Catch a moment of a scroll-driven transition
 

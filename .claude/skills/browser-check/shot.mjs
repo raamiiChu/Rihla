@@ -12,6 +12,7 @@
 //            (keyboard PageUp does not move it; a click does)
 // --load     ms to wait after navigating (SwiftShader is slow); --after, ms
 //            to wait after the scroll or click
+// --lang    Accept-Language for a fresh profile: en-GB (default), zh-TW or ar
 // --debug   print the page address, ready state and first text before acting
 // REDUCE=1 emulates prefers-reduced-motion; PORT changes the debugging port.
 //
@@ -42,7 +43,7 @@ const chrome = spawn(
     "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader",
     `--window-size=${width},${height}`,
-    "--accept-lang=en-GB",
+    `--accept-lang=${args.lang || "en-GB"}`,
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${out}.profile`,
     "about:blank",
