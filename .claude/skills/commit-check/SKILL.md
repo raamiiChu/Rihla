@@ -53,11 +53,10 @@ checked too. When something fails, look at where:
   `rail.ts`, a skill and its script), and commits in `git log` that this
   session did not make. Leave them out, name them in the report, and do not
   count them as this change.
-- Never stage `CLAUDE.md`, `LEARNING.md` or anything under `docs/` or
-  `.claude/rules/`. They are
-  private planning documents and the repo is public. They are in
-  `.git/info/exclude`, so they should not appear; if they do, stop and tell
-  the user.
+- `CLAUDE.md`, `LEARNING.md`, `docs/` and `.claude/rules/` are tracked like any
+  other file. Stage them with the change they belong to (a rule change goes
+  with the code it describes), or on their own as `docs:` when only the
+  documents changed.
 - When unsure which group a file belongs to, ask.
 
 ## 3. Write the message

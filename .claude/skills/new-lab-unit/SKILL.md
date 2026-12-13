@@ -137,8 +137,7 @@ blending). Fix every place that states the old rule, not only the unit:
    production modules).
 2. Update `CLAUDE.md` (the rule, its reasons, any open question it settles)
    and `LEARNING.md` (this unit's principles, exercises and acceptance checks,
-   and later units that assumed the old rule). These two are private: edit,
-   never stage.
+   and later units that assumed the old rule).
 3. Update the unit's title in `const.ts` and `LEARNING.md` if it names the
    old approach.
 4. In the unit's own notes, keep the discovery: a pitfall (symptom, cause,

@@ -89,6 +89,6 @@ Never write Arabic from memory, and never take it from someone else's recall
 
 ## 6. Record the decisions
 
-Update `.claude/rules/history-and-copy.md` (private, never staged) with the sources followed,
+Update `.claude/rules/history-and-copy.md` with the sources followed,
 the removals and why, the inferences, the open disputes and the barred names.
 Mention in the reply what was recorded.
