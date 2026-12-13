@@ -74,17 +74,17 @@
 
 教練模式給提示時，以這些版本的 API 為準。只列 API 行為隨版本變動的套件，其餘（Biome、Tailwind、Vitest、TypeScript、fontkit、tsx）以 `package.json` 為準。
 
-| 套件 | 版本 |
-|------|------|
-| Next.js | 16.4.6 |
-| React | 19.3.0 |
-| three | 0.187.0 |
-| @react-three/fiber | 9.8.2 |
-| @react-three/drei | 10.7.9 |
-| @react-three/postprocessing | 3.2.2 |
-| Lenis | 1.3.27 |
-| Motion | 14.12.0 |
-| next-intl | 4.15.0 |
+| 套件                        | 版本    |
+| --------------------------- | ------- |
+| Next.js                     | 16.4.6  |
+| React                       | 19.3.0  |
+| three                       | 0.187.0 |
+| @react-three/fiber          | 9.8.2   |
+| @react-three/drei           | 10.7.9  |
+| @react-three/postprocessing | 3.2.2   |
+| Lenis                       | 1.3.27  |
+| Motion                      | 14.12.0 |
+| next-intl                   | 4.15.0  |
 
 **升級套件時**，同步更新此表，並逐項重新確認下列與版本綁定的規則是否仍成立（各規則的細節在 `.claude/rules/scroll-state.md`、`.claude/rules/r3f-scene.md`、`.claude/rules/line-rendering.md`、`docs/rule-reasons.md`）：
 
@@ -228,7 +228,7 @@
 ### 字型
 
 - 全站（含介面元素、shadcn/ui 元件、中英文版本）統一使用同一組襯線字型堆疊：拉丁字母用 **Source Serif 4**，中文用**思源宋體（Noto Serif TC）**，阿拉伯文用 **Amiri**。以 `next/font/google` 載入（參數見 `layout.tsx`），`<body>` 套用 `font-serif`。
-- 英文書名（如 *Rihla*）、引言、強調使用斜體。全站設定 `font-synthesis-style: none`。
+- 英文書名（如 _Rihla_）、引言、強調使用斜體。全站設定 `font-synthesis-style: none`。
 - 字型順序以 `:lang()` 調整：中文頁面把 `--font-tc` 排第一；中文段落裡的英文書名標 `lang="en"`（`<i lang="en">Rihla</i>`，翻譯檔用 next-intl rich text 標籤）；阿拉伯文 DOM 文字把 `--font-arabic` 排最前面。
 - 元件中不可使用 `font-sans`、`font-mono` 等會覆蓋全站字型的類別。
 - 標題是否另加 Cormorant Garamond，視覺完成後再評估。

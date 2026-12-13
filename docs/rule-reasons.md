@@ -47,4 +47,3 @@
 - Tailwind class 排序：開啟 Biome 的 `nursery/useTailwindSortedClasses`，設定 `"fix": "safe"`（存檔或 `biome check --write` 時自動排序）。最上層的 `tailwind.stylesheet` 指向 `src/app/globals.css`，讓 Biome 讀取 `@theme` 中的自訂值，自訂 class 也能排到正確位置。`cn`、`clsx`、`cva` 已包含在 `tailwind.mergeFunctions` 與 `tailwind.variantFunctions` 的預設值中，不需另外設定。
 - 設定 `tailwind.stylesheet` 會自動開啟 CSS 解析器的 Tailwind 指令支援（`css.parser.tailwindDirectives`），Biome 才能解析 `@theme` 等 Tailwind v4 語法。以上寫法以 Biome 2.6 為準，升級時以安裝版本的 schema 為準。
 - `@types/topojson-specification` 另外直接列在 `devDependencies`：它只是 `@types/topojson-client` 的間接依賴，pnpm 不會把它放到最上層，不直接安裝就無法 `import type { Topology }`。JSON import 推斷出的 `type: string` 須以 `Topology` 宣告後才能傳給 `feature()`。
-
