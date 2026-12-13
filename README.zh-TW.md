@@ -35,7 +35,7 @@
 
 ## 我負責的部分
 
-- 設計稿由 Claude artifact 產出；開發、設計與資料考證都是我與 AI 協作完成
+- [設計稿](docs/design-draft.html)（HTML 原始檔，用瀏覽器開啟）由 Claude artifact 產出；開發、設計與資料考證都是我與 AI 協作完成
 - 這是練習專案，以「教練模式」進行：我先自己寫，Claude 負責說明原理、給提示與檢查程式碼（見 `CLAUDE.md` 的「協作方式」）
 
 ## 使用技術

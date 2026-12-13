@@ -1,0 +1,622 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rihla 設計稿</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+TC:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,400&display=swap">
+<style>
+  /* Layout: a storyboard read top to bottom in journey order. Each row pairs the desktop frame with its phone frame;
+     groups (stations, transitions, interface states) are separated by a heading and a short note. Night Voyage v2 palette. */
+  :root {
+    color-scheme: dark;
+    --bg: #060814;
+    --panel: #0d1124;
+    --ink: #ede5d3;
+    --muted: #b0aa98;
+    --rule: rgba(237, 229, 211, 0.14);
+    --gold: #e8b75a;
+    --font-latin: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-tc: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --font-ar: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+    --font-text: var(--font-tc), var(--font-latin), var(--font-ar);
+  }
+  :lang(en) { font-family: var(--font-latin), var(--font-tc), serif; }
+  :lang(ar) { font-family: var(--font-ar); }
+  html, body { background: var(--bg); color: var(--ink); }
+  body {
+    font-family: var(--font-text); font-size: 16px; line-height: 1.7; font-synthesis-style: none; -webkit-font-smoothing: antialiased;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding-block: 40px 80px; display: grid; gap: 48px; }
+
+  .intro { display: grid; gap: 12px; max-width: 66ch; }
+  .intro h1 { margin: 0; font-weight: 600; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.12; text-wrap: balance; }
+  .intro p { margin: 0; color: var(--muted); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.86rem; color: var(--muted); }
+  .swatches span { display: inline-flex; align-items: center; gap: 8px; }
+  .swatches i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); }
+  .toc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  @media (max-width: 760px) { .toc { grid-template-columns: minmax(0, 1fr); } }
+  .toc div { display: grid; gap: 4px; align-content: start; }
+  .toc b { font-weight: 600; }
+  .toc a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+  .toc a:hover, .toc a:focus-visible { color: var(--ink); text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .group { display: grid; gap: 36px; }
+  .group > header { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 28px; }
+  .group h2 { margin: 0; font-weight: 600; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .group > header p { margin: 0; color: var(--muted); max-width: 66ch; }
+
+  .row { display: grid; gap: 12px; scroll-margin-top: 24px; }
+  .row h3 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+  .row .cap { margin: 0; color: var(--muted); max-width: 70ch; font-size: 0.95rem; }
+  .pair { display: grid; grid-template-columns: minmax(0, 3.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); } .pair .ph { width: min(320px, 70%); justify-self: center; } }
+
+  .frame { position: relative; max-width: 100%; overflow: hidden; container-type: inline-size; border: 1px solid var(--rule); background: #000; }
+  .frame.dt { aspect-ratio: 16 / 9; border-radius: 12px; }
+  .frame.ph { aspect-ratio: 9 / 19.5; border-radius: 26px; }
+  .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---- overlay: desktop ---- */
+  .ov { position: absolute; inset: 0; pointer-events: none; color: var(--ink); --line: var(--gold); --sbg: var(--bg); }
+  .ov .top { position: absolute; inset: 4cqw 4cqw auto 4cqw; display: flex; justify-content: space-between; align-items: flex-start; }
+  .ov .mark { font-family: var(--font-latin); font-style: italic; font-size: 2cqw; }
+  .ov .mark small { display: block; font-style: normal; font-family: var(--font-text); font-size: 1.05cqw; color: var(--muted); }
+  .ov .tools { display: flex; gap: 0.8cqw; }
+  .ov .pill { font-size: 1.1cqw; border: 1px solid var(--rule); border-radius: 999px; padding: 0.3em 0.9em; background: color-mix(in srgb, var(--sbg) 50%, transparent); }
+  .ov .story { position: absolute; left: 4cqw; bottom: 11cqw; max-width: 46cqw; display: grid; gap: 0.6cqw; text-shadow: 0 0 1.6cqw var(--sbg); }
+  .ov .yr { font-family: var(--font-latin); font-size: 1.25cqw; color: var(--line); font-variant-numeric: tabular-nums; }
+  .ov h4 { margin: 0; font-weight: 600; font-size: 4.6cqw; line-height: 1.12; }
+  .ov .ar { justify-self: start; font-family: var(--font-ar); font-size: 2.3cqw; color: var(--line); line-height: 1.5; }
+  .ov .lines { display: grid; gap: 0.2cqw; }
+  .ov .quote { margin: 0.8cqw 0 0; display: grid; gap: 0.3cqw; padding-inline-start: 1.2cqw; border-inline-start: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .ov .quote q { justify-self: start; quotes: none; font-family: var(--font-ar); font-size: 1.8cqw; line-height: 1.6; color: var(--ink); }
+  .ov .quote span { font-size: 1.15cqw; color: var(--muted); }
+  .ov .rail li span { left: 0; }
+  .ov[dir="rtl"] .story { left: auto; right: 4cqw; }
+  .ov[dir="rtl"] .skip { right: auto; left: 4cqw; }
+  .ov[dir="rtl"] .rail .fill { left: auto; right: 0; }
+  .ov[dir="rtl"] .rail li span { transform: translateX(50%); left: auto; right: 0; }
+  .ov[dir="rtl"] h4, .ov[dir="rtl"] .lines p, .ov[dir="rtl"] .skip, .ov[dir="rtl"] .rail li span { font-family: var(--font-ar); }
+  .ov[dir="rtl"] .lines p { font-size: 1.7cqw; }
+  .ov .tip { position: absolute; bottom: 8.4cqw; transform: translateX(-50%); white-space: nowrap; font-size: 1.15cqw; padding: 0.45em 1em; border-radius: 999px; border: 1px solid var(--line); color: var(--line); background: color-mix(in srgb, var(--sbg) 80%, transparent); }
+  .ov .lines p { margin: 0; font-size: 1.45cqw; line-height: 1.75; color: color-mix(in srgb, var(--ink) 84%, transparent); }
+  .ov .skip { position: absolute; right: 4cqw; bottom: 11cqw; font-size: 1.25cqw; border: 1px solid var(--rule); border-radius: 999px; padding: 0.55em 1.3em; background: color-mix(in srgb, var(--sbg) 50%, transparent); }
+  .ov .rail { position: absolute; left: 5cqw; right: 5cqw; bottom: 4.2cqw; height: 3cqw; }
+  .ov .rail::before { content: ""; position: absolute; left: 0; right: 0; top: 0.6cqw; height: 1px; background: var(--rule); }
+  .ov .rail .fill { position: absolute; left: 0; top: 0.6cqw; height: 1px; background: var(--line); }
+  .ov .rail ol { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; display: flex; justify-content: space-between; }
+  .ov .rail li { position: relative; width: 0; }
+  .ov .rail li i { position: absolute; left: -0.45cqw; top: 0.15cqw; width: 0.9cqw; height: 0.9cqw; border-radius: 50%; border: 1px solid var(--muted); background: var(--sbg); }
+  .ov .rail li.past i { border-color: var(--line); }
+  .ov .rail li.on i { left: -0.7cqw; top: -0.1cqw; width: 1.4cqw; height: 1.4cqw; background: var(--line); border-color: var(--line); box-shadow: 0 0 1.2cqw var(--line); }
+  .ov .rail li span { position: absolute; top: 1.9cqw; transform: translateX(-50%); white-space: nowrap; font-size: 0.95cqw; color: var(--muted); }
+  .ov .rail li.on span { color: var(--ink); }
+  .ov .hint { position: absolute; left: 50%; bottom: 7.8cqw; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.7em; font-size: 1.1cqw; color: var(--muted); letter-spacing: 0.08em; white-space: nowrap; }
+  .ov .hint::before { content: ""; width: 1px; height: 2.2em; background: linear-gradient(var(--line), transparent); }
+  .ov .center { position: absolute; left: 50%; bottom: 8.5cqw; transform: translateX(-50%); display: grid; justify-items: center; gap: 1cqw; text-align: center; width: 80cqw; text-shadow: 0 0 1.6cqw var(--sbg); }
+  .ov .center .sub { font-size: 1.6cqw; color: var(--muted); }
+  .ov .center .ar { justify-self: center; font-size: 1.9cqw; }
+  .ov .center .tr { margin-top: -0.6cqw; font-size: 1.15cqw; color: var(--muted); }
+  .ov .again { font-size: 1.3cqw; border: 1px solid var(--line); color: var(--line); border-radius: 999px; padding: 0.55em 1.5em; }
+  .ov .load { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); display: grid; justify-items: center; gap: 0.8cqw; text-align: center; }
+  .ov .load b { font-family: var(--font-latin); font-style: italic; font-weight: 400; font-size: 3.6cqw; }
+  .ov .load span { font-size: 1.3cqw; color: var(--muted); }
+  .ov .load em { font-style: normal; font-family: var(--font-latin); font-size: 1.2cqw; color: var(--line); font-variant-numeric: tabular-nums; }
+  .ov .menu { position: absolute; top: 0; right: 0; bottom: 0; width: 34cqw; background: color-mix(in srgb, var(--panel) 92%, transparent); border-left: 1px solid var(--rule); padding: 4cqw 3.4cqw; display: grid; align-content: start; gap: 2.4cqw; }
+  .ov .menu .mh { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.9cqw; font-weight: 600; }
+  .ov .menu .mh span { font-size: 1.1cqw; font-weight: 400; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0.3em 0.9em; }
+  .ov .menu ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2cqw; counter-reset: st; }
+  .ov .menu li { display: grid; grid-template-columns: 2.4cqw minmax(0, 1fr) auto; align-items: baseline; gap: 1cqw; padding: 0.9cqw 1cqw; border-radius: 0.8cqw; font-size: 1.45cqw; counter-increment: st; }
+  .ov .menu li::before { content: counter(st); font-family: var(--font-latin); font-size: 1.1cqw; color: var(--muted); }
+  .ov .menu li span { font-size: 1.05cqw; color: var(--muted); }
+  .ov .menu li.on { background: color-mix(in srgb, var(--line) 14%, transparent); }
+  .ov .menu li.on::before, .ov .menu li.on span { color: var(--line); }
+  .ov .menu li.past b { color: var(--muted); font-weight: 400; }
+  .ov .notice { position: absolute; left: 4cqw; top: 12cqw; max-width: 40cqw; display: grid; gap: 0.6cqw; padding: 1.4cqw 1.8cqw; border: 1px solid var(--rule); border-radius: 1cqw; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+  .ov .notice b { font-size: 1.5cqw; font-weight: 600; }
+  .ov .notice span { font-size: 1.2cqw; color: var(--muted); line-height: 1.6; }
+
+  /* ---- overlay: phone ---- */
+  .ph .ov .top { inset: 7cqw 6cqw auto 6cqw; }
+  .ph .ov .mark { font-size: 6cqw; }
+  .ph .ov .mark small { font-size: 2.9cqw; }
+  .ph .ov .pill { font-size: 3.2cqw; }
+  .ph .ov .tools { gap: 2cqw; }
+  .ph .ov .story { left: 7cqw; right: 7cqw; max-width: none; bottom: 34cqw; gap: 1.6cqw; text-shadow: 0 0 5cqw var(--sbg); }
+  .ph .ov .yr { font-size: 3.4cqw; }
+  .ph .ov h4 { font-size: 10.5cqw; }
+  .ph .ov .ar { font-size: 6.4cqw; }
+  .ph .ov .lines p { font-size: 3.8cqw; line-height: 1.7; }
+  .ph .ov .skip { right: 7cqw; bottom: 19cqw; font-size: 3.4cqw; }
+  .ph .ov .quote { margin-top: 1.6cqw; gap: 0.8cqw; padding-inline-start: 3cqw; }
+  .ph .ov .quote q { font-size: 4.6cqw; }
+  .ph .ov .quote span { font-size: 3cqw; }
+  .ph .ov[dir="rtl"] .skip { right: auto; left: 7cqw; }
+  .ph .ov[dir="rtl"] .lines p { font-size: 4.4cqw; }
+  .ph .ov .tip { bottom: 17cqw; font-size: 3.2cqw; }
+  .ph .ov .rail { left: 8cqw; right: 8cqw; bottom: 8cqw; height: 8cqw; }
+  .ph .ov .rail::before, .ph .ov .rail .fill { top: 1.4cqw; }
+  .ph .ov .rail li i { left: -1.1cqw; top: 0.3cqw; width: 2.2cqw; height: 2.2cqw; }
+  .ph .ov .rail li.on i { left: -1.7cqw; top: -0.3cqw; width: 3.4cqw; height: 3.4cqw; box-shadow: 0 0 3cqw var(--line); }
+  .ph .ov .rail li span { display: none; top: 4.4cqw; font-size: 3cqw; }
+  .ph .ov .rail li.on span { display: block; }
+  .ph .ov .hint { font-size: 3.2cqw; left: 7cqw; transform: none; bottom: 21.5cqw; }
+  .ph .ov .center { width: 86cqw; bottom: 24cqw; gap: 3cqw; text-shadow: 0 0 5cqw var(--sbg); }
+  .ph .ov .center .sub { font-size: 3.8cqw; }
+  .ph .ov .center .ar { font-size: 5cqw; }
+  .ph .ov .center.lift { bottom: 31cqw; }
+  .ph .ov .center .tr { margin-top: -1.6cqw; font-size: 3.2cqw; }
+  .ph .ov .again { font-size: 3.6cqw; }
+  .ph .ov .load { top: 56%; gap: 2.4cqw; }
+  .ph .ov .load b { font-size: 11cqw; }
+  .ph .ov .load span, .ph .ov .load em { font-size: 3.6cqw; }
+  .ph .ov .menu { left: 0; width: auto; border-left: 0; padding: 22cqw 7cqw 7cqw; gap: 5cqw; }
+  .ph .ov .menu .mh { font-size: 6cqw; }
+  .ph .ov .menu .mh span { font-size: 3.2cqw; }
+  .ph .ov .menu ol { gap: 1cqw; }
+  .ph .ov .menu li { grid-template-columns: 6cqw minmax(0, 1fr) auto; gap: 2.4cqw; padding: 2.6cqw 3cqw; border-radius: 2.4cqw; font-size: 4.4cqw; }
+  .ph .ov .menu li::before { font-size: 3.2cqw; }
+  .ph .ov .menu li span { font-size: 3cqw; }
+  .ph .ov .notice { left: 7cqw; right: 7cqw; top: 26cqw; max-width: none; gap: 1.6cqw; padding: 4cqw 4.6cqw; border-radius: 3cqw; }
+  .ph .ov .notice b { font-size: 4.2cqw; }
+  .ph .ov .notice span { font-size: 3.4cqw; }
+
+  .closing { display: grid; gap: 10px; max-width: 70ch; border-top: 1px solid var(--rule); padding-top: 28px; }
+  .closing h2 { margin: 0; font-weight: 600; font-size: 1.4rem; }
+  .closing ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 6px; color: var(--muted); }
+  .closing b { color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <section class="intro">
+    <h1>Rihla 設計稿</h1>
+    <p>依旅程順序排列的完整分鏡：八個停留點共九格站點畫面（終章分成兩格）、四個過場、六個介面狀態，每一格都附上手機版。配色採用夜航 v2，德里使用紫夜。畫面是 2D 示意，正式版由 R3F 繪製；文案與座標沿用 prototype 草稿，史實仍待查證。</p>
+    <div class="swatches" aria-label="主要配色">
+      <span><i style="background:#060814"></i>夜空 #060814</span>
+      <span><i style="background:#ede5d3"></i>文字 #ede5d3</span>
+      <span><i style="background:#b0aa98"></i>次要文字 #b0aa98</span>
+      <span><i style="background:#e8b75a"></i>路線 #e8b75a</span>
+      <span><i style="background:#f6eedc"></i>光點 #f6eedc</span>
+    </div>
+  </section>
+  <nav class="toc" id="toc" aria-label="目錄"></nav>
+  <div id="groups"></div>
+  <section class="closing">
+    <h2>已定案</h2>
+    <ul>
+      <li><b>跳轉</b>：只靠底部的站點列，不做目錄選單。跳一站平滑捲動，兩站以上先淡出再跳。</li>
+      <li><b>WebGL 不可用</b>：顯示平面點陣地圖加完整文字。</li>
+      <li><b>原文引言</b>：序章與每站在敘述下方放一段阿拉伯文原文與中文翻譯，目前為佔位字。不署名；可用押韻散文，翻譯不強求押韻。終章與 WebGL 備援畫面不放。</li>
+      <li><b>終章路線</b>：點亮進度跟著捲動；全亮後播流光，依時間循環，不跟捲動。流光的長度、速度，以及經過泉州時繞到地球背面的處理，還待定。</li>
+      <li><b>引線接點</b>：含最低點的那一段先畫；封閉曲線從最低點開始，開放曲線從較低的一端開始。泉州接在船尾，馬爾地夫與廷巴克圖接在最低那道線的右端。</li>
+      <li><b>載入畫面</b>：用一圈逐漸畫完的線表示進度。</li>
+      <li><b>阿拉伯文版</b>：版面預留。文字層以 <code>dir="rtl"</code> 整體鏡像，CSS 一律使用邏輯屬性；3D 書法的位置依語言左右對調。</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  const PAL = {
+    globe: ['#060814', '#e8b75a', '#f6eedc'], mecca: ['#08070a', '#e3b04b', '#fff1d6'], samarkand: ['#071130', '#3fcfd3', '#5b7cff'],
+    delhi: ['#140a18', '#ff9a3c', '#f6c56a'], maldives: ['#03171b', '#33e0c1', '#e8fffb'], quanzhou: ['#080c26', '#86dca0', '#e6ecff'], timbuktu: ['#1a0f06', '#e9a83c', '#f5e6c8'],
+  };
+  const DOT_COLOR = '#c9bf9f', OCCLUDER = '#020309', PANEL = '#0d1124';
+
+  const STOPS = [
+    { key: 'globe', name: '丹吉爾', en: 'Tangier', year: '1325', ar: 'طنجة', lines: ['1325 年 6 月，二十一歲的伊本‧巴圖塔從丹吉爾出發，前往麥加朝聖。', '據他所寫，他獨自上路。這一走，就是將近三十年。'] },
+    { key: 'mecca', name: '麥加', en: 'Mecca', year: '約 1326', ar: 'مكة', lines: ['他在 1326 年完成第一次朝聖。', '在之後的旅程裡，他記述自己一再回到麥加。'] },
+    { key: 'samarkand', name: '撒馬爾罕', en: 'Samarkand', year: '1330 年代初', ar: 'سمرقند', lines: ['他穿越中亞，來到撒馬爾罕。', '他記述這是他所見最宏大、最美的城市之一，也寫下河岸邊許多宮殿已成廢墟。'] },
+    { key: 'delhi', name: '德里', en: 'Delhi', year: '1330 年代中至 1342', ar: 'دهلي', lines: ['他在德里蘇丹穆罕默德‧本‧圖格魯克的宮廷擔任法官。', '據他所寫，他在這座城市待了七、八年。'] },
+    { key: 'maldives', name: '馬爾地夫', en: 'Maldives', year: '約 1343', ar: 'ذيبة المهل', lines: ['出使中國的船隊在印度海岸遇難後，他輾轉來到馬爾地夫。', '他記述自己在群島上再度擔任法官。'] },
+    { key: 'quanzhou', name: '泉州', en: 'Quanzhou', year: '約 1345–1346', ar: 'الزيتون', lines: ['他從海路抵達刺桐，也就是今天的泉州。', '他記述這是世上最大的港口之一，港中停滿大型戎克船。'] },
+    { key: 'timbuktu', name: '廷巴克圖', en: 'Timbuktu', year: '約 1353', ar: 'تنبكتو', lines: ['1352 年，他隨商隊穿越撒哈拉，前往馬利帝國。', '翌年，他來到尼日河畔的廷巴克圖。'] },
+    { key: 'globe', name: '非斯', en: 'Fez', year: '1354', ar: 'فاس', lines: [] },
+  ];
+  const AR_NAMES = ['طنجة', 'مكة', 'سمرقند', 'دهلي', 'ذيبة المهل', 'الزيتون', 'تنبكتو', 'فاس'];
+  const DELHI_AR = { year: 'من منتصف الثلاثينيات حتى ١٣٤٢', lines: ['عمل قاضيًا في بلاط السلطان محمد بن تغلق في دهلي.', 'وبحسب روايته، أقام في المدينة سبع سنوات أو ثماني.'] };
+  const DELHI_EN = { year: 'Mid-1330s to 1342', lines: ['In Delhi he served as a judge at the court of Sultan Muhammad bin Tughluq.', 'By his account, he stayed some seven or eight years.'] };
+
+  // Approximate coordinates; verify against ORIAS before production.
+  const WP = [[35.76,-5.83],[36.81,10.18],[31.2,29.92],[30.04,31.24],[33.51,36.29],[24.47,39.61],[21.42,39.83],[33.31,44.36],[38.08,46.29],[21.42,39.83],[12.79,45.02],[2.05,45.32],[-8.96,39.51],[27.09,56.45],[21.42,39.83],[35.52,35.78],[36.54,32],[37.87,32.48],[42.03,35.15],[45.03,35.38],[47.2,47.3],[41.01,28.98],[47.2,47.3],[39.77,64.42],[39.65,66.96],[36.76,66.9],[28.61,77.21],[11.25,75.78],[4.18,73.51],[6.9,79.9],[22.36,91.78],[5.18,97.15],[24.87,118.68],[5.18,97.15],[11.25,75.78],[27.09,56.45],[33.31,44.36],[33.51,36.29],[30.04,31.24],[21.42,39.83],[36.81,10.18],[34.02,-5.01],[37.18,-3.6],[34.02,-5.01],[31.28,-4.27],[23.6,-5],[17.55,-7.03],[11.38,-8.38],[16.77,-3],[16.27,-0.04],[17.6,6.7],[27.87,-0.29],[31.28,-4.27],[34.02,-5.01]];
+
+  const DOTS = (() => {
+    const bin = atob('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HQEzAx0B4f8cAfsDHAGpABwBtwIbARP8GwFyARsBfwMaAS0AGgE7AhoBSAQaAZf7GgH2ABkBAwMZAbH/GQG/ARgBzAMYAXoAGAGHAhgBlAQXAeT7FwFDARcBUAMXAf7/FgELAhYBGAQWAccAFgHUAhUBgv8VATD8FQGPARUBnAMVAUsAFAFYAhQBZQQUAbT7FAETARMBIAMTAc//EwHcARIB6QMSAZcAEgGkAhIBsgQSAQH8EQFtAxEBGwARAcn8EQEoAhABNgQQAeQAEAHxAg8Bn/8PAawBDwG6Aw8BaAAOAXUCDgGCBA4B0fsOATEBDQE+Aw0B7P8NAQYEDAG1AAwBwgIMAR78DAF9AQsBigMLATkACwFGAgoBUwQKAaL7CgEBAQoBDgMKAb3/CQHKAQkB1wMJAYUACAGSAggBoAQIAe/7CAFOAQgBWwMHAQkABwEkBAYB0gAGAd8CBgGN/wYBmgEFAagDBQFWAAUBYwIEAXAEBAG/+wQBHgEEASwDBAHa/wMB5wEDAfQDAwGiAAMBsAICAQz8AgF4AwIBJgABAdX8AQFBBAEB7wAAAfwCAAGq/wABuAH/AMUD/wBzAP8AgAL/AI4E/wDd+/4APAH+AEkD/gD3//0AEgT9AMAA/QDNAv0Ae//8ACn8/ACIAfwAlgP8AEQA+wBeBPsADAH7ABoD+gDI//oA1QH6AOID+QCQAPkAngL5APr7+QBZAfgAZgP4ABQA9wAvBPcA3QD3AOoC9wCY//YApgH2ALMD9gBhAPUAewT1AMv79QAqAfUANwP1AOX/9ADyAfQA/wP0AK4A8wC7AvMAaf/zABf88wCDA/IAMgDyAEwE8QD6APEABwPxALb/8QDDAfAA0APwAH4A8ACZBO8A6PvvAEcB7wBUA+8AAgDuAA8C7gAdBO4AywDuANgC7QCG/+0AkwHtAKED7QBPAOwAaQTsABgB6wAlA+sA0//rAOAB6wDtA+oAnADqALYE6gAF/OkAcQPpACAA6QAtAugAOgToAOgA6AD1AugApP/nALEB5wC+A+cAbADmAIcE5gA1AeYAQgPmAPD/5QD9AeUACwTlALkA5ADGAuQAdP/kACL84wA9AOMASgLjAFcE4wAFAeIAEwPiAMH/4gDOAeEA2wPhAIkA4ADz++AAUgHgAF8D4AANAOAAvPzgABsC3wAoBN8A1gDfAOMC3gCR/94AnwHeAKwD3gBaAN0AIwHdADAD3ADe/9wA6wHcAPkD2wCnANsAYv/bABD82wBvAdoAKwDaADgC2gBFBNkA8wDZAAED2QCv/9kAvAHYAMkD2AB3ANgA1PnXAEAB1wBNA9cA+//WAAkC1gAWBNYAxADWANEC1QB//9UALvzVAI0B1QCaA9UASADUAPb81AARAdMAHgPTAMz/0wDZAdMA5gPSAJUA0gD++9IAXQHRABkA0QAmAtAA4QDQAO4C0ACd/88AqgHPALcDzwBlAM4ALgHOADsDzgDp/80Al/zNAPYBzQAEBM0AsgDMAG3/zAAb/MsANgDLAP8AygAMA8oAuv/KAMcByQDUA8kAgwDJAOz7yABLAcgAWAPIAAcAyAAUAscAIQTHAM8AxwDcAscAi//GADn8xgCYAcYAUwDFABwBxQApA8UA1//EAIX8xADkAcQA8gPEAKAAwwAJ/MMAaAHCACQAwgAxAsIA7ADBAPoCwQCo/8EAtQHAAMIDwABwAL8AOQG/AEYDvwD0/78AAgK+AA8EvgC9AL4AeP+9ACf8vQBBALwACgG8ABcDvADF/7sAc/y7ANIBuwDgA7sAjgC6ADz9ugD3+7oAVgG5ABIAuQAfArkA2gC4AOgCuACW/7gARPy4AKMBtwCwA7cAXgC2ACcBtgA0A7YA4v+2APABtQD9A7UAqwC1AGb/tQDFBLQAFfy0AHQBtAAvALMA+ACzAAUDswCz/7IAYfyyAMABsgDNA7IAfACxAEQBsAAAALAADQKwABoEsADIAK8AhP+vADL8rgBMAK4AFQGtACIDrQDQ/60AfvytAN0BrADrA6wAmQCrAGEBqwAdAKoA5gCqAPMCqgCh/6kAT/ypAK4BqQC7A6kAagCoADIBqADu/6cA+wGnAAgEpwC2AKYAcv+mAH8BpQA6AKUAAwGkABADpAC+/6QAbPykAMsBpADZA6MAhwCjAE8BogALAKEAJQShANMAoQDhAqEAj/+hAD38oABXAJ8AIAGfANv/ngDpAZ4A9gOeAKQAnQBf/50AvwSdAG0BnQAoAJwA8QCcAP4CmwCs/5sAuQGbAHUAmgA9AZkA+f+ZAKf8mQATBJgAwQCYAH3/mACKAZcARQCWAA4BlgAbA5YAyf+WAHj8lgDXAZUA5AOVAJIAlABbAZQAFgCTADAEkwDfAJMA7AKTAJr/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E/+zBBP/YQET/w/+Ev98BRL/5QAR/5P9Ef8ABRD/yAUQ/4QED/8yAQ//4P0P/0wFDv+2AA7/ZP0N/9AEDf+ZBQz/AgEM/7H9C/8dBQv/ywEK/+UFCv+hBAr/TwEJ//39Cf9pBQj/0wAI/4H9CP/tBAf/tgUG/3IEBv8gAQb/zv0F/zoFBf+kAAT/Uv0E/74EBP8a/gP/hwUC//AAAv+e/QL/CwUB/9MFAP+PBAD/PQEA/+v9AP9XBf/+wQD//m/9/v7bBP3+pAX9/g4B/P68/fz+KAX7/vEF+/5A/fv+rAT6/gj++v51Bfn+3gD5/oz9+P75BPf+wQX3/n0E9/4rAff+2f32/kUF9f6vAPX+Xf31/skE9P6SBfP++wDz/qr98v4WBfL+3wXx/poE8f72/fD+YwXv/swA7/56/e/+5wTu/q8F7f4ZAe3+x/3t/jMF7P6dAOz+/AXs/kv96/63BOv+FP7q/oAF6v7pAOn+mP3p/gQF6P7MBef+iATn/jYB5/7k/ef+UAXm/roA5v5o/eX+1ATk/p0F5P4HAeP+tf3j/iEF4v7qBeL+Of3i/qUE4f4B/uH+bgXg/tcA4P6F/d/+8gTe/roF3v4kAd3+0v3d/j4F3P6oANz+Vv3b/sIE2/6LBdr+9QDa/qP92f4PBdj+2AXY/pME1/7v/df+XAXW/sUA1v5z/dX+4ATV/qgF1P4SAdT+wP3T/iwF0v71BdL+RP3S/rAE0f55BdD+4gDQ/pH9z/79BM7+xgXO/oEEzv4vAc3+3f3N/koFzP6zAMz+Yf3M/s4Ey/6WBcr+AAHK/q79yf4aBcj+4wXI/p4Ex/77/cf+ZwXG/tAAxv5//cX+6wTF/rMFxP4dAcT+y/3D/jcFwv5P/cL+uwTB/oQFwP7uAMD+nP2+/tEFvv6MBL3+6P29/lUFvP6+ALz+bP27/tkEu/6hBbr+CwG6/rn9uP7uBbj+Pf24/qkEt/5yBbb+3AC2/or9tP6/BbP+1v2y/lr9sf7HBLD+jwWw/vkAr/6n/a7+3AWt/pcErP7JAKv+eP2q/q0Fqf7E/aj+SP2n/sIGpv59BaX+lf2k/soFof5m/aD+mgWf/rL9nf42/Zz+awWb/oP9mf64BZf+U/2W/s0Glf6IBZT+oP2T/tUFkP5x/Y/+pgWO/r39jP5B/Yr+jv2I/sMFhf5f/YX+2AaE/pQFg/6r/YH+L/1//nz9fv71Bn3+sQV7/k39dP5q/XP+4wZw/jr9bf6H/Wn+WP1k/ij9Yv51/WD+qgVd/kb9Xf6/Bln+xwVW/mP9Uv40/VH+rQZO/rUFS/5R/UX+mwZD/m79P/4//Tn+iQY3/lz9M/4t/Sv+Sv0m/hv9I/5n/R7+OP0W/lX9Fv60AhL+Jv0J/kP9BP4U/f79rf38/TH95f08/dz9Wf0='), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const a = new Int16Array(u8.buffer), out = [];
+    for (let i = 0; i < a.length; i += 2) out.push([a[i] / 10, a[i + 1] / 10]);
+    return out;
+  })();
+
+  /* ---------------- geometry ---------------- */
+  const D = Math.PI / 180;
+  const vec = (lat, lon) => [Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos(lon * D)];
+  const ROUTE = (() => {
+    const pts = [];
+    for (let w = 0; w < WP.length - 1; w++) {
+      const a = vec(...WP[w]), b = vec(...WP[w + 1]);
+      const ang = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+      const n = Math.max(6, Math.ceil(ang / D / 1.5)), s = Math.sin(ang) || 1, lift = 0.02 + 0.16 * (ang / Math.PI);
+      for (let k = w ? 1 : 0; k <= n; k++) {
+        const t = k / n, ka = Math.sin((1 - t) * ang) / s, kb = Math.sin(t * ang) / s;
+        const p = [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+        const L = Math.hypot(...p) || 1, r = 1.006 + Math.sin(Math.PI * t) * lift;
+        pts.push([p[0] / L * r, p[1] / L * r, p[2] / L * r]);
+      }
+    }
+    return pts;
+  })();
+  function project(p, lat0, lon0) {
+    const c = Math.cos(-lon0 * D), s = Math.sin(-lon0 * D);
+    const x = p[0] * c + p[2] * s, z1 = -p[0] * s + p[2] * c, y = p[1];
+    const ct = Math.cos(lat0 * D), st = Math.sin(lat0 * D);
+    return [x, y * ct - z1 * st, y * st + z1 * ct];
+  }
+  function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const mix = (h1, h2, t) => {
+    const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16), f = (x, y) => Math.round(x + (y - x) * t);
+    return '#' + [f(a >> 16, b >> 16), f((a >> 8) & 255, (b >> 8) & 255), f(a & 255, b & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  };
+
+  /* ---------------- shapes (normalised to about ±1) ---------------- */
+  const circle = (cx, cy, r, m = 64) => ({ closed: true, pts: Array.from({ length: m }, (_, i) => { const a = (i / m) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }) });
+  const star = (n, k, r, rot) => ({ closed: true, pts: Array.from({ length: n }, (_, i) => { const a = rot + (((i * k) % n) / n) * Math.PI * 2 + Math.PI / 2; return [r * Math.cos(a), r * Math.sin(a)]; }) });
+  const quad = (p0, p1, p2, m = 30) => Array.from({ length: m + 1 }, (_, i) => { const t = i / m, u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; });
+  const wave = (x0, x1, f, m = 220) => ({ closed: false, pts: Array.from({ length: m + 1 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / m; return [x, f(x)]; }) });
+  const SHAPES = {
+    mecca: { lines: [{ closed: false, pts: Array.from({ length: 901 }, (_, i) => { const t = 1 - i / 900, a = t * 3.5 * Math.PI * 2 + Math.PI / 2, r = 0.12 + 0.88 * t; return [r * Math.cos(a), r * Math.sin(a)]; }) }] },
+    samarkand: { lines: [star(8, 3, 1, 0), star(8, 3, 0.64, Math.PI / 8), star(8, 3, 0.38, 0), circle(0, 0, 0.16, 40)] },
+    maldives: {
+      lines: [wave(-1.2, 1.2, (x) => -0.2 + 0.11 * Math.sin(x * 7) + 0.05 * Math.sin(x * 17 + 1)), wave(1.2, -1.2, (x) => -0.55 + 0.09 * Math.sin(x * 6 + 2) + 0.04 * Math.sin(x * 15))],
+      dots: [[-0.62, 0.38, 0.07], [-0.1, 0.56, 0.045], [0.42, 0.34, 0.09], [0.86, 0.58, 0.04], [-0.95, 0.62, 0.03], [0.15, 0.78, 0.03]],
+    },
+    quanzhou: { lines: (() => {
+      const out = [];
+      for (const [x0, w, h] of [[-0.86, 0.48, 1.05], [-0.25, 0.62, 1.4], [0.5, 0.46, 0.95]]) {
+        const b = -0.45;
+        const top = quad([x0 + 0.05, b + h], [x0 + w * 0.5, b + h * 1.04], [x0 + w * 0.95, b + h * 0.86]);
+        const right = quad([x0 + w * 0.95, b + h * 0.86], [x0 + w * 1.25, b + h * 0.4], [x0 + w, b]);
+        out.push({ closed: true, pts: [[x0, b], ...top, ...right.slice(1)] });
+        const bat = [];
+        for (let j = 1; j <= 5; j++) {
+          const y = b + (h * j) / 6, xl = x0 + 0.05 * (j / 6), xr = x0 + w * (1.02 + 0.12 * Math.sin((j / 6) * Math.PI));
+          if (j % 2) bat.push([xl, y], [xr, y]); else bat.push([xr, y], [xl, y]);
+        }
+        out.push({ closed: false, pts: bat });
+      }
+      out.push({ closed: false, pts: quad([-1.1, -0.5], [0, -1.05], [1.15, -0.42], 50) });
+      return out;
+    })() },
+    timbuktu: { lines: [
+      wave(-1.2, 1.2, (x) => 0.05 + 0.2 * Math.sin(x * 2.6 + 0.4) + 0.06 * Math.sin(x * 6.1)),
+      wave(1.2, -1.2, (x) => -0.3 + 0.16 * Math.sin(x * 3.3 + 2.1) + 0.05 * Math.sin(x * 7.4)),
+      wave(-1.2, 1.2, (x) => -0.62 + 0.12 * Math.sin(x * 4.1 + 0.9) + 0.04 * Math.sin(x * 9.2)),
+      circle(0.62, 0.62, 0.17, 56),
+    ] },
+  };
+
+  /* ---------------- painting helpers ---------------- */
+  function backdrop(g, w, h, bg, glow, gx = 0.62, gy = 0.48) {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const r = g.createRadialGradient(w * gx, h * gy, 0, w * gx, h * gy, Math.max(w, h) * 0.75);
+    r.addColorStop(0, hexA(glow, 0.13)); r.addColorStop(1, hexA(glow, 0));
+    g.fillStyle = r; g.fillRect(0, 0, w, h);
+    const rand = rng(7), stars = new Path2D();
+    for (let i = 0; i < 180; i++) { const x = rand() * w, y = rand() * h, s = rand() * 1.2 + 0.3; stars.moveTo(x + s, y); stars.arc(x, y, s, 0, Math.PI * 2); }
+    g.fillStyle = 'rgba(255,255,255,0.22)'; g.fill(stars);
+  }
+  function globe(g, cx, cy, R, lat0, lon0, o) {
+    g.fillStyle = OCCLUDER; g.beginPath(); g.arc(cx, cy, R * 0.995, 0, Math.PI * 2); g.fill();
+    const rim = g.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.12);
+    rim.addColorStop(0, hexA(o.line, 0)); rim.addColorStop(0.55, hexA(o.line, 0.1)); rim.addColorStop(1, hexA(o.line, 0));
+    g.fillStyle = rim; g.beginPath(); g.arc(cx, cy, R * 1.12, 0, Math.PI * 2); g.fill();
+    const buckets = Array.from({ length: 6 }, () => new Path2D()), cloud = new Path2D(), rand = rng(5);
+    for (const [lat, lon] of DOTS) {
+      const q = project(vec(lat, lon), lat0, lon0);
+      if (q[2] <= 0) continue;
+      let x = cx + q[0] * R, y = cy - q[1] * R;
+      const r = Math.min(2.2, Math.max(0.6, R * 0.0055 * (0.5 + q[2] * 0.6)));
+      if (o.scatter && rand() < o.scatter) {
+        const a = rand() * Math.PI * 2, d = R * (0.1 + rand() * 0.55);
+        x += Math.cos(a) * d; y += Math.sin(a) * d; cloud.moveTo(x + r, y); cloud.arc(x, y, r, 0, Math.PI * 2); continue;
+      }
+      const p = buckets[Math.min(5, Math.floor(q[2] * 6))]; p.moveTo(x + r, y); p.arc(x, y, r, 0, Math.PI * 2);
+    }
+    buckets.forEach((p, k) => { g.fillStyle = hexA(DOT_COLOR, (0.15 + 0.75 * ((k + 0.5) / 6)) * o.dotAlpha); g.fill(p); });
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (o.scatter) { g.shadowColor = o.line; g.shadowBlur = R * 0.02; g.fillStyle = hexA(o.line, 0.5); g.fill(cloud); g.shadowBlur = 0; }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const segs = ROUTE.length - 1, litTo = Math.floor(segs * o.lit), lit = new Path2D(), dim = new Path2D();
+    let head = null;
+    for (let i = 0; i < segs; i++) {
+      const a = project(ROUTE[i], lat0, lon0), b = project(ROUTE[i + 1], lat0, lon0);
+      if (a[2] <= 0.02 || b[2] <= 0.02) continue;
+      const p = i < litTo ? lit : dim;
+      p.moveTo(cx + a[0] * R, cy - a[1] * R); p.lineTo(cx + b[0] * R, cy - b[1] * R);
+      if (i === litTo - 1) head = [cx + b[0] * R, cy - b[1] * R];
+    }
+    const stroke = (p, blur, width, alpha) => { g.shadowBlur = blur; g.shadowColor = o.line; g.lineWidth = width; g.strokeStyle = hexA(o.line, alpha); g.stroke(p); };
+    const wide = Math.max(1.2, R * 0.006), thin = Math.max(0.8, R * 0.0028);
+    if (o.routeAlpha !== 0) { stroke(dim, R * 0.03, wide, 0.16 * (o.routeAlpha ?? 1)); stroke(dim, 0, thin, 0.3 * (o.routeAlpha ?? 1)); }
+    stroke(lit, R * 0.05, wide, 0.55); stroke(lit, 0, thin, 0.92);
+    g.shadowBlur = 0;
+    const glowAt = (x, y, r) => { const hg = g.createRadialGradient(x, y, 0, x, y, r); hg.addColorStop(0, hexA(o.accent, 0.95)); hg.addColorStop(0.25, hexA(o.line, 0.45)); hg.addColorStop(1, hexA(o.line, 0)); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+    if (o.comet && head && o.lit < 1) glowAt(head[0], head[1], R * 0.08);
+    if (o.marker) { const m = project(vec(...o.marker), lat0, lon0); if (m[2] > 0) glowAt(cx + m[0] * R, cy - m[1] * R, R * 0.09); }
+    g.restore();
+  }
+  function shapePath(lines, cx, cy, S) {
+    const p = new Path2D();
+    for (const c of lines) { c.pts.forEach((q, i) => (i ? p.lineTo(cx + q[0] * S, cy - q[1] * S) : p.moveTo(cx + q[0] * S, cy - q[1] * S))); if (c.closed) p.closePath(); }
+    return p;
+  }
+  function glowStroke(g, path, line, accent, S) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.shadowColor = accent; g.shadowBlur = S * 0.12; g.strokeStyle = hexA(accent, 0.4); g.lineWidth = S * 0.02; g.stroke(path);
+    g.shadowColor = line; g.shadowBlur = S * 0.05; g.strokeStyle = hexA(line, 0.95); g.lineWidth = S * 0.008; g.stroke(path);
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = S * 0.003; g.stroke(path);
+    g.restore();
+  }
+  function calligraphy(g, text, x, y, size, line, glow) {
+    g.save();
+    g.font = `${size}px Amiri, "Noto Naskh Arabic", serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+    g.shadowColor = glow; g.shadowBlur = size * 0.22; g.strokeStyle = hexA(glow, 0.55); g.lineWidth = size * 0.022; g.strokeText(text, x, y);
+    g.shadowColor = line; g.shadowBlur = size * 0.08; g.strokeStyle = hexA(line, 0.95); g.lineWidth = size * 0.009; g.strokeText(text, x, y);
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = size * 0.0035; g.strokeText(text, x, y);
+    g.restore();
+  }
+  function particles(g, color, cx, cy, spread, n, seed) {
+    const rand = rng(seed), p = new Path2D(), q = new Path2D();
+    for (let i = 0; i < n; i++) {
+      const a = rand() * Math.PI * 2, r = Math.pow(rand(), 0.6) * spread, x = cx + Math.cos(a) * r * 1.5, y = cy + Math.sin(a) * r, s = rand() * 1.8 + 0.4;
+      const t = rand() < 0.5 ? p : q; t.moveTo(x + s, y); t.arc(x, y, s, 0, Math.PI * 2);
+    }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = hexA(color, 0.55); g.fill(p); g.fillStyle = hexA(color, 0.25); g.fill(q); g.restore();
+  }
+  // Lead-in: one curve from below the frame that ends exactly on the shape's first point,
+  // full strength until the last FADE of its length, then fading to nothing before it touches the shape.
+  // Where the line starts, as the app's lead-in picks it: the part holding the lowest point goes first;
+  // a closed part starts at that point, an open one at its lower end (both as low: the one farther from the centre).
+  function joinPoint(lines) {
+    let part = lines[0], lowY = Infinity;
+    for (const c of lines) for (const q of c.pts) if (q[1] < lowY) { lowY = q[1]; part = c; }
+    if (part.closed) return part.pts.reduce((a, q) => (q[1] < a[1] ? q : a));
+    const a = part.pts[0], b = part.pts[part.pts.length - 1];
+    if (Math.abs(a[1] - b[1]) > 1e-6) return a[1] < b[1] ? a : b;
+    return Math.hypot(...a) >= Math.hypot(...b) ? a : b;
+  }
+  const FADE = 0.2;
+  function tail(g, w, h, ex, ey, S, line) {
+    const sx = ex - S * 0.9, sy = h + 6;
+    const c1 = [sx + S * 0.1, sy - (sy - ey) * 0.45], c2 = [ex + S * 0.55, ey + S * 0.75];
+    const at = (t) => { const u = 1 - t; return [u * u * u * sx + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * ex, u * u * u * sy + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * ey]; };
+    const fade = (t) => { const x = Math.min(1, Math.max(0, (1 - t) / FADE)); return x * x * (3 - 2 * x); };
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.shadowColor = line;
+    const N = 72;
+    for (let i = 0; i < N; i++) {
+      const t0 = i / N, t1 = (i + 1) / N, a = fade((t0 + t1) / 2);
+      if (a <= 0.002) continue;
+      const [x0, y0] = at(t0), [x1, y1] = at(t1);
+      g.strokeStyle = hexA(line, 0.85 * a); g.shadowBlur = S * 0.06 * a; g.lineWidth = Math.max(1.1, S * 0.009);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    g.restore();
+  }
+  function flatMap(g, w, h, line) {
+    const L = w * 0.08, T = h * 0.12, W = w * 0.84, H = W / 2;
+    const px = (lon) => L + ((lon + 180) / 360) * W, py = (lat) => T + ((90 - lat) / 180) * H;
+    const dots = new Path2D();
+    for (const [lat, lon] of DOTS) { const x = px(lon), y = py(lat); dots.moveTo(x + 1.1, y); dots.arc(x, y, 1.1, 0, Math.PI * 2); }
+    g.fillStyle = hexA(DOT_COLOR, 0.28); g.fill(dots);
+    const r = new Path2D(); WP.forEach(([lat, lon], i) => (i ? r.lineTo(px(lon), py(lat)) : r.moveTo(px(lon), py(lat))));
+    g.strokeStyle = hexA(line, 0.7); g.lineWidth = Math.max(1, w * 0.0012); g.lineJoin = 'round'; g.stroke(r);
+  }
+
+  /* ---------------- scenes ---------------- */
+  function paint(canvas, sc) {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = h > w, [bg, line, accent] = PAL[sc.pal];
+    const art = P ? { x: w * 0.5, y: h * 0.27, S: w * 0.36 } : { x: sc.lang === 'ar' ? w * 0.34 : w * 0.66, y: h * 0.44, S: Math.min(w * 0.17, h * 0.3) };
+    switch (sc.art) {
+      case 'prologue': {
+        backdrop(g, w, h, bg, line);
+        const R = P ? w * 0.42 : Math.min(w, h) * 0.4;
+        globe(g, P ? w * 0.52 : w * 0.64, P ? h * 0.3 : h * 0.5, R, 28, 12, { line, accent, lit: 0, dotAlpha: 1, routeAlpha: 0, marker: [35.76, -5.83] });
+        break;
+      }
+      case 'shape': case 'still': {
+        backdrop(g, w, h, bg, accent, P ? 0.5 : 0.66, P ? 0.3 : 0.44);
+        if (sc.art === 'shape') { particles(g, accent, art.x, art.y, art.S * 1.15, 150, 11 + sc.pal.length); const p0 = joinPoint(SHAPES[sc.pal].lines); tail(g, w, h, art.x + p0[0] * art.S, art.y - p0[1] * art.S, art.S, line); }
+        const sh = SHAPES[sc.pal];
+        glowStroke(g, shapePath(sh.lines, art.x, art.y, art.S), line, accent, art.S);
+        if (sh.dots) {
+          g.save(); g.globalCompositeOperation = 'lighter';
+          for (const [dx, dy, r] of sh.dots) { const x = art.x + dx * art.S, y = art.y - dy * art.S, rr = r * art.S; const hg = g.createRadialGradient(x, y, 0, x, y, rr * 2.2); hg.addColorStop(0, hexA(accent, 0.95)); hg.addColorStop(0.35, hexA(line, 0.5)); hg.addColorStop(1, hexA(line, 0)); g.fillStyle = hg; g.beginPath(); g.arc(x, y, rr * 2.2, 0, Math.PI * 2); g.fill(); }
+          g.restore();
+        }
+        break;
+      }
+      case 'jump': {
+        const [b2, l2, a2] = PAL.delhi;
+        backdrop(g, w, h, b2, a2, P ? 0.5 : 0.66, P ? 0.3 : 0.44);
+        calligraphy(g, 'دهلي', art.x, art.y, P ? w * 0.42 : Math.min(w * 0.24, h * 0.42), l2, a2);
+        g.fillStyle = hexA(PAL.globe[0], 0.82); g.fillRect(0, 0, w, h);
+        break;
+      }
+      case 'calligraphy': {
+        backdrop(g, w, h, bg, accent, art.x / w, P ? 0.3 : 0.44);
+        const size = P ? w * 0.42 : Math.min(w * 0.24, h * 0.42);
+        particles(g, accent, art.x, art.y, size * 1.1, 150, 19);
+        g.font = `${size}px Amiri, "Noto Naskh Arabic", serif`; const half = g.measureText('دهلي').width / 2;
+        tail(g, w, h, art.x + half * 0.92, art.y + size * 0.05, size * 0.75, line);
+        calligraphy(g, 'دهلي', art.x, art.y, size, line, accent);
+        break;
+      }
+      case 'finale': case 'lighting': {
+        backdrop(g, w, h, bg, line, 0.5, 0.4);
+        const R = P ? w * 0.42 : Math.min(w, h) * 0.33, cx = w * 0.5, cy = P ? h * 0.3 : h * 0.36;
+        const fin = sc.art === 'finale';
+        globe(g, cx, cy, R, 20, 42, { line, accent, lit: fin ? 1 : 0.56, comet: !fin, dotAlpha: fin ? 0.45 : 0.85, marker: fin ? [34.02, -5.01] : null });
+        break;
+      }
+      case 'finaleScript': {
+        backdrop(g, w, h, bg, accent, 0.5, P ? 0.3 : 0.38);
+        const size = P ? w * 0.36 : Math.min(w * 0.19, h * 0.34), cx = w * 0.5, cy = P ? h * 0.3 : h * 0.42;
+        particles(g, DOT_COLOR, cx, cy, size * 1.25, 220, 23);
+        calligraphy(g, 'رحلة', cx, cy, size, line, accent);
+        break;
+      }
+      case 'return': {
+        backdrop(g, w, h, bg, line, 0.5, 0.7);
+        const R = P ? w * 1.05 : w * 0.5;
+        globe(g, w * 0.5, P ? h * 0.62 : h * 0.95, R, 20, 42, { line, accent, lit: 0, dotAlpha: 0.55, routeAlpha: 0, scatter: 0.3 });
+        break;
+      }
+      case 'dive': {
+        backdrop(g, w, h, bg, line, 0.55, 0.6);
+        const R = P ? w * 1.05 : w * 0.55;
+        globe(g, P ? w * 0.6 : w * 0.6, P ? h * 0.62 : h * 0.98, R, 34, -4, { line, accent, lit: 0, dotAlpha: 0.55, routeAlpha: 0, scatter: 0.22, marker: [35.76, -5.83] });
+        break;
+      }
+      case 'flight': {
+        const c1 = PAL.mecca, c2 = PAL.samarkand, b = mix(c1[0], c2[0], 0.5), l = mix(c1[1], c2[1], 0.5);
+        const vx = P ? w * 0.56 : w * 0.6, vy = P ? h * 0.36 : h * 0.4;
+        backdrop(g, w, h, b, l, vx / w, vy / h);
+        const rand = rng(23), near = new Path2D(), far = new Path2D();
+        for (let i = 0; i < 420; i++) {
+          const z = 0.05 + rand() * 0.95, ax = (rand() - 0.5) * 2.4, ay = (rand() - 0.5) * 1.6;
+          const x = vx + (ax / z) * w * 0.12, y = vy + (ay / z) * w * 0.12;
+          if (x < 0 || x > w || y < 0 || y > h) continue;
+          const s = Math.min(3.2, 0.6 / z); (z < 0.35 ? near : far).moveTo(x + s, y); (z < 0.35 ? near : far).arc(x, y, s, 0, Math.PI * 2);
+        }
+        g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = hexA(c2[2], 0.5); g.fill(near); g.fillStyle = hexA(c1[2], 0.3); g.fill(far);
+        g.lineCap = 'round';
+        const N = 80, sx = P ? w * 0.42 : w * 0.46;
+        const pt = (t) => { const e = 1 - Math.pow(1 - t, 2.2); return [sx + (vx - sx) * e + Math.sin(t * Math.PI) * w * (P ? 0.14 : 0.08), h + 6 + (vy - h - 6) * e]; };
+        for (let i = 0; i < N; i++) {
+          const t0 = i / N, [x0, y0] = pt(t0), [x1, y1] = pt((i + 1) / N), col = mix(c1[1], c2[1], t0), k = 1 - t0;
+          g.strokeStyle = hexA(col, 0.25 + 0.7 * k); g.shadowColor = col; g.shadowBlur = 16 * k; g.lineWidth = Math.max(0.7, (P ? 6 : 8) * k * k + 0.5);
+          g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        }
+        g.restore();
+        break;
+      }
+      case 'loading': {
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        const cx = w * 0.5, cy = P ? h * 0.42 : h * 0.4, r = P ? w * 0.16 : h * 0.12;
+        g.strokeStyle = hexA(line, 0.14); g.lineWidth = Math.max(1, r * 0.02); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.shadowColor = line; g.shadowBlur = r * 0.25;
+        g.strokeStyle = hexA(line, 0.95); g.lineWidth = Math.max(1.2, r * 0.025);
+        g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.68); g.stroke();
+        const ex = cx + r * Math.cos(-Math.PI / 2 + Math.PI * 2 * 0.68), ey = cy + r * Math.sin(-Math.PI / 2 + Math.PI * 2 * 0.68);
+        const hg = g.createRadialGradient(ex, ey, 0, ex, ey, r * 0.3); hg.addColorStop(0, hexA(accent, 0.95)); hg.addColorStop(1, hexA(line, 0)); g.shadowBlur = 0; g.fillStyle = hg; g.beginPath(); g.arc(ex, ey, r * 0.3, 0, Math.PI * 2); g.fill();
+        g.restore();
+        break;
+      }
+      case 'fallback': {
+        g.fillStyle = bg; g.fillRect(0, 0, w, h);
+        if (P) { g.save(); g.translate(0, h * 0.22); flatMap(g, w, w * 0.62, line); g.restore(); } else flatMap(g, w, h, line);
+        break;
+      }
+    }
+  }
+
+  /* ---------------- overlays ---------------- */
+  const SUB = { zh: '伊本‧巴圖塔的旅程，1325–1354', en: 'The travels of Ibn Battuta, 1325–1354', ar: 'رحلة ابن بطوطة، ١٣٢٥–١٣٥٤' };
+  const LANG_PILL = { zh: 'EN', en: '中文', ar: '中文' };
+  const top = (lang = 'zh') => `<div class="top"><div class="mark"><span lang="en">Rihla</span><small lang="${lang === 'zh' ? 'zh-TW' : lang}">${SUB[lang]}</small></div><div class="tools"><span class="pill">${LANG_PILL[lang]}</span></div></div>`;
+  const label = (i, lang) => (lang === 'en' ? STOPS[i].en : lang === 'ar' ? AR_NAMES[i] : STOPS[i].name);
+  const rail = (on, frac = 0, lang = 'zh') => `<div class="rail"><div class="fill" style="width:${((on + frac) / 7) * 100}%"></div><ol>${STOPS.map((s, i) => `<li class="${i === on ? 'on' : i < on ? 'past' : ''}"><i></i><span>${label(i, lang)}</span></li>`).join('')}</ol></div>`;
+  const QUOTE = { zh: '原文引言的中文翻譯，待選定後替換。', en: 'Translation of the original quotation, to be chosen.', ar: '' };
+  const story = (i, lang = 'zh', quote = true) => {
+    const s = STOPS[i], d = lang === 'en' ? DELHI_EN : lang === 'ar' ? DELHI_AR : s;
+    const name = lang === 'en' ? s.en : lang === 'ar' ? s.ar : s.name;
+    const q = quote ? `<blockquote class="quote"><q lang="ar" dir="rtl">نص الاقتباس من الرحلة يوضع هنا</q>${QUOTE[lang] ? `<span>${QUOTE[lang]}</span>` : ''}</blockquote>` : '';
+    return `<div class="story"${lang !== 'zh' ? ` lang="${lang}"` : ''}><span class="yr">${d.year}</span><h4>${name}</h4>${lang === 'ar' ? '' : `<span class="ar" lang="ar" dir="rtl">${s.ar}</span>`}<div class="lines">${d.lines.map((l) => `<p>${l}</p>`).join('')}</div>${q}</div>`;
+  };
+  const skip = (lang = 'zh') => `<span class="skip">${lang === 'en' ? 'Next stop' : lang === 'ar' ? 'المحطة التالية' : '下一站'}</span>`;
+
+  function overlay(sc) {
+    const [bg, line] = PAL[sc.pal];
+    let html = '';
+    switch (sc.ov) {
+      case 'prologue': html = top() + '<div class="hint">向下捲動，啟程</div>' + story(0, 'zh') + skip() + rail(0); break;
+      case 'station': html = top(sc.lang) + story(sc.i, sc.lang) + skip(sc.lang) + rail(sc.i, 0, sc.lang); break;
+      case 'finale':
+      case 'finaleScript': html = top() + `<div class="center lift"><span class="sub">1354 年，他回到故鄉摩洛哥，來到非斯的宮廷，旅程至此結束。</span><span class="sub">他的見聞，由學者伊本‧朱贊（Ibn Juzayy）記錄、潤飾，寫成遊記《<span lang="en">Rihla</span>》。</span><span class="ar" lang="ar" dir="rtl">تحفة النظار في غرائب الأمصار وعجائب الأسفار</span><span class="tr">獻給觀覽者的珍禮：異域奇景與旅途見聞</span></div><span class="skip">重新啟程</span>` + rail(7); break;
+      case 'rail': html = top() + rail(sc.on, sc.frac || 0); break;
+      case 'loading': html = `<div class="load"><b lang="en">Rihla</b><span>正在準備旅程</span><em>68%</em></div>`; break;
+      case 'jump': html = top() + rail(3); break;
+      case 'fallback': html = top() + `<div class="notice"><b>這個瀏覽器無法顯示 3D 畫面</b><span>旅程的文字和年份都還在，往下捲動即可繼續閱讀。</span></div>` + story(0, 'zh', false) + skip() + rail(0); break;
+    }
+    return { html, line, bg, rtl: sc.lang === 'ar' };
+  }
+
+  /* ---------------- storyboard ---------------- */
+  const GROUPS = [
+    { id: 'stations', title: '旅程主畫面', note: '八個停留點。每站的線條收攏成各自的形狀，背景換成這一站的配色，文字逐行淡入。', scenes: [
+      { id: 'prologue', title: '序章：丹吉爾', cap: '點陣地球，鏡頭鎖定丹吉爾。地球上只有丹吉爾一個亮點，不顯示路線；完整路線在終章揭曉。敘述下方放原文引言。捲動提示：桌機在畫面下方正中、站點列上方，手機在左下、與下一站按鈕同一列，左側一段往下淡出的金線；開始捲動即淡出。', art: 'prologue', pal: 'globe', ov: 'prologue' },
+      { id: 'mecca', title: '第一站：麥加', cap: '同心圓軌道：一條阿基米德螺旋，像繞行的人潮。引線從畫面下方上來，與螺旋是同一條線，接在外圈最下方的端點；引線最後 20% 的長度淡到 0，接點處看不見。各站引線規則相同。', art: 'shape', pal: 'mecca', ov: 'station', i: 1 },
+      { id: 'samarkand', title: '第二站：撒馬爾罕', cap: '三層 {8/3} 星紋疊成伊斯蘭幾何紋樣，土耳其藍線條配鈷藍光暈。', art: 'shape', pal: 'samarkand', ov: 'station', i: 2 },
+      { id: 'delhi', title: '第三站：德里', cap: '城市名 دهلي 的書法，用原典拼法。紫夜背景配番紅花橘的線。', art: 'calligraphy', pal: 'delhi', ov: 'station', i: 3 },
+      { id: 'maldives', title: '第四站：馬爾地夫', cap: '兩道海浪加上點狀島嶼。島嶼為點雲，另外疊一層 <points>。', art: 'shape', pal: 'maldives', ov: 'station', i: 4 },
+      { id: 'quanzhou', title: '第五站：泉州', cap: '戎克船的三面帆，橫線是帆的竹骨。玉綠線條配月白光暈。', art: 'shape', pal: 'quanzhou', ov: 'station', i: 5 },
+      { id: 'timbuktu', title: '第六站：廷巴克圖', cap: '三層沙丘正弦曲線，加上一輪落日。赭黃配沙白。', art: 'shape', pal: 'timbuktu', ov: 'station', i: 6 },
+      { id: 'finale', title: '終章（一）：非斯，回到地球', cap: '鏡頭拉遠回到地球，路線點亮到最後一段，光點停在非斯。文字層與終章（二）共用：兩段敘述、原典全名與中文翻譯，重新啟程在下一站按鈕的位置。全亮後，一段較亮的流光依時間從丹吉爾流向非斯，反覆播放；減少動態效果時不播。', art: 'finale', pal: 'globe', ov: 'finale' },
+      { id: 'finale-script', title: '終章（二）：收成 رحلة', cap: '地球的陸地點散成點雲，再收攏成 رحلة 的書法，文字層與終章（一）相同，切換時不變。書法由點雲聚成，沒有引線。', art: 'finaleScript', pal: 'globe', ov: 'finaleScript' },
+    ] },
+    { id: 'transitions', title: '過場', note: '站與站之間的狀態。這幾格在正式版是連續動畫，分鏡只取最有代表性的一幀。', scenes: [
+      { id: 'dive', title: '俯衝：地圖上的線鬆開', cap: '離開丹吉爾時，鏡頭貼近放大的地球，陸地的點散開成點雲，再化成延伸到遠方的路徑。圖為貼近之後、點雲散開到一半的畫面。進度跟著捲動，不顯示完整路線。', art: 'dive', pal: 'globe', ov: 'rail', on: 0, frac: 0.4 },
+      { id: 'flight', title: '飛行段：麥加到撒馬爾罕', cap: '鏡頭沿發光的線前進，近粗遠細。背景與線條的顏色從麥加漸變到撒馬爾罕，文字層暫時收起。', art: 'flight', pal: 'mecca', ov: 'rail', on: 1, frac: 0.5 },
+      { id: 'return', title: '回到地球：點雲收攏', cap: '俯衝的反向。廷巴克圖的形狀散成點雲，鏡頭從貼近地球底部的位置往後拉遠，點雲收回陸地，地球重新成形。圖為收攏到一半的畫面；起點構圖桌機為球心 (0.5w, 0.95h)、半徑 0.5w。此時還沒有路線。', art: 'return', pal: 'globe', ov: 'rail', on: 6, frac: 0.5 },
+      { id: 'lighting', title: '終章：路線逐段點亮', cap: '回到地球後，路線從丹吉爾開始一段段點亮，亮的前緣帶一顆光點；非斯的落點光點在路線亮到終點時才出現。點亮進度跟著捲動：捲多少亮多少，往回捲會變暗。', art: 'lighting', pal: 'globe', ov: 'rail', on: 7 },
+    ] },
+    { id: 'interface', title: '介面狀態', note: '不屬於旅程本身、但一定會遇到的畫面。', scenes: [
+      { id: 'loading', title: '載入中', cap: '一圈逐漸畫完的線代表載入進度，呼應「一條線」的主題。這段時間也用來預熱 shader。', art: 'loading', pal: 'globe', ov: 'loading' },
+      { id: 'jump', title: '長距離跳轉', cap: '只靠底部的站點列跳轉，沒有目錄。跨兩站以上時，畫面淡出到夜空色，直接跳到目標站再淡入，鏡頭不飛過中間各站。跳轉時間短，不顯示額外提示。圖為從德里跳到廷巴克圖、淡出一半的畫面。', art: 'jump', pal: 'delhi', ov: 'jump' },
+      { id: 'english', title: '英文版：德里', cap: '切換語言時文字層淡出淡入，3D 畫面不重建，阿拉伯文書法維持不變。', art: 'calligraphy', pal: 'delhi', ov: 'station', i: 3, lang: 'en' },
+      { id: 'arabic', title: '阿拉伯文版：德里（預留）', cap: '阿拉伯文介面的版面預留：文字層由右往左，文字在右、下一站按鈕在左，站點列從右邊的丹吉爾開始；3D 畫面左右鏡像，書法在左側。阿拉伯文文案為暫擬，待母語者審訂。', art: 'calligraphy', pal: 'delhi', ov: 'station', i: 3, lang: 'ar' },
+      { id: 'reduced', title: '減少動態效果：撒馬爾罕', cap: '系統開啟減少動態效果時，鏡頭不飛行，各站直接淡入完成的形狀，沒有粒子和進場的線。', art: 'still', pal: 'samarkand', ov: 'station', i: 2 },
+      { id: 'fallback', title: 'WebGL 不可用', cap: '平面點陣地圖顯示完整路線，文字層照常捲動。', art: 'fallback', pal: 'globe', ov: 'fallback' },
+    ] },
+  ];
+
+  const toc = document.getElementById('toc'), root = document.getElementById('groups');
+  for (const gr of GROUPS) {
+    toc.insertAdjacentHTML('beforeend', `<div><b>${gr.title}</b>${gr.scenes.map((s) => `<a href="#${s.id}">${s.title}</a>`).join('')}</div>`);
+    const sec = document.createElement('section'); sec.className = 'group'; sec.id = gr.id;
+    sec.innerHTML = `<header><h2>${gr.title}</h2><p>${gr.note}</p></header>`;
+    for (const sc of gr.scenes) {
+      const o = overlay(sc);
+      const frame = (cls) => `<div class="frame ${cls}" style="background:${o.bg}"><canvas aria-hidden="true"></canvas><div class="ov"${o.rtl ? ' dir="rtl" lang="ar"' : ''} style="--line:${o.line};--sbg:${o.bg}">${o.html}</div></div>`;
+      const row = document.createElement('article'); row.className = 'row'; row.id = sc.id;
+      row.innerHTML = `<h3>${sc.title}</h3><p class="cap">${sc.cap.replace('<points>', '&lt;points&gt;')}</p><div class="pair">${frame('dt')}${frame('ph')}</div>`;
+      row.querySelectorAll('canvas').forEach((c) => (c._scene = sc));
+      sec.appendChild(row);
+    }
+    root.appendChild(sec);
+  }
+
+  // paint lazily, one canvas per frame, so scrolling stays smooth
+  const queue = [];
+  let running = false;
+  const pump = () => { const c = queue.shift(); if (!c) { running = false; return; } paint(c, c._scene); c._painted = c.clientWidth; requestAnimationFrame(pump); };
+  const enqueue = (c) => { if (!queue.includes(c)) queue.push(c); if (!running) { running = true; requestAnimationFrame(pump); } };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.target._painted !== e.target.clientWidth) enqueue(e.target); }), { rootMargin: '400px 0px' });
+  document.querySelectorAll('canvas').forEach((c) => io.observe(c));
+  let t;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => document.querySelectorAll('canvas').forEach((c) => { const r = c.getBoundingClientRect(); if (r.bottom > -400 && r.top < innerHeight + 400 && c._painted !== c.clientWidth) enqueue(c); }), 120); });
+  if (document.fonts) document.fonts.load('80px Amiri', 'دهلي رحلة').then(() => document.querySelectorAll('canvas').forEach((c) => { if (c._painted) { c._painted = 0; const r = c.getBoundingClientRect(); if (r.bottom > -400 && r.top < innerHeight + 400) enqueue(c); } })).catch(() => {});
+})();
+</script>
+
+</body></html>

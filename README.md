@@ -35,7 +35,7 @@ The camera pulls back to the globe, where the whole route lights up.
 
 ## My Role
 
-- The design draft came from a Claude artifact; development, design and historical research were done in collaboration with AI
+- The [design draft](docs/design-draft.html) (HTML source; open it in a browser) came from a Claude artifact; development, design and historical research were done in collaboration with AI
 - This is a practice project run in "coaching mode": I write the code first, and Claude explains the principles, gives hints and reviews my code (see "協作方式" in `CLAUDE.md`)
 
 ## Tech stack
