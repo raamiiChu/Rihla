@@ -51,7 +51,7 @@ Look for:
 | **Update a skill** | It refines, corrects or extends a procedure an existing skill already covers. |
 | **`CLAUDE.md`** | A project rule that applies to all work, not one task. Suggest the edit; the user owns this file. |
 | **Memory** | A fact about the user, their preferences or the project's state, not a procedure. |
-| **Hook** | A rule that must never be broken (e.g. never stage a private file). A skill relies on being loaded; a hook is enforced. |
+| **Hook** | A rule that must never be broken (e.g. never stage a `.env` file). A skill relies on being loaded; a hook is enforced. |
 | **Test or lint rule** | Something code can check. |
 | **Drop** | A one-off, or already covered. |
 
