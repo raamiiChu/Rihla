@@ -72,9 +72,23 @@ lands beside it.
   and every shot looks the same; check the readout in the PNG.
 - Start the next shot a few seconds after the last one has exited: back-to-back
   launches fight over the debugging port and the second one fails silently,
-  leaving no PNG. Check the files exist; retry the missing ones alone.
+  leaving no PNG. Check the files exist; retry the missing ones alone. A gap
+  of 8 seconds is usually enough; "Chrome did not start" means wait and retry.
+- **Phone view**: `--size=390x844` (any width under 600 counts as mobile).
+- **Station shots**: print `STATION_LANDINGS` with a throwaway tsx script
+  (as above) and shoot a little past each value, for example the landing plus
+  0.005, rather than guessing scroll fractions. The finale dwell is near the
+  end of the page.
 - When a frame shows only the state before or after the step, move by about
   0.003 and shoot again before concluding the effect is missing.
+
+## 2c. An element is there but cannot be seen
+
+Before blaming opacity or an animation, look at the stacking: every `fixed`
+layer in the home page has a `z-index`, and a later sibling at the same level
+paints over an earlier one, with everything inside it (a dimming layer in the
+narration covered the scroll hint, which looked like a faint ghost). Compare
+the `z-` classes of the two layers, then raise the one that must stay visible.
 
 ## 3. Tell motion from a still frame
 

@@ -44,8 +44,8 @@ Make one table per group, each row: item, the draft, the code now.
 1. **Can change now**: DOM, styles, copy structure, data that nothing else
    waits on.
 2. **Look only, for now**: the layout can be built, but the content or
-   behaviour depends on later work (unchosen quotes, a scene that does not
-   exist yet, a real loading progress).
+   behaviour depends on later work (a scene that does not exist yet, a real
+   loading progress).
 3. **Has to wait**: needs a later phase.
 
 For each row in group 1, add the pitfall that matters: a rule in CLAUDE.md it

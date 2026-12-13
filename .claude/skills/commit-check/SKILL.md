@@ -45,6 +45,9 @@ checked too. When something fails, look at where:
   change's lines from the working copy, stage and commit the first change,
   copy the saved file back, then stage and commit the second. Run `git diff`
   on the file after restoring it, to be sure nothing was lost.
+- `.vscode/settings.json` often gains `cSpell.words` entries from the editor
+  while a change is made. They are not part of the feature commit; leave them
+  out of it and, when the user asks, commit them on their own as `chore:`.
 - Other sessions can edit the same working tree while this one runs: files
   modified or created that this session never touched (another person's
   `rail.ts`, a skill and its script), and commits in `git log` that this

@@ -54,7 +54,40 @@ inferred.
   names either.
 - Let the user decide between two common renderings.
 
-## 5. Record the decisions
+## 5. Quotations from the Arabic original
+
+Never write Arabic from memory, and never take it from someone else's recall
+(a quotation from the design side read `للوكور` where the edition has
+`للوكون`). Check every line against a text you have in front of you.
+
+- **Get a machine-readable text, not a summary.** A fetch tool that summarises
+  pages cannot be trusted for exact wording. Download the raw file with `curl`
+  into the scratchpad and search it with Grep. OpenITI keeps the Academy
+  (Rabat) edition of the Rihla as Shamela 11769, and Ibn Jubayr's Rihla as
+  Shamela 10883 (raw files on GitHub, in the `0800AH` and `0625AH` repositories).
+  Hindawi and archive.org are PDFs: stop there rather than guess.
+- **Cite the page.** The file carries `PageV<volume>P<page>` markers; find the
+  last marker above the line (`awk` over the file) and put "vN pM" in the data
+  comment, with the edition's name.
+- **Check the text is not the editor's.** The Rihla is polished by Ibn Juzayy:
+  rhymed prose may be his, and some descriptions are borrowed (Mecca, Medina,
+  Damascus from Ibn Jubayr). Search the other text for a few distinctive words
+  from the line; a miss with one edition does not clear it, so say so in the
+  comment.
+- **Take a whole clause.** Cut at a comma, not mid-phrase, and check that a
+  pronoun such as `هي` or `به` still has something to refer to once the
+  sentence before it is gone; the translation may need to supply the noun.
+- **Check number and form against the grammar**, not the gloss: `جبالا` is a
+  plural, so "mountains". Keep the edition's spelling (`ألفى`) and note a
+  variant you know of.
+- **Harakat**: keep them if the edition has them; if it has none, add none.
+- **Delegated research**: brief the agent to copy only text it fetched, with
+  the source and page, and to say when the text is bare. Treat its reply as
+  leads: confirm each chosen line yourself in the downloaded file.
+- Mind the voice: a line may be Ibn Juzayy's, not the traveller's; say whose.
+- Do not pick a line that names a place whose site is unknown.
+
+## 6. Record the decisions
 
 Update `.claude/rules/history-and-copy.md` (private, never staged) with the sources followed,
 the removals and why, the inferences, the open disputes and the barred names.
