@@ -2,6 +2,7 @@ import { SmoothScroll } from "@/components";
 import {
   Header,
   JumpMask,
+  ReducedFade,
   SceneLoader,
   ScrollHint,
   SkipButton,
@@ -24,6 +25,7 @@ export default async function Home() {
       <main style={{ height: `${SCROLL_LENGTH_SCREENS * 100}dvh` }}>
         <JumpMaskProvider>
           <SceneLoader />
+          <ReducedFade />
           <ScrollHint />
           <StationStops />
           <SkipButton />

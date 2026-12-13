@@ -56,6 +56,8 @@ export type WorldShape = {
    * the lead-in dimmed and faded out before it meets the shape.
    */
   dimming: Float32Array;
+  /** As `dimming`, with the lead-in left out: reduced motion draws none. */
+  dimmingWithoutLeadIn: Float32Array;
 };
 
 /** Each station's shape placed in the world, worked out once at load. */
@@ -76,6 +78,13 @@ export const STATION_WORLD_SHAPES = Object.fromEntries(
         jumpDimming: JUMP_DIMMING,
         fadeOut: shape.leadInFade,
         dimmed: { range: shape.leadIn, factor: LEAD_IN_BRIGHTNESS },
+      }),
+      // A factor of 0 is black, which Max blending leaves unseen.
+      dimmingWithoutLeadIn: getSegmentDimming(shape.points, {
+        closed: shape.closed,
+        jumps: shape.jumps,
+        jumpDimming: JUMP_DIMMING,
+        dimmed: { range: shape.leadIn, factor: 0 },
       }),
     };
 

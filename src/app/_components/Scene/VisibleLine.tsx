@@ -26,24 +26,17 @@ import {
 import { STATION_GLOBE_ROUTES } from "@/data/placements";
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STOPS } from "@/data/stops";
-import {
-  STATION_DWELLS,
-  STATION_RANGES,
-  STATION_WEIGHTS,
-} from "@/data/timeline";
+import { STATION_RANGES, STATION_WEIGHTS } from "@/data/timeline";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { getFlowHead, getFlowWeight } from "@/lib/line/flow";
 import { createLineMix, getLineMix } from "@/lib/line/mix";
 import { samplePathAhead } from "@/lib/line/path";
 import { writeSegments } from "@/lib/line/segments";
 import { POINT_COUNT } from "@/lib/morph/constants";
-import {
-  createLineTransition,
-  getLineTransition,
-  getLitFraction,
-} from "@/lib/timeline/line";
+import { createLineTransition, getLitFraction } from "@/lib/timeline/line";
 import { getFlightProgress } from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 /** Max blending, HDR colour and no tone mapping, as in units 12 and 13. */
 const createMaterial = (widthMode: WidthMode) =>
@@ -149,9 +142,11 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
   const reducedMotion = useRef(false);
   reducedMotion.current = useReducedMotion() ?? false;
 
+  const readTransition = useLineTransition();
+
   useFrame((state) => {
     const { progress } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    readTransition(progress, _transition);
 
     const stationIndex = _transition.stationIndex;
     const worldShape = STATION_WORLD_SHAPES[STATION_WEIGHTS[stationIndex].id];
@@ -182,7 +177,10 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
     } else if (_mix.source === "shape" && worldShape) {
       points = worldShape.points;
       closed = worldShape.closed;
-      dimming = worldShape.dimming;
+      // Reduced motion draws no lead-in: the shape alone, finished.
+      dimming = reducedMotion.current
+        ? worldShape.dimmingWithoutLeadIn
+        : worldShape.dimming;
     } else {
       const railProgress = getRailProgress(
         progress,
@@ -205,7 +203,8 @@ const VisibleLine = ({ onWarmedUp }: VisibleLineProps) => {
       progress,
       STATION_RANGES[stationIndex],
     );
-    if (flightProgress !== null && stationIndex > 0) {
+    // Reduced motion has no flight to blend colours across.
+    if (!reducedMotion.current && flightProgress !== null && stationIndex > 0) {
       _color.lerpColors(
         STATION_LINE_COLORS[stationIndex - 1],
         STATION_LINE_COLORS[stationIndex],

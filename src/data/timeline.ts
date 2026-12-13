@@ -7,6 +7,10 @@ import {
   getSettleFraction,
 } from "@/lib/timeline/dwell";
 import {
+  buildReducedRanges,
+  compileReducedDwell,
+} from "@/lib/timeline/reduced";
+import {
   buildStationRanges,
   getLandingProgress,
   type StationWeights,
@@ -83,6 +87,17 @@ export const getDwellSequence = (id: StationId): DwellSequence => {
 export const STATION_DWELLS: readonly CompiledDwell[] = STATION_WEIGHTS.map(
   ({ id }) => compileDwellSequence(getDwellSequence(id)),
 );
+
+/**
+ * The same stations for reduced motion, where nothing flies and nothing
+ * morphs: each station's ranges run from one flight's midpoint to the next,
+ * and its dwell shows only finished states (see `compileReducedDwell`).
+ * Line up with `STATION_RANGES`, but the boundaries differ.
+ */
+export const STATION_REDUCED_RANGES = buildReducedRanges(STATION_RANGES);
+
+export const STATION_REDUCED_DWELLS: readonly CompiledDwell[] =
+  STATION_WEIGHTS.map(({ id }) => compileReducedDwell(getDwellSequence(id)));
 
 /**
  * Where SKIP and the navigation land at each station: the start of its

@@ -18,20 +18,16 @@ import {
   STATION_GLOBE_ROUTES,
 } from "@/data/placements";
 import { STOPS } from "@/data/stops";
-import {
-  STATION_DWELLS,
-  STATION_RANGES,
-  STATION_WEIGHTS,
-} from "@/data/timeline";
+import { STATION_WEIGHTS } from "@/data/timeline";
 import { getFlowHead } from "@/lib/line/flow";
 import {
   createLineTransition,
-  getLineTransition,
   getLitFraction,
   getStateWeight,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
 import { createGlowTexture } from "./glowTexture";
+import { useLineTransition } from "./useLineTransition";
 
 const FLOW_STATION = "fez";
 const ROUTE = STATION_GLOBE_ROUTES[FLOW_STATION];
@@ -57,6 +53,8 @@ const FlowHead = () => {
   const reducedMotion = useRef(false);
   reducedMotion.current = useReducedMotion() ?? false;
 
+  const readTransition = useLineTransition();
+
   useFrame((state) => {
     const sprite = spriteRef.current;
     const material = materialRef.current;
@@ -65,7 +63,7 @@ const FlowHead = () => {
     }
 
     const { progress } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    readTransition(progress, _transition);
     const weight =
       STATION_WEIGHTS[_transition.stationIndex].id === FLOW_STATION
         ? getStateWeight(_transition, "globe")

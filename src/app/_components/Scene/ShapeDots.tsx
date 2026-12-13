@@ -7,15 +7,11 @@ import {
   STATION_WORLD_DOTS,
 } from "@/data/line";
 import { STOPS } from "@/data/stops";
-import {
-  STATION_DWELLS,
-  STATION_RANGES,
-  STATION_WEIGHTS,
-  type StationId,
-} from "@/data/timeline";
+import { STATION_WEIGHTS, type StationId } from "@/data/timeline";
 import { createLineMix, getLineMix } from "@/lib/line/mix";
-import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
+import { createLineTransition } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 const VERTEX = /* glsl */ `
   attribute float aRadius;
@@ -78,17 +74,19 @@ const ShapeDots = ({ id }: ShapeDotsProps) => {
   }, [id]);
 
   // R3F copies the uniforms, so the live values go to the material's.
+  const readTransition = useLineTransition();
+
   useFrame((state) => {
     const material = materialRef.current;
     if (!material) {
       return;
     }
 
-    const { progress, stationIndex } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    const { progress } = useScrollStore.getState();
+    readTransition(progress, _transition);
     getLineMix(_transition, true, _mix);
 
-    const here = STATION_WEIGHTS[stationIndex].id === id;
+    const here = STATION_WEIGHTS[_transition.stationIndex].id === id;
     material.uniforms.uBrightness.value =
       here && _mix.source === "shape"
         ? _mix.brightness * SHAPE_DOT_BRIGHTNESS

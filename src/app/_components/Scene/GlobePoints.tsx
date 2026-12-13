@@ -28,7 +28,6 @@ import {
 import { RAIL_LUT, STATION_RAIL_POSITIONS } from "@/data/rail";
 import { STOPS } from "@/data/stops";
 import {
-  STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
   type StationId,
@@ -47,8 +46,9 @@ import {
 import { createScatter } from "@/lib/globe/scatter";
 import { samplePathAhead } from "@/lib/line/path";
 import { POINT_COUNT } from "@/lib/morph/constants";
-import { createLineTransition, getLineTransition } from "@/lib/timeline/line";
+import { createLineTransition } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 type GlobeId = keyof typeof GLOBE_FACING;
 
@@ -147,6 +147,8 @@ const GlobePoints = () => {
   // What was last written, so a still globe is not rewritten every frame.
   const written = useRef({ id: "", from: "", to: "", t: -1 });
 
+  const readTransition = useLineTransition();
+
   useFrame(() => {
     const material = materialRef.current;
     if (!material) {
@@ -154,7 +156,7 @@ const GlobePoints = () => {
     }
 
     const { progress } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    readTransition(progress, _transition);
 
     const id = STATION_WEIGHTS[_transition.stationIndex].id;
     (hasGlobe(id) ? getDotMotion : getShapeDotMotion)(_transition, _motion);

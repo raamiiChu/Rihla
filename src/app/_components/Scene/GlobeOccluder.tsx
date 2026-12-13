@@ -3,17 +3,10 @@ import { useRef } from "react";
 import { Color, type Mesh, type MeshBasicMaterial } from "three";
 import { GLOBE_OCCLUDER_DARKNESS } from "@/data/globe";
 import { STOPS } from "@/data/stops";
-import {
-  STATION_DWELLS,
-  STATION_RANGES,
-  STATION_WEIGHTS,
-} from "@/data/timeline";
-import {
-  createLineTransition,
-  getLineTransition,
-  getStateWeight,
-} from "@/lib/timeline/line";
+import { STATION_WEIGHTS } from "@/data/timeline";
+import { createLineTransition, getStateWeight } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 const OCCLUDER_RADIUS = 0.99;
 
@@ -37,6 +30,8 @@ const GlobeOccluder = () => {
   const meshRef = useRef<Mesh>(null);
   const materialRef = useRef<MeshBasicMaterial>(null);
 
+  const readTransition = useLineTransition();
+
   useFrame(() => {
     const mesh = meshRef.current;
     const material = materialRef.current;
@@ -45,7 +40,7 @@ const GlobeOccluder = () => {
     }
 
     const { progress } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    readTransition(progress, _transition);
     const weight = getStateWeight(_transition, "globe");
 
     mesh.visible = weight > 0;

@@ -14,11 +14,11 @@ import {
   SHAPE_FRAMING,
   SHAPE_FRAMING_OVERRIDES,
   SHAPE_PLACEMENT,
-  STATION_DWELLS,
   STATION_RANGES,
   STATION_WEIGHTS,
   type StationId,
 } from "@/data/timeline";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   type Framing,
   getFraming,
@@ -28,15 +28,17 @@ import {
 } from "@/lib/camera/framing";
 import { getRailProgress } from "@/lib/camera/pacing";
 import { createCameraState, getCameraState } from "@/lib/camera/rail";
+import { createReducedRail, getReducedRail } from "@/lib/camera/reduced";
 import {
   createGlobeCamera,
   createLineTransition,
   getGlobeCamera,
-  getLineTransition,
 } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 const cameraState = createCameraState();
+const _reducedRail = createReducedRail();
 const _transition = createLineTransition();
 const _framing: Framing = { centerX: 0, centerY: 0, zoom: 1 };
 /** Marks the shapes' framing alone as applied, off the globe stations. */
@@ -51,6 +53,10 @@ const hasGlobe = (id: string): id is keyof typeof GLOBE_FACING =>
 const RailCamera = () => {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const size = useThree((state) => state.size);
+
+  // Read by useFrame, so a change of the setting re-renders nothing in it.
+  const reducedMotion = useRef(false);
+  reducedMotion.current = usePrefersReducedMotion();
 
   // Fixed until the Arabic interface: the scene must not read the locale.
   const framings = useMemo(() => {
@@ -132,6 +138,8 @@ const RailCamera = () => {
     appliedCamera.current.shape = Number.NaN;
   }, [framings]);
 
+  const readTransition = useLineTransition();
+
   useFrame(() => {
     const { progress } = useScrollStore.getState();
     const camera = cameraRef.current;
@@ -141,7 +149,7 @@ const RailCamera = () => {
     }
 
     if (framings) {
-      getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+      readTransition(progress, _transition);
       const id = STATION_WEIGHTS[_transition.stationIndex].id;
       // Around a globe the camera comes back from `arrival`, holds the globe's
       // framing, goes down to `dive` and eases back to the shapes' framing.
@@ -185,11 +193,16 @@ const RailCamera = () => {
       }
     }
 
-    const railProgress = getRailProgress(
-      progress,
-      STATION_RANGES,
-      STATION_RAIL_POSITIONS,
-    );
+    // Reduced motion never flies: the camera sits at a station and the
+    // jump between two happens at opacity 0 (`ReducedFade` covers the scene).
+    const railProgress = reducedMotion.current
+      ? getReducedRail(
+          progress,
+          STATION_RANGES,
+          STATION_RAIL_POSITIONS,
+          _reducedRail,
+        ).railProgress
+      : getRailProgress(progress, STATION_RANGES, STATION_RAIL_POSITIONS);
     getCameraState(railProgress, RAIL_LUT, cameraState);
 
     camera.position.copy(cameraState.position);

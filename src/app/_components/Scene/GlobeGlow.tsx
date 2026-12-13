@@ -10,17 +10,10 @@ import {
 } from "three";
 import { GLOBE_GLOW_BRIGHTNESS, GLOBE_GLOW_RADIUS } from "@/data/globe";
 import { STOPS } from "@/data/stops";
-import {
-  STATION_DWELLS,
-  STATION_RANGES,
-  STATION_WEIGHTS,
-} from "@/data/timeline";
-import {
-  createLineTransition,
-  getLineTransition,
-  getStateWeight,
-} from "@/lib/timeline/line";
+import { STATION_WEIGHTS } from "@/data/timeline";
+import { createLineTransition, getStateWeight } from "@/lib/timeline/line";
 import { useScrollStore } from "@/stores/scroll";
+import { useLineTransition } from "./useLineTransition";
 
 const _transition = createLineTransition();
 const _color = new Color();
@@ -67,6 +60,8 @@ const GlobeGlow = () => {
   const materialRef = useRef<SpriteMaterial>(null);
   const texture = useMemo(createRingTexture, []);
 
+  const readTransition = useLineTransition();
+
   useFrame(() => {
     const sprite = spriteRef.current;
     const material = materialRef.current;
@@ -75,7 +70,7 @@ const GlobeGlow = () => {
     }
 
     const { progress } = useScrollStore.getState();
-    getLineTransition(progress, STATION_RANGES, STATION_DWELLS, _transition);
+    readTransition(progress, _transition);
     const weight = getStateWeight(_transition, "globe");
     const id = STATION_WEIGHTS[_transition.stationIndex].id;
 

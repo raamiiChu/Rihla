@@ -2,7 +2,11 @@
 
 import { addEffect, useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import { driveWithFallback, driveWithR3f } from "@/lib/scroll/driver";
+import {
+  driveWithFallback,
+  driveWithR3f,
+  releaseR3f,
+} from "@/lib/scroll/driver";
 
 const connectR3f = (canvas: HTMLCanvasElement) => {
   driveWithR3f(addEffect);
@@ -22,7 +26,7 @@ const connectR3f = (canvas: HTMLCanvasElement) => {
 
   return () => {
     controller.abort();
-    driveWithFallback();
+    releaseR3f();
   };
 };
 
