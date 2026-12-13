@@ -10,6 +10,7 @@
     "loading": "Preparing the journey",
     "skip": "Next stop",
     "restart": "Begin again",
+    "bookTitle": "A Gift to Those Who Contemplate the Wonders of Cities and the Marvels of Travel",
     "stationNav": "Stations",
     "stops": {
       "tangier": {
@@ -17,9 +18,9 @@
         "year": "1325",
         "lines": {
           "l1": "In June 1325, aged twenty-one, Ibn Battuta leaves his birthplace, Tangier, for the pilgrimage to Mecca.",
-          "l2": "By his account he sets out alone. He will be away for nearly thirty years."
+          "l2": "By his account he sets out alone, driven by a long-held longing to reach the holy places. He will be away for nearly thirty years."
         },
-        "quote": ""
+        "quote": "I left my homeland as birds leave the nest."
       },
       "mecca": {
         "name": "Mecca",
@@ -28,7 +29,7 @@
           "l1": "Meant to be the destination, it becomes the beginning.",
           "l2": "He records returning to Mecca again and again in the years that follow."
         },
-        "quote": ""
+        "quote": "We beheld the noble Kaaba, like a bride unveiled upon a throne of majesty."
       },
       "samarkand": {
         "name": "Samarkand",
@@ -37,16 +38,16 @@
           "l1": "He crosses Central Asia to Samarkand.",
           "l2": "He describes it as one of the finest and most beautiful cities, though many palaces along its river lie in ruins."
         },
-        "quote": ""
+        "quote": "It is one of the largest cities, and the finest, and the most perfect in beauty."
       },
       "delhi": {
         "name": "Delhi",
         "year": "Mid-1330s to 1342",
         "lines": {
-          "l1": "By his account, he serves as a judge at the court of Sultan Muhammad bin Tughluq.",
-          "l2": "He records staying in the city for some seven or eight years."
+          "l1": "He reaches Delhi and serves as a judge at the court of Sultan Muhammad bin Tughluq.",
+          "l2": "He records staying in the great city for some seven or eight years."
         },
-        "quote": ""
+        "quote": "It is the greatest city of India, indeed of all the Muslim cities of the East."
       },
       "maldives": {
         "name": "Maldives",
@@ -55,16 +56,16 @@
           "l1": "After the fleet bound for China is wrecked off the Indian coast, he makes his way to the islands.",
           "l2": "By his account, he serves as a judge once more."
         },
-        "quote": ""
+        "quote": "These islands are one of the wonders of the world, and number nearly two thousand."
       },
       "quanzhou": {
         "name": "Quanzhou (Zaitun)",
         "year": "c. 1345–1346",
         "lines": {
           "l1": "He arrives by sea at Zaitun, today's Quanzhou.",
-          "l2": "He writes of its harbour as one of the largest in the world, crowded with great junks."
+          "l2": "He describes a great city whose silks and satins are known by its name."
         },
-        "quote": ""
+        "quote": "Its harbour is one of the greatest in the world, perhaps the greatest. I saw nearly a hundred large junks there."
       },
       "timbuktu": {
         "name": "Timbuktu",
@@ -73,14 +74,14 @@
           "l1": "In 1352 he crosses the Sahara with a caravan, first to the capital of Mali.",
           "l2": "The following year he reaches Timbuktu, on the Niger."
         },
-        "quote": ""
+        "quote": "This desert is nothing but sand, scattered by the wind: you see mountains of sand in one place, and then you see they have moved to another."
       },
       "fez": {
         "name": "Fez",
         "year": "1354",
         "lines": {
-          "l1": "In 1354 he returns to Fez once more, and his travels end.",
-          "l2": "The scholar Ibn Juzayy writes down and polishes his account as the <i>Rihla</i>."
+          "l1": "In 1354 he returns to Morocco, to the court at Fez, and his travels end.",
+          "l2": "The scholar Ibn Juzayy writes down and polishes what he dictates, and the result is his travelogue, the <i>Rihla</i>."
         },
         "quote": ""
       }
