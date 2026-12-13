@@ -1,60 +1,60 @@
 # Rihla
 
-繁體中文 | [English](README.en.md)
+[繁體中文](README.zh-TW.md) | English
 
-以伊本‧巴圖塔的旅程為主題、一條線貫穿全程的捲動式 3D 互動網頁。
+A scroll-driven 3D web experience built around the travels of Ibn Battuta, with a single line running through the whole journey.
 
-狀態：練習專案，已完成
+Status: practice project, finished.
 
-## 功能
+## Features
 
-- 從點陣地球上的丹吉爾出發，捲動後鏡頭沿發光線條依序經過八個站點，最後回到地球，線條收成《Rihla》的阿拉伯書法標題
-- 每站線條收攏成一個形狀，再散開繼續前進
-- 在各站的停留段顯示當站的文案與阿拉伯文原文引言
-- 以 SKIP 按鈕跳到下一站，或用底部站點列直接跳到任一站
-- 支援英式英文（`en-GB`）與繁體中文（`zh-TW`），可即時切換
-- 支援系統的「減少動態效果」設定
+- Starts from Tangier on a dotted globe. As you scroll, the camera follows a glowing line through eight stops, then pulls back to the globe, where the line settles into the Arabic calligraphy title of the *Rihla*
+- At each stop the line gathers into a shape, then spreads out and carries on
+- Each stop's dwell section shows its copy and a quotation from the Arabic original
+- A SKIP button moves to the next stop, and the station bar at the bottom jumps to any stop
+- British English (`en-GB`) and Traditional Chinese (`zh-TW`), switchable on the fly
+- Respects the system's reduced-motion setting
 
-## 製作方式
+## How it was made
 
-- 設計稿由 Claude artifact 產出；開發、設計與資料考證都是我與 AI 協作完成
-- 這是練習專案，以「教練模式」進行：我先自己寫，Claude 負責說明原理、給提示與檢查程式碼（見 `CLAUDE.md` 的「協作方式」）
+- The design draft came from a Claude artifact; development, design and historical research were done in collaboration with AI
+- This is a practice project run in "coaching mode": I write the code first, and Claude explains the principles, gives hints and reviews my code (see "協作方式" in `CLAUDE.md`)
 
-## 使用技術
+## Tech stack
 
-- Next.js 16（App Router）、React 19、TypeScript 5
-- three、React Three Fiber 9、drei 10、`@react-three/postprocessing`（Bloom）
-- Lenis 1（平滑捲動）、zustand 5（捲動狀態）、Motion 14（DOM 動畫）
-- Tailwind CSS 4、shadcn/ui
+- Next.js 16 (App Router), React 19, TypeScript 5
+- three, React Three Fiber 9, drei 10, `@react-three/postprocessing` (Bloom)
+- Lenis 1 (smooth scrolling), zustand 5 (scroll state), Motion 14 (DOM animation)
+- Tailwind CSS 4, shadcn/ui
 - next-intl 4
-- Vitest 5、Biome 2
-- fontkit、world-atlas、d3-geo（只在建置腳本中使用）
+- Vitest 5, Biome 2
+- fontkit, world-atlas, d3-geo (build scripts only)
 
-## 為什麼這樣做
+## Design decisions
 
-- 一條線貫穿：地球上的路線、旅行路徑、各站形狀與點雲，是同一條固定點數的線在形變，不在地球與抽象空間之間做場景硬切換
-- 捲動狀態不走 React 訂閱：`progress` 只用 `useScrollStore.getState()` 讀取，需要每幀跟著變的 DOM 以 `subscribe` 搭配 ref 直接寫入 style，不經過 React re-render
-- 時間軸單一資料來源：鏡頭、站點切換、導覽與形變節奏都從 `src/data/timeline.ts` 讀取各站的 progress 區間，不在其他模組另寫一份數字
-- 建置時算好點陣地球與書法輪廓：`pnpm build:data` 產出 JSON 並 commit 進 repo，前端不做點是否落在陸地的判斷，也不在執行時排版阿拉伯文
-- 更細的設計模式整理在練習場的 `/lab/patterns` 頁面，只能在本機執行 `pnpm dev` 後開啟，部署到正式網址時不會開放
+- **One line throughout**: the route on the globe, the travel path, each stop's shape and the point cloud are the same fixed-size line morphing between states. There is no hard scene cut between the globe and the abstract space
+- **Scroll state stays out of React subscriptions**: `progress` is read only through `useScrollStore.getState()`. DOM that must follow it every frame uses `subscribe` with a ref and writes to `style` directly, without a React re-render
+- **One source for the timeline**: the camera, station switching, navigation and morph timing all read each stop's progress range from `src/data/timeline.ts`. No other module keeps its own copy of the numbers
+- **Globe and calligraphy computed at build time**: `pnpm build:data` writes JSON that is committed to the repo. The front end never tests whether a point is on land and never lays out Arabic text at run time
+- More detailed design patterns are collected on the `/lab/patterns` page of the practice area. It runs only locally with `pnpm dev` and is not available on the production URL
 
-## 專案文件
+## Project documents
 
-以下文件以中文撰寫，記錄這個專案的規則、練習過程與設計取捨：
+These documents are written in Chinese. They record the project's rules, its practice exercises and its design trade-offs:
 
-- [`CLAUDE.md`](CLAUDE.md)：架構規則與協作方式，也是 Claude Code 讀取的專案指令
-- [`LEARNING.md`](LEARNING.md)：練習課綱，依單元整理原理、練習與驗收標準
-- [`docs/`](docs)：規則的理由（`rule-reasons.md`）、開發階段（`roadmap.md`）、參考網站與檔案速查
-- [`.claude/rules/`](.claude/rules)：依檔案路徑載入的詳細規則，包含站點與文案的查證紀錄
+- [`CLAUDE.md`](CLAUDE.md): architecture rules and working method; also the project instructions Claude Code reads
+- [`LEARNING.md`](LEARNING.md): the practice syllabus, with the principles, exercises and acceptance checks for each unit
+- [`docs/`](docs): the reasons behind the rules (`rule-reasons.md`), development phases (`roadmap.md`), reference sites and a file map
+- [`.claude/rules/`](.claude/rules): detailed rules loaded by file path, including the fact-checking record for the stops and copy
 
-## 安裝與執行
+## Installation and running
 
-### 環境需求
+### Requirements
 
-- Node.js 22（`@types/node` 為 22 版；專案沒有 `.nvmrc` 或 `engines` 欄位）
-- pnpm 10（`package.json` 的 `packageManager` 為 pnpm 10.28.0）
+- Node.js 22 (`@types/node` is version 22; the project has no `.nvmrc` or `engines` field)
+- pnpm 10 (`packageManager` in `package.json` is pnpm 10.28.0)
 
-### 安裝步驟
+### Steps
 
 ```bash
 git clone https://github.com/raamiiChu/Rihla.git
@@ -63,44 +63,44 @@ pnpm install
 pnpm dev
 ```
 
-打開 http://localhost:3000 ，看到點陣地球與標題就成功了。
+Open http://localhost:3000. If you see the dotted globe and the title, it is working.
 
-### 執行測試
+### Running the tests
 
 ```bash
 pnpm test
 ```
 
-### 重新產生建置資料
+### Regenerating the build data
 
-點陣地球與書法輪廓的 JSON 已經在 repo 中，只有調整建置腳本時才需要重跑：
+The JSON for the dotted globe and the calligraphy outlines is already in the repo. You only need to rerun this after changing a build script:
 
 ```bash
 pnpm build:data
 ```
 
-## 資料夾結構
+## Folder structure
 
 ```text
-src/app/          頁面、版面與首頁的 DOM 與 3D 場景元件
-src/app/lab/      練習場，依單元整理的練習與參考頁（只能在本機執行 `pnpm dev` 後開啟）
-src/components/   跨頁共用元件（語言切換、平滑捲動、shadcn/ui）
-src/data/         站點、路線、時間軸等資料
-src/lib/          純函式：鏡頭、時間軸、線的形變、地球與形狀
-src/stores/       捲動狀態（zustand）
-src/hooks/        自訂 hooks
-src/i18n/         語言偵測與 next-intl 設定
-messages/         en-GB 與 zh-TW 的文案
-scripts/          建置資料與練習用腳本
-assets/           建置腳本使用的字型與書法測試檔
+src/app/          pages, layouts, and the DOM and 3D scene components of the home page
+src/app/lab/      practice area: exercises and reference pages by unit (local `pnpm dev` only)
+src/components/   shared components (language switch, smooth scrolling, shadcn/ui)
+src/data/         stops, route, timeline and other data
+src/lib/          pure functions: camera, timeline, line morphing, globe and shapes
+src/stores/       scroll state (zustand)
+src/hooks/        custom hooks
+src/i18n/         locale detection and next-intl setup
+messages/         copy in en-GB and zh-TW
+scripts/          build-data and practice scripts
+assets/           fonts and calligraphy test files used by the build scripts
 ```
 
-## 作者與聯絡
+## Author
 
 [raamiiChu](https://github.com/raamiiChu)
 
-## 授權
+## Licence
 
-MIT，詳見 [LICENSE](LICENSE)。
+MIT. See [LICENSE](LICENSE).
 
-阿拉伯文書法輪廓由 [Amiri](https://github.com/aliftype/amiri) 字型排版計算而來（SIL Open Font License 1.1）。
+The Arabic calligraphy outlines are computed from a layout set with the [Amiri](https://github.com/aliftype/amiri) typeface (SIL Open Font License 1.1).
