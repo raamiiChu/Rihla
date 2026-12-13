@@ -61,7 +61,7 @@ const STOPS: Record<StationId, Stop> = {
     arabicName: "طنجة",
     palette: GLOBE_PALETTE,
     // v1 p152, the opening of his narration. The edition reads للوكون (nests) with
-    // a note, so other editions may read للوكور.
+    // a note; the Dar al-Sharq edition reads للوكور (also nests).
     quote: "وفارقت وطني مفارقة الطيور للوكون",
   },
   mecca: {
@@ -70,6 +70,7 @@ const STOPS: Record<StationId, Stop> = {
     palette: { background: "#08070a", line: "#e3b04b", accent: "#fff1d6" },
     // v1 p366. Rhymed prose, so Ibn Juzayy may have shaped it. Not found in Ibn
     // Jubayr's text (one edition checked), but borrowing is not ruled out.
+    // Dar al-Sharq reads تجلي على منصبه, likely a copying slip.
     quote:
       "وشاهدنا الكعبة الشريفة زادها الله تعظيما وهي كالعروس تجلى على منصة الجلال",
   },
@@ -91,7 +92,8 @@ const STOPS: Record<StationId, Stop> = {
     coordinates: { lat: 4.18, lon: 73.51 },
     arabicName: "ذيبة المهل",
     palette: { background: "#03171b", line: "#33e0c1", accent: "#e8fffb" },
-    // v4 p52. The edition spells ألفى with a final alif maqsura.
+    // v4 p52. The edition spells ألفى with a final alif maqsura; Dar al-Sharq
+    // has ألفي.
     quote: "وهذه الجزائر إحدى عجائب الدنيا وهي نحو ألفى جزيرة",
   },
   quanzhou: {
@@ -109,6 +111,7 @@ const STOPS: Record<StationId, Stop> = {
     palette: { background: "#1a0f06", line: "#e9a83c", accent: "#f5e6c8" },
     // v4 p241, the desert crossing before Mali, not Timbuktu itself: the
     // sentence names no place. "هي" is the desert of the sentence before.
+    // Dar al-Sharq reads تسفيها (blows) for تنسفها (scatters).
     quote:
       "إنما هي رمال تنسفها الريح فترى جبالا من الرمل في مكان ثم تراها قد انتقلت إلى سواه",
   },
