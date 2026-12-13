@@ -48,6 +48,16 @@ paths:
 - 判斷由時間軸的純函式提供（例如回傳「停留中的站點 id，飛行中為 `null`」），元件不自行比較邊界。
   - 文字層以 selector 讀取這個值，只在進出停留段時重新渲染；值為 `null` 時不渲染內容，由 `AnimatePresence` 播放退場。
 
+## 文字層的遮罩
+
+`StationStops` 在文字後面放一層由下往上的漸層遮罩（`station-background`），壓暗文字背後的進場線，讓文字好讀。不用 blur：它每幀都要重畫。
+
+- **直式（手機）**：全寬。文字與形狀、進場線上下重疊。
+- **橫式（桌機）**：形狀在文字旁邊（`SHAPE_FRAMING.landscape`），全寬遮罩會把形狀下半部壓到約一半亮度（撒馬爾罕下緣 211 → 97）。遮罩以 `mask-*` 在文字欄結尾（`4vw + 36rem`，即容器的 inset 加 `max-w-xl`）之後 6rem 內淡出，形狀維持全亮。
+  - 改文字欄的寬度或 inset 時，遮罩的兩個長度要一起改。
+  - 代價：桌機的進場線不再被壓暗，會以 `LEAD_IN_BRIGHTNESS` 的亮度穿過底部站點列。
+- 終章的遮罩維持全寬：總結置中，壓在地球上。
+
 ## 捲動落點的像素偏移
 
 `src/lib/scroll/driver.ts` 的 `scrollToProgress` 是唯一把 progress 換算成像素的地方。瀏覽器把捲動位置對齊到實體像素，落點可能比目標（成形點或 `flightEnd`）少不到 1 px 而停在前一個狀態，因此目標往停留段偏 1 CSS px（`DWELL_SIDE_BIAS_PX`），以 `lenis.limit` 夾住上限，progress 為 0 時不偏移。元件不可自行呼叫 `lenis.scrollTo` 換算像素。

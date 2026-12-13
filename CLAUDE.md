@@ -219,7 +219,7 @@
 - **配色 token**：元件優先使用語意類別（`bg-background`、`text-muted-foreground`、`border-border`），品牌色類別（`text-gold`）只用於特定的品牌強調。`muted` 是**次要背景**、`muted-foreground` 是**次要文字**。
 - **網站永遠是深色**：`<html>` 固定帶有 `dark` class；不提供淺色主題，也不跟隨 `prefers-color-scheme`。
 - **shadcn/ui**：新增元件後，把外觀換成專案的 token 與字型，不保留預設風格。
-- **一律使用 CSS 邏輯屬性**，Tailwind 使用 `ms-`、`me-`、`ps-`、`pe-`、`start-`、`end-` 等類別，禁止使用 `ml-`、`mr-`、`left-`、`right-` 這類方向寫死的類別。
+- **一律使用 CSS 邏輯屬性**，Tailwind 使用 `ms-`、`me-`、`ps-`、`pe-`、`start-`、`end-` 等類別，禁止使用 `ml-`、`mr-`、`left-`、`right-` 這類方向寫死的類別。沒有邏輯方向可用的 utility（`mask-*`、漸層方向）以 `ltr:`／`rtl:` 成對寫，例如 `ltr:mask-r-*` 配 `rtl:mask-l-*`。
 - 文字層容器設 `pointer-events-none`，互動元素與需讓讀者選取的文字區塊設 `pointer-events-auto`，且只設在文字實際佔的區塊，不設在撐滿寬度的容器。
 - **每站配色進入 DOM**：以 `getStationStyle(id)` 設成 `--station-line`、`--station-background` 兩個 CSS 變數，搭配 `text-halo` utility。文字層用**自己那一站**的配色（設在以站點為 key 的元素上），不可用 `stationIndex`；站點列則跟隨 `stationIndex`。
 - **疊在 3D 上的按鈕**（SKIP、重新啟程）使用 `Button` 的 `pill` variant（圓角、半透明背景）；語言切換的 `SelectTrigger` 套用相同外觀。
