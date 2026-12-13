@@ -94,7 +94,7 @@ const StationStops = () => {
         {/* Dims the lead-in behind the text. No blur: it redraws every frame. */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[60svh] bg-linear-to-t from-station-background/80 from-45% to-transparent"
+          className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[60svh] bg-linear-to-t from-station-background/80 from-45% to-transparent landscape:ltr:mask-r-from-[calc(4vw+36rem)] landscape:ltr:mask-r-to-[calc(4vw+42rem)] landscape:rtl:mask-l-from-[calc(4vw+36rem)] landscape:rtl:mask-l-to-[calc(4vw+42rem)]"
         />
 
         <motion.p
