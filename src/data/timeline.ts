@@ -138,6 +138,29 @@ export const SHAPE_FRAMING: ShapeFraming = {
  */
 export const SHAPE_FRAMING_OVERRIDES: Partial<Record<StationId, ShapeFraming>> =
   {
+    // On a phone these three reach down into the year under them: higher and a
+    // little smaller. Wide screens keep the default.
+    delhi: {
+      landscape: SHAPE_FRAMING.landscape,
+      portrait: {
+        center: { x: 0.5, y: 0.235 },
+        scale: { ofWidth: 0.32 },
+      },
+    },
+    quanzhou: {
+      landscape: SHAPE_FRAMING.landscape,
+      portrait: {
+        center: { x: 0.5, y: 0.235 },
+        scale: { ofWidth: 0.32 },
+      },
+    },
+    timbuktu: {
+      landscape: SHAPE_FRAMING.landscape,
+      portrait: {
+        center: { x: 0.5, y: 0.24 },
+        scale: { ofWidth: 0.33 },
+      },
+    },
     fez: {
       landscape: {
         center: { x: 0.5, y: 0.42 },
