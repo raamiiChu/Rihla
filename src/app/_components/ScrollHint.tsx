@@ -31,7 +31,7 @@ const ScrollHint = () => {
     <AnimatePresence>
       {isAtPrologue && (
         <motion.p
-          className="pointer-events-none fixed bottom-20 z-20 flex items-center gap-3 text-sm tracking-widest text-muted-foreground max-sm:start-8 sm:inset-x-0 sm:justify-center"
+          className="pointer-events-none fixed bottom-20 z-20 flex items-center gap-3 text-sm tracking-widest text-muted-foreground max-sm:inset-s-8 sm:inset-x-0 sm:justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
