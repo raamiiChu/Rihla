@@ -14,5 +14,5 @@
 
 以下項目於視覺完成後評估：
 
-- **線的核心偏白**：composer 掛載時沒有 tone mapping，超過 1 的線輸出到螢幕時每個 channel 各自截在 1，核心偏白（像霓虹燈管最亮的中心）。若要保留金色，在效果鏈最後（Bloom 之後）加 `<ToneMapping>`，對整張畫面套用。單元 12 實測：Neutral 保留金色與交疊處的顏色（R、G、B 乘上同一個比例），AgX 連暗部與中間調都會調整、線整體變淡。**傾向 Neutral**，各站的帶色背景完成後確認背景不偏色。`mode` 是即時屬性，但切換會改 `defines`、重新編譯 effect pass，不可每幀改。
-- **形變插值改到 GPU**：目前以 CPU 逐幀插值；若效能不足（尤其是手機），改為把兩組點放進 attribute、以 shader uniform 控制插值。
+- **雙色光暈**：設計稿的 `glowStroke` 是 `accent` 色的寬光暈、`line` 色的線與細白芯；目前是單色，Bloom 用線本身的顏色發光。做法可以多畫一條較寬的 `accent` 線，或寫自訂 shader。
+- **形變插值改到 GPU**：目前以 CPU 逐幀插值；2026-12-13 手機實測不卡，暫不需要；若之後效能不足，改為把兩組點放進 attribute、以 shader uniform 控制插值。

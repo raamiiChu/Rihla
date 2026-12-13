@@ -109,6 +109,7 @@ paths:
 - **材質關閉 `toneMapped`**：讓材質一律輸出原始 HDR 值，tone mapping 只在效果鏈最後做一次，畫面不因 composer 是否掛載而改變。
   - 這**不是** Bloom 拿到 HDR 值的前提：composer 掛載時把 `renderer.toneMapping` 設成 `NoToneMapping`，場景又畫到 render target，three 本來就不在材質中套用 tone mapping（單元 12 實測：composer 掛載時切換 `toneMapped` 畫面沒有差別）。
   - 切換 `toneMapped` 不需要 `material.needsUpdate`：renderer 每次 draw 都重新判斷 tone mapping，值不同時自動換用對應的 program variant。
+- **不加 tone mapping**（2026-12-13 定案）：沒有 tone mapping 時，超過 1 的金色 R、G 都截在 1，色相偏向檸檬黃（實測麥加最亮處 rgb(255, 255, 141)）。Neutral `<ToneMapping>` 能保留金色（rgb(252, 209, 143)），但線與光暈整體變暗，加上 `StationStops` 的遮罩後更明顯，看過對照圖後決定不加。若之後要調金色，改線的顏色，不改效果鏈。
 
 ### 線寬與 shader 預熱
 
