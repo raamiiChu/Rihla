@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { STATION_LANDINGS, STATION_RANGES } from "@/data/timeline";
 import { scrollToProgress } from "@/lib/scroll/driver";
-import { getSkipDestination } from "@/lib/timeline/stations";
+import {
+  getDwellingStationIndex,
+  getSkipDestination,
+} from "@/lib/timeline/stations";
 import { useScrollStore } from "@/stores/scroll";
 import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
 
@@ -14,8 +17,9 @@ import { useJumpMaskContext } from "../_contexts/JumpMaskProvider";
  * shows whole: this station's while it is still forming, otherwise the next
  * one's. A smooth scroll passes through one flight only, so the camera still
  * flies there; with reduced motion it jumps
- * behind the mask instead. Hidden once no station is left, and before the
- * scroll position is known.
+ * behind the mask instead. At the last station's dwell it becomes the button
+ * to begin again, which jumps behind the mask to the first station's landing.
+ * Hidden once no station is left, and before the scroll position is known.
  */
 const SkipButton = () => {
   const t = useTranslations("home");
@@ -30,7 +34,19 @@ const SkipButton = () => {
       : null,
   );
 
+  const isFinale = useScrollStore(
+    (state) =>
+      state.isSynced &&
+      getDwellingStationIndex(state.progress, STATION_RANGES) ===
+        STATION_RANGES.length - 1,
+  );
+
   const skip = () => {
+    if (isFinale) {
+      maskedJump(STATION_LANDINGS[0]);
+      return;
+    }
+
     if (destination === null) {
       return;
     }
@@ -45,7 +61,7 @@ const SkipButton = () => {
 
   return (
     <AnimatePresence>
-      {destination !== null && (
+      {(isFinale || destination !== null) && (
         <motion.div
           // Above the station nav; on wide screens level with the narration.
           className="fixed inset-e-8 bottom-20 z-20 sm:inset-e-[4vw] sm:bottom-28"
@@ -61,7 +77,7 @@ const SkipButton = () => {
             onClick={skip}
             disabled={isJumping}
           >
-            {t("skip")}
+            {t(isFinale ? "restart" : "skip")}
           </Button>
         </motion.div>
       )}

@@ -8,10 +8,8 @@ import {
   useTranslations,
 } from "next-intl";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { STOPS } from "@/data/stops";
 import {
-  STATION_LANDINGS,
   STATION_RANGES,
   STATION_WEIGHTS,
   type StationId,
@@ -62,13 +60,14 @@ const italic = (chunks: ReactNode) => <i lang="en">{chunks}</i>;
  * The narration of the station being dwelt at, line by line, in its own
  * colours. Every station but the last sits at the inline start: year, name,
  * the name in Arabic, the lines and, once chosen, a quotation. The last one
- * is centred: the summary, the Rihla's full title and a button to begin again.
+ * is centred: the summary and the Rihla's full title with its translation.
+ * Its button to begin again is the skip button's, in the same place.
  */
 const StationStops = () => {
   const locale = useLocale();
   const t = useTranslations("home");
   const messages = useMessages();
-  const { isJumping, maskedJump } = useJumpMaskContext();
+  const { isJumping } = useJumpMaskContext();
 
   const dwellingIndex = useScrollStore((state) =>
     state.isSynced
@@ -92,10 +91,10 @@ const StationStops = () => {
 
     return (
       <>
-        {/* Phones: dims the lead-in behind the text. No blur: it redraws every frame. */}
+        {/* Dims the lead-in behind the text. No blur: it redraws every frame. */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[60svh] bg-linear-to-t from-station-background/80 from-45% to-transparent sm:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[60svh] bg-linear-to-t from-station-background/80 from-45% to-transparent"
         />
 
         <motion.p
@@ -130,7 +129,11 @@ const StationStops = () => {
             className="mt-2 flex flex-col items-start gap-1 border-s border-station-line/60 ps-4"
             variants={childVariants}
           >
-            <p lang="ar" dir="rtl">
+            <p
+              lang="ar"
+              dir="rtl"
+              className="text-xl leading-[1.8] sm:text-2xl"
+            >
               {quote}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -163,17 +166,12 @@ const StationStops = () => {
         {RIHLA_FULL_TITLE}
       </motion.p>
 
-      <motion.div variants={childVariants}>
-        <Button
-          variant="pill"
-          size="lg"
-          className="pointer-events-auto border-station-line px-5 text-station-line hover:border-station-line hover:text-foreground"
-          onClick={() => maskedJump(STATION_LANDINGS[0])}
-          disabled={isJumping}
-        >
-          {t("restart")}
-        </Button>
-      </motion.div>
+      <motion.p
+        className="text-sm text-muted-foreground"
+        variants={childVariants}
+      >
+        {t("bookTitle")}
+      </motion.p>
     </>
   );
 

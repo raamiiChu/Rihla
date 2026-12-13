@@ -11,10 +11,11 @@ const HINT_GONE_AT = 0.002;
 
 /**
  * Asks the reader to scroll while the prologue holds at the first station:
- * above the station rail on a wide screen, between the globe and the text on
- * a phone, so it never sits on the globe. Gone as soon as the first flight
- * begins; it goes as soon
- * as the reader starts to scroll.
+ * above the station rail on a wide screen, and on a phone at the start of the
+ * same row as the skip button, since the quote makes the narration too tall
+ * to leave a gap between it and the globe. Above the narration's dimming layer
+ * (z-20), or that layer would cover it. Gone as soon as the reader starts to
+ * scroll.
  */
 const ScrollHint = () => {
   const t = useTranslations("home");
@@ -30,7 +31,7 @@ const ScrollHint = () => {
     <AnimatePresence>
       {isAtPrologue && (
         <motion.p
-          className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex items-center justify-center gap-3 text-sm tracking-widest text-muted-foreground max-sm:top-[52%] max-sm:bottom-auto"
+          className="pointer-events-none fixed bottom-20 z-20 flex items-center gap-3 text-sm tracking-widest text-muted-foreground max-sm:start-8 sm:inset-x-0 sm:justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
