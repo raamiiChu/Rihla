@@ -12,3 +12,10 @@ export const isLocale = (value: string): value is Locale => {
 export const getDirection = (locale: Locale): Direction => {
   return locale === "ar" ? "rtl" : "ltr";
 };
+
+// Open Graph uses underscores (en_GB), unlike the BCP 47 tags used elsewhere.
+export const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
+  "en-GB": "en_GB",
+  "zh-TW": "zh_TW",
+  ar: "ar_AR",
+};

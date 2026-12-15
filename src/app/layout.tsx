@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Amiri, Noto_Serif_TC, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
@@ -6,7 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { PropsWithChildren } from "react";
 
-import { getDirection } from "@/i18n/config";
+import { getDirection, OPEN_GRAPH_LOCALES } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 // en
@@ -33,9 +33,34 @@ const amiri = Amiri({
   variable: "--font-arabic",
 });
 
+// Browser chrome follows the night background; the site is always dark.
+export const viewport: Viewport = {
+  themeColor: "#060814",
+  colorScheme: "dark",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("meta");
-  return { title: t("title"), description: t("description") };
+  const [t, locale] = await Promise.all([getTranslations("meta"), getLocale()]);
+  const title = t("title");
+  const description = t("description");
+
+  return {
+    metadataBase: new URL("https://rihla-ibn-battuta.vercel.app"),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "Rihla",
+      locale: OPEN_GRAPH_LOCALES[locale],
+      title,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
 }
 
 export default async function RootLayout({ children }: PropsWithChildren) {
